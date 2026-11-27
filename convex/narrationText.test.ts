@@ -249,3 +249,11 @@ describe("speakable in Hindi", () => {
     expect(speakable("John 5:19")).toBe("John 5, verse 19");
   });
 });
+
+describe("narrationFromHtml with browser whitespace", () => {
+  it("reads a line break inside a paragraph as a space, and keeps paragraphs apart", () => {
+    const html = "<p>हर एक\nसच्चे मसीही का।</p><p>दूसरा</p>";
+    expect(narrationFromHtml(html, { browserWhitespace: true })).toBe("हर एक सच्चे मसीही का।\nदूसरा");
+    expect(narrationFromHtml(html)).toBe("हर एक\nसच्चे मसीही का।\nदूसरा");
+  });
+});

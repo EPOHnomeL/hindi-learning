@@ -154,7 +154,7 @@ async function pull() {
     }
     const res = await fetch(bodyUrl);
     if (!res.ok) throw new Error(`fetching ${l.key} failed: ${res.status} ${res.statusText}`);
-    const text = speakable(narrationFromHtml(await res.text()), LANG);
+    const text = speakable(narrationFromHtml(await res.text(), { browserWhitespace: LANG !== SOURCE_LANG }), LANG);
     if (!text) {
       console.log(`  ${String(l.seq).padStart(3)}  no prose, skipped       ${l.key}`);
       continue;

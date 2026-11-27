@@ -99,8 +99,14 @@ function decode(s: string): string {
  * The narration script for a Lesson body: its prose, with quiz cards and markup
  * removed and block boundaries turned into paragraph breaks.
  */
-export function narrationFromHtml(html: string): string {
-  let s = html;
+export function narrationFromHtml(html: string, opts: { browserWhitespace?: boolean } = {}): string {
+  // `browserWhitespace`: a line break in the HTML source is a space, as a browser
+  // shows it. Text pasted from Word into the Edition editor keeps Word's line
+  // wrapping inside a paragraph, and read as breaks it paused mid-sentence
+  // (found 2026-11-27 in the Hindi Edition). Opt-in, because the English
+  // recordings were rendered from the old reading, and changing it would make
+  // every one of them stale.
+  let s = opts.browserWhitespace ? html.replace(/\s*\n\s*/g, " ") : html;
   s = dropElements(s, /<script\b[^>]*>/, "script");
   s = dropElements(s, /<style\b[^>]*>/, "style");
   // The document `<title>` is the browser tab's label, not part of the lesson. It
