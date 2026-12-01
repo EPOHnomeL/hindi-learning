@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "convex-helpers/react/cache";
+import { useConvexAuth } from "convex/react";
 import { type FunctionReturnType } from "convex/server";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -13,6 +14,8 @@ import { Brand } from "./Brand";
 import { checkoutLink, useEditionLang } from "./editionUrl";
 import { guestArgs, guestHref, guestRoute, guestScope, type GuestSource } from "./guestSource";
 import { LessonFootCard } from "./LessonFoot";
+import { FinishCard, FullCourseCard, FullCourseHint, SignUpCard } from "./CourseInvite";
+import { readCarry } from "./guestCarry";
 import { NavItem } from "./NavItem";
 import { Markdown } from "./MarkdownView";
 import { LockedPane, Paygate } from "./Paygate";
@@ -456,7 +459,9 @@ export function PublicLessonPane({ src, lessonKey }: { src: GuestSource; lessonK
 const TITLE_SEP = String.fromCharCode(8212);
 
 // The Guest flavour of the end-of-lesson card: next from the course bundle,
-// completion in the per-device done set.
+// completion in the per-device done set. On the first and last Lesson it also
+// carries the sign-up invitation (a free listed Edition only, `joinable`) and the
+// Full course offer (guest-signup, 2026-12-01; CourseInvite.tsx).
 function GuestLessonFoot({
   course,
   lessonKey,
@@ -472,21 +477,56 @@ function GuestLessonFoot({
 }) {
   const nextKey = nextLessonKey(course.lessons, lessonKey);
   const next = nextKey ? course.lessons.find((l) => l.key === nextKey) : undefined;
+  const first = course.lessons[0]?.key === lessonKey;
+  const last = !next;
+  useCarryForward(course);
+  const invite = {
+    slug: course.slug,
+    lang: course.lang,
+    title: course.title,
+    lessonKeys: course.lessons.map((l) => l.key),
+    certificate: course.certificate,
+    teacherQa: course.teacherQa,
+  };
   return (
-    <LessonFootCard
-      next={
-        next
-          ? {
-              href: guestHref(src, `/lessons/${next.key}`),
-              seq: next.seq,
-              title: next.title.split(TITLE_SEP)[0]!.trim(),
-            }
-          : null
-      }
-      completed={completed.has(lessonKey)}
-      onAdvance={() => markComplete(lessonKey)}
-    />
+    <>
+      <LessonFootCard
+        next={
+          next
+            ? {
+                href: guestHref(src, `/lessons/${next.key}`),
+                seq: next.seq,
+                title: next.title.split(TITLE_SEP)[0]!.trim(),
+              }
+            : null
+        }
+        completed={completed.has(lessonKey)}
+        onAdvance={() => markComplete(lessonKey)}
+      />
+      {course.joinable && last && <FinishCard course={invite} at={lessonKey} done={completed} />}
+      {course.joinable && first && !last && <SignUpCard course={invite} at={lessonKey} done={[...completed]} />}
+      {course.fullCourse && last && <FullCourseCard full={course.fullCourse} />}
+      {course.fullCourse && first && !last && <FullCourseHint full={course.fullCourse} />}
+    </>
   );
+}
+
+// A Guest who signed in from the invitation on a `/share/<token>` link is still on
+// the Guest reader (that route is outside AppGate), so forward them to the same
+// lesson on the course's own URL, where they read it signed in and their carried
+// progress lands. On `/courses/<slug>` AppGate has already swapped readers and this
+// never runs.
+function useCarryForward(course: GuestCourse) {
+  const { isAuthenticated } = useConvexAuth();
+  const router = useRouter();
+  useEffect(() => {
+    if (!isAuthenticated || !course.joinable) return;
+    const carry = readCarry();
+    if (!carry || carry.slug !== course.slug) return;
+    router.replace(
+      guestHref({ slug: course.slug, lang: course.lang === "en" ? null : course.lang }, `/lessons/${carry.at}`),
+    );
+  }, [isAuthenticated, course.joinable, course.slug, course.lang, router]);
 }
 
 // The owner's Questions + Replies for this lesson, read-only (no ask form).

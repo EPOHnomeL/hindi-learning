@@ -17,6 +17,8 @@ import { checkoutLink, publicCourseUrl, useEditionLang, withLang } from "./editi
 import { buildEditDoc, buildSrcDoc, lessonMessage, narrateMessage, replaceBodyInner, replaceTitleDisplay, scrollToCardMessage, themeMessage, type NarrateState, type Theme } from "./lessonSrcDoc";
 import { Icon } from "./icons";
 import { LessonFootCard } from "./LessonFoot";
+import { FullCourseCard, FullCourseHint } from "./CourseInvite";
+import { GuestCarryLanding } from "./GuestCarryLanding";
 import { Markdown } from "./MarkdownView";
 import { carryOver, clock, nextSpeed, parseSpeed, positionState, progress, speedLabel } from "./narrationDock";
 import { MarkdownResourceDialog } from "./ResourceItem";
@@ -882,6 +884,20 @@ function LessonView({
                     onClick: () => completeLesson("finish"),
                   }
             }
+          />
+        )}
+        {/* The Full course offer a Guest saw on this intro's first and last
+            Lesson, kept after they sign up (guest-signup, 2026-12-01): the server
+            drops it only once the caller holds that course (fullCourse.ts). */}
+        {!preview && lessons && header?.fullCourse && !nextLessonKey && <FullCourseCard full={header.fullCourse} />}
+        {!preview && lessons && header?.fullCourse && nextLessonKey && lessons[0]?.key === lessonKey && (
+          <FullCourseHint full={header.fullCourse} />
+        )}
+        {!preview && lessons && header && (
+          <GuestCarryLanding
+            topicSlug={topicSlug}
+            lessonKeys={lessons.map((l) => l.key)}
+            save={(key) => void setProgress({ topicSlug, lessonKey: key, status: "completed" })}
           />
         )}
         {/* Mobile: ask + answers inline right under the lesson — reliably reached by

@@ -76,6 +76,9 @@ export function CourseSettingsBody({
             <TeacherQaSection topicSlug={topicSlug} />
           </div>
           <div className="border-t border-line py-5">
+            <FullCourseSection topicSlug={topicSlug} />
+          </div>
+          <div className="border-t border-line py-5">
             <LessonsSection topicSlug={topicSlug} />
           </div>
           <div className="border-t border-line py-5">
@@ -140,6 +143,38 @@ function TeacherQaSection({ topicSlug }: { topicSlug: string }) {
           <span className="relative h-6 w-10.5 rounded-full bg-line transition-colors after:absolute after:start-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform after:content-[''] motion-reduce:after:transition-none peer-checked:bg-accent2 ltr:peer-checked:after:translate-x-4.5 rtl:peer-checked:after:-translate-x-4.5 peer-focus-visible:ring-2 peer-focus-visible:ring-accent" />
         </label>
       </div>
+    </div>
+  );
+}
+
+// The Full course (guest-signup, 2026-12-01): the paid course this one introduces,
+// offered at the foot of its first and last Lesson to Guests and to members who
+// don't hold it yet. Owner-only server-side (catalogue.setFullCourse), and only
+// the owner's own courses are offered. The card itself appears only while the
+// chosen course is published and priced, which the help line says.
+function FullCourseSection({ topicSlug }: { topicSlug: string }) {
+  const t = useTranslations("CourseSettings");
+  const data = useQuery(api.catalogue.fullCourseChoices, { topicSlug });
+  const { run, busy, error } = useMutationRun(useMutation(api.catalogue.setFullCourse), t("updateError"));
+  if (!data || data.choices.length === 0) return null;
+  return (
+    <div>
+      <h4 className="text-[0.8125rem] font-bold text-ink">{t("fullCourse")}</h4>
+      <p className="mt-1 text-[0.78rem] text-soft">{t("fullCourseBody")}</p>
+      <select
+        value={data.current ?? ""}
+        disabled={busy}
+        onChange={(e) => void run({ topicSlug, fullCourseSlug: e.target.value || null })}
+        className="mt-3 w-full rounded-lg border border-line bg-card px-3 py-2 text-base focus:border-gold focus:outline-none md:text-sm"
+      >
+        <option value="">{t("fullCourseNone")}</option>
+        {data.choices.map((c) => (
+          <option key={c.slug} value={c.slug}>
+            {c.title}
+          </option>
+        ))}
+      </select>
+      {error && <p className="mt-1.5 text-[0.72rem] text-danger">{error}</p>}
     </div>
   );
 }
