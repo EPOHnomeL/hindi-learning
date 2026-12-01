@@ -128,7 +128,8 @@ as Progress.
 - **Does listening count as Progress?** A learner who hears a lesson end to end has
   arguably completed it, and the reader currently only ticks on advance.
 - **Other courses.** `prophetic-school` (all 56 lessons, 2026-11-27) and
-  `growing-unto-glory` (all 8, uploaded 2026-11-27) are recorded, both voices. The gate no longer names
+  `growing-unto-glory` (all 8, uploaded 2026-11-27) and `hearing-god-s-voice` (all 8, uploaded
+  2026-11-30) are recorded, both voices. The gate no longer names
   a course, so recording another is an operator decision (render, push), not a
   code change. Nobody has decided which courses get audio or who asks for it.
 
