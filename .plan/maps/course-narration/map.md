@@ -97,7 +97,9 @@ as Progress.
   2026-12-01, 51 of 56 lessons were edited (546,587 characters), and the render
   started that morning (`.narration/render.ps1 -Lang es -Voices em_alex,em_santa`).
   Evidence: 6 tests in `narrationText.test.ts`, typechecked; NOT walked in a
-  browser, no recording uploaded yet.
+  browser. Production accepted the first 13 uploads on 2026-12-01 (lessons 1 to 8,
+  none refused), and `.narration/autopush.ps1 -Lang es` uploads the rest as they
+  render.
 - **George's recordings were purged from production on 2026-11-25** (3 rows, on
   the owner's yes). The rule below still holds for anything retired later.
 - **Retired recordings stay in storage until purged.** `npx convex run
