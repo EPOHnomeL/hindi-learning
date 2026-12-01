@@ -9,6 +9,7 @@ import { publicCoursePath } from "../guestEntrance";
 import { teacherQaOn } from "../capture";
 import { topicLessonCounts } from "../progressCounts";
 import { editionChip, langDir } from "../languages";
+import { fullCourseOffer, fullCourseValidator } from "../fullCourse";
 
 // Lessons & references. Reader queries are auth-gated and owner-scoped: a Topic
 // is resolved by (owner = signed-in user, slug), so one learner never sees
@@ -173,6 +174,9 @@ export const courseHeader = query({
       // still see the ask form). Resolved through `teacherQaOn`, so an unset field
       // arrives as `true`.
       teacherQa: v.boolean(),
+      // The paid course this one introduces, while the caller doesn't hold it yet
+      // (fullCourse.ts). The same card a Guest saw, so it survives their sign-up.
+      fullCourse: fullCourseValidator,
     }),
   ),
   handler: async (ctx, { topicSlug, lang }) => {
@@ -207,6 +211,7 @@ export const courseHeader = query({
         ? { path: await publicCoursePath(ctx, topic, SOURCE_LANG, topic.publicToken), tenantSlug: topic.tenantSlug ?? null }
         : null,
       teacherQa: teacherQaOn(topic),
+      fullCourse: await fullCourseOffer(ctx, topic, effLang, userId),
     };
   },
 });

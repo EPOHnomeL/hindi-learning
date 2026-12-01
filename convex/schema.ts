@@ -183,6 +183,11 @@ export default defineSchema({
     // two gates coexist deliberately: the flag refuses the asking, this decides the
     // showing. Do not unify them.
     teacherQa: v.optional(v.boolean()),
+    // The paid course this one introduces (guest-signup, 2026-12-01; fullCourse.ts).
+    // Absent = no Full course card. Owner-only to write, and only to another course
+    // with the same owner (catalogue.setFullCourse). Read through `fullCourseOffer`,
+    // which also checks the target is still published and priced.
+    fullCourseId: v.optional(v.id("topics")),
     // The whitelabel tenant this course belongs to (issue 07 / ADR 0021 §3):
     // absent = default site (shows on my-course.app only). `by_tenant` lists a
     // subdomain's own courses. Legacy rows carry none — a safe no-op backfill.

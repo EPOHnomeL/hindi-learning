@@ -2,7 +2,8 @@ import { v } from "convex/values";
 import { query, type QueryCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
 import { buildPaywall, editionAccessLevel, editionPrice, lessonsToc, paywallValidator, loadEdition, readLesson, readReference, referencesToc, type EditionAccess } from "./edition";
-import { publishedLangs } from "./publishedEditions";
+import { freePublishedLangs, publishedLangs } from "./publishedEditions";
+import { fullCourseOffer, fullCourseValidator } from "./fullCourse";
 import { pickSlugLang, publicCoursePath, slugOpenLangs, slugPath } from "./guestEntrance";
 import { topicBySlug } from "./topicAccess";
 import { SOURCE_LANG } from "./sourceLang";
@@ -223,6 +224,16 @@ export const publicCourse = query({
       // readable `/courses/<slug>` when it opens there, else `/share/<token>`.
       // The poster's QR encodes it.
       path: v.string(),
+      // Guest sign-up (guest-signup, 2026-12-01). `joinable`: this Edition is free
+      // and listed, so ANY signed-in account reads it in full at `/courses/<slug>`
+      // (grants.ts `freePublishedLangs`) and the reader may invite the Guest to sign
+      // in and keep their place. False on a paid Preview and on a share link to an
+      // unlisted course, where signing in would open nothing. `certificate`: the
+      // course is `completed`, so finishing it earns one (certificates.ts).
+      joinable: v.boolean(),
+      certificate: v.boolean(),
+      // The paid course this one introduces, when there is one on sale (fullCourse.ts).
+      fullCourse: fullCourseValidator,
     }),
   ),
   handler: async (ctx, src) => {
@@ -312,6 +323,9 @@ export const publicCourse = query({
       paywall,
       languages: await liveLanguages(ctx, topic),
       path: src.token ? await publicCoursePath(ctx, topic, lang, src.token) : slugPath(topic, lang),
+      joinable: !preview && (await freePublishedLangs(ctx, topic._id)).has(lang),
+      certificate: topic.status === "completed",
+      fullCourse: await fullCourseOffer(ctx, topic, lang, null),
     };
   },
 });

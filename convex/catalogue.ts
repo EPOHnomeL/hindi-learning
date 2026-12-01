@@ -153,3 +153,58 @@ export const list = query({
   },
 });
 
+
+// The **Full course** link (guest-signup, 2026-12-01; fullCourse.ts): which paid
+// course this one introduces. **Owner-only**, like publishing, and only to another
+// course the same owner holds: an owner can advertise their own course, never
+// someone else's. `null` clears it. Whether the card actually shows is decided on
+// read (published and priced), so linking an unpriced course is allowed and simply
+// shows nothing until it is listed.
+export const setFullCourse = mutation({
+  args: { topicSlug: v.string(), fullCourseSlug: v.union(v.string(), v.null()) },
+  returns: v.null(),
+  handler: async (ctx, { topicSlug, fullCourseSlug }) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("unauthenticated");
+    const topic = await getOwnedTopic(ctx, userId, topicSlug);
+    if (!topic) throw new Error("topic not found");
+    if (fullCourseSlug === null) {
+      await ctx.db.patch(topic._id, { fullCourseId: undefined });
+      return null;
+    }
+    const target = await getOwnedTopic(ctx, userId, fullCourseSlug);
+    if (!target) throw new Error("full course not found");
+    if (target._id === topic._id) throw new Error("a course can't be its own full course");
+    await ctx.db.patch(topic._id, { fullCourseId: target._id });
+    return null;
+  },
+});
+
+// The Course settings picker for the link above: the owner's other courses, and
+// which one (if any) is linked now. Empty for anyone but the owner.
+export const fullCourseChoices = query({
+  args: { topicSlug: v.string() },
+  returns: v.object({
+    current: v.union(v.string(), v.null()),
+    choices: v.array(v.object({ slug: v.string(), title: v.string() })),
+  }),
+  handler: async (ctx, { topicSlug }) => {
+    const empty = { current: null, choices: [] };
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return empty;
+    const topic = await getOwnedTopic(ctx, userId, topicSlug);
+    if (!topic) return empty;
+    const mine = await ctx.db
+      .query("topics")
+      .withIndex("by_owner", (q) => q.eq("ownerId", userId))
+      .collect();
+    const current = topic.fullCourseId ? (mine.find((t) => t._id === topic.fullCourseId)?.slug ?? null) : null;
+    return {
+      current,
+      choices: mine
+        .filter((t) => t._id !== topic._id)
+        .map((t) => ({ slug: t.slug, title: t.title }))
+        .sort((a, b) => a.title.localeCompare(b.title)),
+    };
+  },
+});
