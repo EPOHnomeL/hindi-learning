@@ -85,6 +85,19 @@ as Progress.
   2026-11-27 lessons 1 to 16 were the edited ones, so those 16 were rendered.
   Evidence: 7 tests in `convex/lessonAudio.test.ts` and `narrationText.test.ts`,
   typechecked; NOT walked in a browser.
+- **Spanish is narrated, 2026-12-01** (the owner's instruction), on the Hindi
+  rule (edited lessons only). The cast differs by **accent, not sex**: Kokoro
+  `em_alex` for Latin America (the default) and `em_santa` for Spain and
+  Argentina, both male. The split is the Spanish translator's, from a blind test
+  of lesson 1 samples (the owner relayed it; Piper `es_MX-claude` was the one
+  voice they rejected, as robotic). The reader labels a voice by region when
+  `NARRATION_VOICE_REGION` names one. `speakable(text, "es")` says references in
+  Spanish and drops the literal Markdown asterisks found in five edited Spanish
+  lessons; those asterisks are on the page too, so the reader shows them. On
+  2026-12-01, 51 of 56 lessons were edited (546,587 characters), and the render
+  started that morning (`.narration/render.ps1 -Lang es -Voices em_alex,em_santa`).
+  Evidence: 6 tests in `narrationText.test.ts`, typechecked; NOT walked in a
+  browser, no recording uploaded yet.
 - **George's recordings were purged from production on 2026-11-25** (3 rows, on
   the owner's yes). The rule below still holds for anything retired later.
 - **Retired recordings stay in storage until purged.** `npx convex run
@@ -121,7 +134,9 @@ as Progress.
   that keeps reading while the learner moves through the course is a different
   component in the root layout with its own queue, and it needs a reason to exist
   before it gets one: nobody has asked to listen across lessons yet.
-- **Editions beyond Hindi.** Hindi is decided (see Notes). Urdu and Afrikaans
+- **Editions beyond Hindi and Spanish.** Hindi and Spanish are decided (see Notes).
+  French has one Kokoro voice (`ff_siwis`) and a sample page out with its
+  translator since 2026-11-30. Urdu and Afrikaans
   have no Kokoro voice of their own; the measured options (Piper, Mimic 3) and
   their licences are in `docs/narration-tts-by-language.html`. Nobody has decided
   whether those Editions get audio, or whether it is a per-tenant opt-in.
