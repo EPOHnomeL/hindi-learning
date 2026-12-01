@@ -1,0 +1,230 @@
+<title>Guest Sign-up Prompt</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a UI prototype for one operator decision
+   IDEA the real Guest reader, ywampotch palette, at the foot of lessons 1 and 8
+   PICTURE a phone frame and a desktop reading column showing each state
+   COLOUR ywampotch tokens: cream paper, navy accent, gold; derived dark
+   TYPE Spectral (the app's face) inside frames; system sans for the notes
+   LAYOUT state tabs on top, phone + desktop side by side, notes under; stacked on a phone */
+:root{color-scheme:light dark;
+--pg:light-dark(#efeae0,#0f1320);--pgInk:light-dark(#1e2740,#e9e4d8);--pgSoft:light-dark(#5f6680,#a2a9c0);
+--paper:light-dark(#f9f4ea,#151a2b);--card:light-dark(#fffdf8,#1c2236);--ink:light-dark(#1e2740,#ece6da);
+--soft:light-dark(#6a7290,#a5abc2);--line:light-dark(#ece3d2,#2e3652);--accent:light-dark(#1b2a80,#9aa8f2);
+--accent2:light-dark(#3a52a8,#7489d8);--gold:light-dark(#d8a93f,#e4bb5c);--hi:light-dark(#e7ebf7,#283160);
+--btn:light-dark(#1b2a80,#3a4fc0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--pg);color:var(--pgInk);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-block:28px 56px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1{font:600 clamp(26px,3.4vw,36px)/1.1 Spectral,Georgia,serif;letter-spacing:-.01em;margin:0 0 6px}
+.lede{color:var(--pgSoft);max-width:70ch;margin:0 0 18px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tabs button{font:inherit;font-size:14px;padding:9px 14px;border-radius:999px;border:1px solid color-mix(in oklab,var(--pgInk) 22%,transparent);background:transparent;color:var(--pgInk);cursor:pointer;min-height:40px}
+.tabs button[aria-pressed=true]{background:var(--pgInk);color:var(--pg);border-color:var(--pgInk)}
+.opts{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:4px 0 18px;font-size:14px;color:var(--pgSoft)}
+.opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.opts [hidden]{display:none}
+.stage{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:24px;align-items:start}
+.cap{font-size:13px;color:var(--pgSoft);margin:0 0 8px}
+.phone{border-radius:34px;background:#0b0d14;padding:10px;box-shadow:0 1px 0 rgba(0,0,0,.05)}
+.screen{border-radius:26px;overflow:hidden;background:var(--paper);height:760px;display:flex;flex-direction:column;position:relative}
+.desk{border-radius:12px;border:1px solid color-mix(in oklab,var(--pgInk) 16%,transparent);overflow:hidden;background:var(--paper);height:760px;display:grid;grid-template-columns:200px minmax(0,1fr);position:relative}
+.side{border-right:1px solid var(--line);padding:16px 12px;font-family:Spectral,Georgia,serif;color:var(--ink);overflow:hidden}
+.side .k{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent2)}
+.side h4{margin:2px 0 12px;font-size:16px;color:var(--accent)}
+.side a{display:flex;gap:6px;font-size:13px;padding:5px 6px;border-radius:7px;color:var(--ink);text-decoration:none;line-height:1.3}
+.side a.on{background:var(--hi);color:var(--accent);font-weight:600}
+.side a i{font-style:normal;color:var(--accent2);width:12px;flex:none}
+.bar{height:44px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line);font:600 15px Spectral,Georgia,serif;color:var(--accent);flex:none}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;font-family:Spectral,Georgia,serif;color:var(--ink)}
+.desk .scroll{height:760px}
+.body{padding:18px 18px 4px}
+.desk .body,.desk .foot{max-width:600px;margin:0 auto}
+.body h2{font-size:22px;color:var(--accent);margin:0 0 10px;line-height:1.2}
+.body p{font-size:16px;line-height:1.6;margin:0 0 12px}
+.body .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:15px}
+.foot{padding:4px 12px 18px;display:flex;flex-direction:column;gap:12px}
+.next{display:flex;align-items:center;gap:12px;border:1px solid var(--accent);background:var(--hi);border-radius:16px;padding:14px 16px}
+.next .t{flex:1}
+.kick{display:block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent2)}
+.next b{display:block;font-size:16px;color:var(--accent);line-height:1.3;margin-top:2px}
+.arrow{width:40px;height:40px;border-radius:50%;background:var(--btn);color:#fff;display:grid;place-items:center;flex:none}
+.cta{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:16px}
+.cta h3{margin:4px 0 6px;font-size:19px;line-height:1.25;color:var(--accent)}
+.cta p{margin:0 0 10px;font-size:15px;line-height:1.5}
+.perks{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:7px;font-size:15px}
+.perks li{display:flex;gap:9px;align-items:flex-start;line-height:1.35}
+.perks svg{flex:none;margin-top:2px;color:var(--gold)}
+.pbtn{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;background:var(--btn);color:#fff;font:600 15px Spectral,Georgia,serif;padding:14px 16px;cursor:pointer}
+.small{font-size:13px;color:var(--soft);margin:9px 0 0;text-align:center}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.ghost{background:none;border:0;color:var(--soft);font:13px Spectral,Georgia,serif;text-decoration:underline;cursor:pointer;padding:6px 0}
+.strip{display:flex;align-items:center;gap:10px;border:1px dashed color-mix(in oklab,var(--accent) 45%,var(--line));border-radius:14px;padding:11px 14px;font-size:14px}
+.strip span{flex:1}
+.strip a{color:var(--accent);font-weight:600;white-space:nowrap;text-decoration:none}
+.end{border:1px solid var(--accent);background:var(--card);border-radius:18px;padding:18px 16px;position:relative;overflow:hidden}
+.end::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,var(--accent),var(--gold))}
+.dots{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap}
+.dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:1.5px solid var(--accent);color:var(--accent);background:transparent}
+.dot.d{background:var(--accent);color:var(--paper)}
+.dock{flex:none;border-top:1px solid var(--line);background:var(--card);padding:9px 14px;display:flex;align-items:center;gap:10px;font:13px Spectral,Georgia,serif;color:var(--soft)}
+.dock .pl{width:30px;height:30px;border-radius:50%;background:var(--btn);display:grid;place-items:center;color:#fff;flex:none}
+.scrim{position:absolute;inset:0;background:rgba(10,12,20,.45);display:flex;align-items:flex-end;justify-content:center}
+.desk .scrim{align-items:center}
+.sheet{background:var(--paper);width:100%;border-radius:22px 22px 0 0;padding:10px 18px 22px;font-family:Spectral,Georgia,serif;color:var(--ink)}
+.desk .sheet{width:400px;border-radius:18px;padding:22px}
+.handle{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+.desk .handle{display:none}
+.sheet h3{margin:0 0 4px;font-size:20px;color:var(--accent);line-height:1.25}
+.sheet .lead{font-size:14px;color:var(--soft);margin:0 0 14px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px;font:600 14px Spectral,Georgia,serif}
+.or{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--soft);margin:12px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.fld{display:block;font-size:13px;color:var(--soft);margin-bottom:10px}
+.fld div{margin-top:4px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:11px 12px;font-size:16px;color:var(--ink)}
+.toast{position:absolute;left:12px;right:12px;top:54px;background:var(--ink);color:var(--paper);border-radius:14px;padding:11px 14px;font:14px/1.4 Spectral,Georgia,serif;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.desk .toast{left:auto;right:16px;width:340px;top:14px}
+.fhint{display:flex;align-items:center;gap:10px;border-radius:14px;padding:11px 14px;background:color-mix(in oklab,var(--gold) 14%,var(--card));border:1px solid color-mix(in oklab,var(--gold) 45%,var(--line));color:var(--ink);text-decoration:none;font-size:14px;line-height:1.35}
+.fhint>span:nth-child(2){flex:1}
+.fgo{display:flex;align-items:center;gap:4px;color:var(--accent);font-weight:600;white-space:nowrap}
+.fic{flex:none;color:var(--gold);display:grid;place-items:center}
+.fic.big{width:46px;height:46px;border-radius:12px;background:color-mix(in oklab,var(--gold) 20%,transparent)}
+.full{border-radius:18px;padding:18px 16px;background:var(--btn);color:#fff;position:relative;overflow:hidden}
+.full::after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,color-mix(in oklab,var(--gold) 55%,transparent),transparent 70%);pointer-events:none}
+.fhead{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.full h3{margin:3px 0 0;font-size:20px;line-height:1.2;color:#fff}
+.full p{margin:0 0 12px;font-size:15px;line-height:1.5;color:rgba(255,255,255,.88)}
+.fmeta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:13px;color:rgba(255,255,255,.8);margin-bottom:14px}
+.fmeta b{color:#fff}
+.price{margin-left:auto;font-size:22px;font-weight:700;color:var(--gold);white-space:nowrap}
+.gbuy{display:block;width:100%;border:0;border-radius:14px;background:var(--gold);color:#1e2740;font:700 15px Spectral,Georgia,serif;padding:14px;cursor:pointer}
+.ftry{display:block;text-align:center;margin-top:10px;color:#fff;font-size:14px}
+.notes{margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.notes section{border-top:2px solid var(--pgInk);padding-top:10px}
+.notes h2{font:600 18px/1.25 Spectral,Georgia,serif;margin:0 0 6px}
+.notes p,.notes li{font-size:14.5px;color:var(--pgInk)}
+.notes ul{padding-left:18px;margin:0}
+.notes li{margin-bottom:5px}
+code{font-size:13px;background:color-mix(in oklab,var(--pgInk) 8%,transparent);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.deskcol{display:none}.phonecol{max-width:410px;width:100%;margin:0 auto}}
+</style>
+
+<div class="wrap">
+  <h1>Turning Guests into members, at the first and last lesson</h1>
+  <p class="lede">A prototype of the signed-out reader for any free published course (shown with Hearing God's Voice on YWAM Potch). Nothing is built yet: pick the states below, and tell me what to change before it goes into the app.</p>
+
+  <div class="tabs" role="group" aria-label="State">
+    <button data-s="l1" aria-pressed="true">Lesson 1 foot</button>
+    <button data-s="l8" aria-pressed="false">Lesson 8 foot</button>
+    <button data-s="sheet" aria-pressed="false">Tap: sign-in sheet</button>
+    <button data-s="done" aria-pressed="false">Signed in</button>
+  </div>
+  <div class="opts">
+    <span id="o-l1">Lesson 1 style:
+      <label><input type="radio" name="v" value="card" checked> A. Card (recommended)</label>
+      <label><input type="radio" name="v" value="strip"> B. Quiet strip</label>
+    </span>
+    <span id="o-l8" hidden>Guest progress:
+      <label><input type="radio" name="p" value="all" checked> Read all 8</label>
+      <label><input type="radio" name="p" value="gaps"> Skipped 3 and 5</label>
+    </span>
+  </div>
+
+  <div class="stage">
+    <div class="phonecol"><p class="cap">Phone, scrolled to the foot of the lesson</p><div class="phone"><div class="screen" id="ph"></div></div></div>
+    <div class="deskcol"><p class="cap">Desktop, same moment</p><div class="desk" id="dk"></div></div>
+  </div>
+
+  <div class="notes">
+    <section>
+      <h2>What "the full course" means here</h2>
+      <p>The same course, in the learner's own account. A signed-in account already reads every free published course at <code>/courses/&lt;slug&gt;</code>, so the prompt is a sign-in, not a new grant. What an account adds over reading as a Guest: progress on every device, the certificate, and asking the teacher. Each perk only shows when it is true for that course.</p>
+    </section>
+    <section>
+      <h2>Generic, not hard-coded</h2>
+      <ul>
+        <li>Shows on the first and last lesson of any free, published Edition read signed out.</li>
+        <li>Not on a paid Preview (the paygate already asks), not on a private share link to an unpublished course.</li>
+        <li>"Not now" hides the lesson 1 card on that device. The lesson 8 card always shows.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>The full course, to buy</h2>
+      <p>Each course can name one paid course it introduces (here, Prophetic School). Lesson 1 gets a small gold link to it; lesson 8 gets the full card under the sign-up one. "Get the full course" goes to that course's checkout, where the same sign-in sheet opens first. "Read its first lesson free" opens its free Preview. Title, lesson count and price come from the course itself. <b>R450 is a sample:</b> the real price is whatever the course is listed at.</p>
+    </section>
+    <section>
+      <h2>Progress comes along</h2>
+      <p>The lessons a Guest ticked on this device are written to their new account the moment they sign in, then they land on the same lesson, signed in. On a <code>/share/</code> link they are moved to the course's own address first. The form is the existing one-door sign-in, opened in place.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+{
+const sv='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">';
+const chk=sv+'<polyline points="20 6 9 17 4 12"/></svg>';
+const arr='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+const titles=["God Is Always Speaking","Six Simple Steps to Listen","God's First Language Is Not English","Who Is Speaking?","Three Simple Tests","The War to Keep Us Deaf","Mistakes Are Part of Learning","Now Act On It"];
+let s='l1',v='card',p='all';
+const done=()=>p==='all'?[1,2,3,4,5,6,7,8]:[1,2,4,6,7,8];
+
+const perks=(last)=>'<ul class="perks">'+[
+  last?'Your '+(p==='all'?'8 lessons':done().length+' finished lessons')+' come with you':'Pick up where you left off, on any device',
+  last?'Claim your certificate'+(p==='all'?'':' once lessons 3 and 5 are done'):'A certificate when you finish all 8 lessons',
+  last?'Send the teacher the question still on your mind':'Send the teacher your questions'
+].map(t=>'<li>'+chk+'<span>'+t+'</span></li>').join('')+'</ul>';
+
+const nextCard='<div class="next"><span class="t"><span class="kick">Complete and continue</span><b>2. Six Simple Steps to Listen</b></span><span class="arrow">'+arr+'</span></div>';
+
+const l1Body='<div class="body"><h2>Turning aside, every day</h2><p>Moses only heard because he turned aside to look (Exodus 3:3-4). Hearing starts with making room.</p><div class="box"><b>Try it this week.</b> Five minutes a day, somewhere quiet. Ask, "Lord, what are you saying to me today?" and write down what comes.</div><p>God is already speaking. The question is whether we are open.</p></div>';
+const l8Body='<div class="body"><h2>Where to go from here</h2><p>You have finished the basics. To keep growing, read Kris Vallotton\'s <i>Basic Training for Prophetic Ministry</i> from the start.</p><p>What did God say, and what did you do about it? Keep writing it down. This course ends here, but the habit does not.</p></div>';
+
+const l1Cta=()=>v==='card'
+ ?'<div class="cta"><span class="kick">Free account</span><h3>Keep your place in Hearing God\'s Voice</h3>'+perks(false)+'<button class="pbtn" data-go>Save my place</button><div class="row"><button class="ghost">Not now</button><span style="font-size:13px;color:var(--soft)">New or returning, one step</span></div></div>'
+ :'<div class="strip"><span>Reading on this device only. <b>Save your place</b> with a free account.</span><a href="#" data-go>Save it</a></div>';
+
+const l8Cta=()=>{const d=done();const dots=titles.map((t,i)=>'<span class="dot'+(d.includes(i+1)?' d':'')+'" title="'+(i+1)+'. '+t+'">'+(d.includes(i+1)?'&#10003;':(i+1))+'</span>').join('');
+ return '<div class="end"><span class="kick">'+(p==='all'?'Course finished':'Almost there')+'</span><h3 style="margin:4px 0 2px;font-size:21px;line-height:1.2;color:var(--accent)">'+(p==='all'?'You reached the end of Hearing God\'s Voice':'You reached the last lesson')+'</h3><div class="dots">'+dots+'</div><p style="margin:8px 0 10px;font-size:15px">'+(p==='all'?'Make it yours. A free account keeps what you did here:':'You have read '+d.length+' of 8. A free account keeps them, and shows you what is left:')+'</p>'+perks(true)+'<button class="pbtn" data-go>'+(p==='all'?'Get my certificate':'Save my progress')+'</button><p class="small">Free. New or returning, it is the same step.</p></div>';};
+
+const book='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>';
+const fullHint='<a class="fhint" href="#" data-full><span class="fic">'+book+'</span><span><b>This is the free introduction.</b> The full Prophetic School is 56 lessons.</span><span class="fgo">See it '+arr.replace(/20/g,'16')+'</span></a>';
+const fullCard='<div class="full"><div class="fhead"><span class="fic big">'+book+'</span><div><span class="kick" style="color:var(--gold)">The full course</span><h3>Growing your relationship with the Holy Spirit</h3></div></div><p>You have the introduction. YWAM Potchefstroom\'s Prophetic School goes the whole way: the gifts of the Spirit, the word of knowledge, judging a word, and a daily rhythm of listening.</p><div class="fmeta"><span><b>56</b> lessons</span><span><b>Narrated</b> in two voices</span><span class="price">R450</span></div><button class="gbuy" data-full>Get the full course</button><a class="ftry" href="#" data-full>Read its first lesson free</a></div>';
+const dock='<div class="dock"><span class="pl">&#9654;</span><span>Listen to this lesson</span></div>';
+const sheet='<div class="scrim"><div class="sheet"><div class="handle"></div><h3>Save Hearing God\'s Voice to your account</h3><p class="lead">New or returning, it is the same step. Your progress on this device comes with you.</p><div class="gbtn"><svg viewBox="0 0 48 48" width="16" height="16"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-2.8-.4-4H24v7.6h11.9c-.2 2-1.5 5-4.4 7l6.7 5.2c4-3.7 6.9-9.1 6.9-15.8z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-1.9 14.5-5.3l-6.9-5.3c-1.9 1.3-4.4 2.2-7.6 2.2-5.8 0-10.8-3.8-12.6-9.1l-7.1 5.5C7.9 41.2 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.4 28.5c-.5-1.4-.8-2.9-.8-4.5s.3-3.1.7-4.5l-7.1-5.5C2.8 17 2 20.4 2 24s.8 7 2.2 10l7.2-5.5z"/><path fill="#EA4335" d="M24 10.8c4.1 0 6.9 1.8 8.5 3.3l6.2-6C34.9 4.6 29.9 2 24 2 15.4 2 7.9 6.8 4.2 14l7.1 5.5c1.9-5.3 6.9-8.7 12.7-8.7z"/></svg>Continue with Google</div><div class="or">or</div><label class="fld">Email<div>thandi@example.com</div></label><label class="fld">Password<div>&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;</div></label><button class="pbtn">Continue</button><p class="small">Not now</p></div></div>';
+const toast=()=>'<div class="toast">'+chk+'<span>Saved to your account.'+(prev==='l1'?' Your place came with you.':' '+(p==='all'?'All 8 lessons':done().length+' lessons')+' came with you.')+'</span></div>';
+const cert='<div class="end"><span class="kick">Certificate</span><h3 style="margin:4px 0 8px;font-size:20px;color:var(--accent)">You finished Hearing God\'s Voice</h3><p style="margin:0 0 12px;font-size:15px">Claim your certificate. Type your name as you want it printed.</p><button class="pbtn">Claim certificate</button></div>';
+
+function view(desk){
+  const l8=s!=='l1'&&!((s==='sheet'||s==='done')&&prev==='l1');
+  const body=l8?l8Body:l1Body;
+  let foot;
+  if(s==='done') foot=!l8?nextCard:p==='all'?cert:'<div class="next"><span class="t"><span class="kick">2 lessons left for your certificate</span><b>3. God\'s First Language Is Not English</b></span><span class="arrow">'+arr+'</span></div>';
+  else foot=l8?l8Cta()+fullCard:nextCard+l1Cta()+fullHint;
+  if(s==='done'&&l8) foot+=fullCard;
+  const bar=desk?'':'<div class="bar">&#8592;&nbsp; Hearing God\'s Voice &#9662;</div>';
+  const side=desk?'<div class="side"><div class="k">Public course</div><h4>Hearing God\'s Voice</h4>'+titles.map((t,i)=>{const on=(l8?i===7:i===0);const d=l8&&done().includes(i+1);return '<a class="'+(on?'on':'')+'"><i>'+(d?'&#10003;':'')+'</i>'+(i+1)+'. '+t+'</a>';}).join('')+(s==='done'?'':'')+'</div>':'';
+  const main='<div style="display:flex;flex-direction:column;position:relative;overflow:hidden;height:'+(desk?'760px':'100%')+'">'+bar+'<div class="scroll" id="'+(desk?'sd':'sp')+'">'+body+'<div class="foot">'+foot+'</div></div>'+dock+(s==='sheet'?sheet:'')+(s==='done'?toast():'')+'</div>';
+  return side+main;
+}
+let prev='l1';
+function render(){
+  document.getElementById('ph').innerHTML=view(false);
+  document.getElementById('dk').innerHTML=view(true);
+  ['sp','sd'].forEach(id=>{const e=document.getElementById(id);if(e)e.scrollTop=e.scrollHeight;});
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));
+  const onL1=s==='l1'||((s==='sheet'||s==='done')&&prev==='l1');
+  document.getElementById('o-l1').hidden=!onL1;
+  document.getElementById('o-l8').hidden=onL1;
+  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();prev=s;s='sheet';render();}));
+  document.querySelectorAll('.ghost').forEach(b=>b.addEventListener('click',()=>{const c=b.closest('.cta');if(c)c.style.display='none';}));
+  document.querySelectorAll('.sheet .pbtn').forEach(b=>b.addEventListener('click',()=>{s='done';render();}));
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.s!=='sheet'&&b.dataset.s!=='done')prev=b.dataset.s;s=b.dataset.s;render();}));
+document.querySelectorAll('input[name=v]').forEach(r=>r.addEventListener('change',()=>{v=r.value;render();}));
+document.querySelectorAll('input[name=p]').forEach(r=>r.addEventListener('change',()=>{p=r.value;render();}));
+render();
+}
+</script>
