@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import posthog from "posthog-js";
 import { api } from "../../../convex/_generated/api";
+import { NARRATION_VOICE_REGION } from "../../../convex/narrationVoices";
 import { isPostHogInitialized } from "../PostHogClient";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { LockedPane, Paygate } from "./Paygate";
@@ -1554,8 +1555,15 @@ function remember(key: string, a: HTMLAudioElement) {
 // What a learner is shown for each voice. The owner asked for "male or female",
 // not Kokoro's names for them (2026-11-25). Kokoro's id says which: its second
 // letter is `m` or `f` (am_michael, hf_alpha), so every Edition's cast labels
-// itself. Anything else shows its id, which is ugly but not wrong.
-function voiceLabel(voice: string, t: (key: "narrationVoiceMale" | "narrationVoiceFemale") => string): string {
+// itself. Anything else shows its id, which is ugly but not wrong. A cast that
+// differs by accent instead (Spanish, 2026-12-01: two male voices) is labelled by
+// region, from `NARRATION_VOICE_REGION`.
+function voiceLabel(
+  voice: string,
+  t: (key: "narrationVoiceMale" | "narrationVoiceFemale" | "narrationVoiceLatinAmerica" | "narrationVoiceSpain") => string,
+): string {
+  const region = NARRATION_VOICE_REGION[voice];
+  if (region) return t(region);
   if (voice[1] === "m") return t("narrationVoiceMale");
   if (voice[1] === "f") return t("narrationVoiceFemale");
   return voice;

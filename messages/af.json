@@ -376,6 +376,8 @@
     "narrationVoice": "Verteller se stem",
     "narrationVoiceMale": "Manlik",
     "narrationVoiceFemale": "Vroulik",
+    "narrationVoiceLatinAmerica": "Latyns-Amerika",
+    "narrationVoiceSpain": "Spanje en Argentinië",
     "narrationSpeed": "Afspeelspoed",
     "narrationSeek": "Posisie in die vertelling",
     "narrationFailed": "Die vertelling kon nie gemaak word nie. Probeer asseblief later weer.",

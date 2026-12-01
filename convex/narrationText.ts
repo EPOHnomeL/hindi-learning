@@ -155,6 +155,7 @@ const RANGE = `(?:-|${EN_DASH})`;
  */
 export function speakable(text: string, lang = "en"): string {
   if (lang === "hi") return speakableHindi(text);
+  if (lang === "es") return speakableSpanish(text);
   return tidyLines(
     text
       // The authored cross-reference shorthand, in its paired forms, before the
@@ -219,6 +220,49 @@ export function speakable(text: string, lang = "en"): string {
 
 // A separator at the start or end of a line leaves a stray mark behind. (The
 // Hindi full stop, ।, is in the class for the Hindi rules; English has none.)
+// The Spanish Edition, for the patterns counted in prophetic-school's edited
+// Spanish lessons on 2026-12-01. Before this existed a Spanish script ran through
+// the English rules and came out saying "verse", "Lesson", "page" and "about" in
+// English, several hundred times a course.
+// ponytail: a hyphen between two digits is a range here, as it only ever is in
+// this Edition's page references; a phone number would want it narrowed.
+function speakableSpanish(text: string): string {
+  return tidyLines(
+    text
+      // Markdown emphasis pasted into the Edition editor arrives as literal
+      // asterisks ("**analizar la grabación**", five lessons); read aloud they
+      // are the name of the mark.
+      .replace(/\*+/g, "")
+      // A translator's bracketed gloss, "[Santo]", is read as its words.
+      .replace(/\[([^\]\n]*)\]/g, "$1")
+      .replace(new RegExp(`\\bL(\\d+)\\s*${RANGE}\\s*L?(\\d+)\\b`, "g"), "Lecciones $1 a $2")
+      .replace(/\bL(\d+)\/L?(\d+)\b/g, "Lección $1 o $2")
+      .replace(new RegExp(`§\\s*(\\d+)\\s*${RANGE}\\s*§?\\s*(\\d+)`, "g"), "secciones $1 a $2")
+      .replace(new RegExp(`(\\d+):(\\d+)\\s*${RANGE}\\s*(\\d+)`, "g"), "$1, versículos $2 al $3")
+      .replace(/(\d+):(\d+)/g, "$1, versículo $2")
+      .replace(/\b(?:págs|pp)\.\s*/g, "páginas ")
+      .replace(/\bpág\.\s*/g, "página ")
+      .replace(/\bp\.\s*(?=\d)/g, "página ")
+      .replace(new RegExp(`(\\d)\\s*${RANGE}\\s*(\\d)`, "g"), "$1 a $2")
+      .replace(/\bcap\.\s*/g, "capítulo ")
+      .replace(/[^\S\n]*~\s*(\d+)\s*min\b/g, " aproximadamente $1 minutos")
+      .replace(/[^\S\n]*~[^\S\n]*/g, " aproximadamente ")
+      .replace(/_{3,}/g, "espacio en blanco")
+      .replace(/ = /g, " igual a ")
+      .replace(/ \+ /g, " más ")
+      .replace(/\by\/o\b/g, "y o")
+      .replace(/ \/ /g, ", ")
+      .replace(/([\p{L}\d])\/(?=[\p{L}\d])/gu, "$1 o ")
+      .replace(/\bL(\d+)\b/g, "Lección $1")
+      .replace(/\bvs\b\.?/g, "versus")
+      .replace(/§\s*/g, "sección ")
+      .replace(/[^\S\n]*·[^\S\n]*/g, ". ")
+      .replace(/(^|\n)[^\S\n]*→[^\S\n]*\n/g, "$1Luego ")
+      .replace(/[^\S\n]*→[^\S\n]*/g, ", luego ")
+      .replace(/‑/g, "-"),
+  );
+}
+
 function tidyLines(text: string): string {
   return text
     .split("\n")

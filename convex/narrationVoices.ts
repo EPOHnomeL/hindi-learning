@@ -10,12 +10,24 @@
 //
 // English chosen by the repo owner on 2026-11-24, replacing the ElevenLabs pilot's
 // single voice. Hindi (hm_omega, hf_alpha) chosen by the owner on 2026-11-27 from
-// samples of prophetic-school lesson 1 (docs/narration-tts-by-language.html). A
-// language with no entry is not narrated. The FIRST entry is what a learner hears
-// before they have picked.
+// samples of prophetic-school lesson 1 (docs/narration-tts-by-language.html).
+// Spanish chosen by the owner on 2026-12-01, cast by accent rather than sex: the
+// Spanish translator heard em_alex as Latin American and em_santa as Spain or
+// Argentina (blind test of the same samples). Latin America is first, so it is the
+// default. A language with no entry is not narrated. The FIRST entry is what a
+// learner hears before they have picked.
 export const NARRATION_VOICES_BY_LANG: Readonly<Record<string, readonly string[]>> = {
   en: ["am_michael", "bf_emma"],
   hi: ["hm_omega", "hf_alpha"],
+  es: ["em_alex", "em_santa"],
+};
+
+// A cast whose voices differ by accent, not sex, is labelled by region. The value
+// is the reader's message key (messages/*.json, namespace Artifact). A voice not
+// listed here is labelled male or female from its Kokoro id.
+export const NARRATION_VOICE_REGION: Readonly<Record<string, "narrationVoiceLatinAmerica" | "narrationVoiceSpain">> = {
+  em_alex: "narrationVoiceLatinAmerica",
+  em_santa: "narrationVoiceSpain",
 };
 
 // The source (English) Edition's voices, which every caller used before Hindi.

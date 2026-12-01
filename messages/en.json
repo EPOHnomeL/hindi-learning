@@ -376,6 +376,8 @@
     "narrationVoice": "Narrator voice",
     "narrationVoiceMale": "Male",
     "narrationVoiceFemale": "Female",
+    "narrationVoiceLatinAmerica": "Latin America",
+    "narrationVoiceSpain": "Spain and Argentina",
     "narrationSpeed": "Playback speed",
     "narrationSeek": "Position in the narration",
     "narrationFailed": "The narration could not be made. Please try again later.",

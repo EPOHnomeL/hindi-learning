@@ -250,6 +250,59 @@ describe("speakable in Hindi", () => {
   });
 });
 
+describe("speakable in Spanish", () => {
+  // Every case is a pattern counted in the edited prophetic-school Spanish
+  // Edition on 2026-12-01.
+  const EN = String.fromCharCode(0x2013);
+  const DOT = String.fromCharCode(0x00b7);
+  const ARROW = String.fromCharCode(0x2192);
+  const SECTION = String.fromCharCode(0x00a7);
+
+  it("says chapter and verse in Spanish", () => {
+    expect(speakable("Juan 16:13", "es")).toBe("Juan 16, versículo 13");
+    expect(speakable(`1 Juan 4:1${EN}3`, "es")).toBe("1 Juan 4, versículos 1 al 3");
+  });
+
+  it("says lessons, pages, chapters and sections in Spanish", () => {
+    expect(speakable(`(L16${EN}L18)`, "es")).toBe("(Lecciones 16 a 18)");
+    expect(speakable("la Lección 35/36 y L6/18", "es")).toBe("la Lección 35 o 36 y Lección 6 o 18");
+    expect(speakable("(ver L20)", "es")).toBe("(ver Lección 20)");
+    expect(speakable("Espíritu Santo, pág. 23", "es")).toBe("Espíritu Santo, página 23");
+    expect(speakable(`(págs. 20${EN}25) y (págs. 84-85)`, "es")).toBe("(páginas 20 a 25) y (páginas 84 a 85)");
+    expect(speakable(`(pp. 23${EN}24), p. 32`, "es")).toBe("(páginas 23 a 24), página 32");
+    expect(speakable("Ministerio Profético, cap. 8", "es")).toBe("Ministerio Profético, capítulo 8");
+    expect(speakable(`(${SECTION} 4)`, "es")).toBe("(sección 4)");
+  });
+
+  it("says approximations, blanks, sums and slashes in Spanish", () => {
+    expect(speakable("activo~9 min", "es")).toBe("activo aproximadamente 9 minutos");
+    expect(speakable("Date ~60 a 90 segundos", "es")).toBe("Date aproximadamente 60 a 90 segundos");
+    expect(speakable('"___, a las ___."', "es")).toBe('"espacio en blanco, a las espacio en blanco."');
+    expect(speakable("Autoridad = Responsabilidad + Accesibilidad", "es")).toBe(
+      "Autoridad igual a Responsabilidad más Accesibilidad",
+    );
+    expect(speakable("aprendizaje y/o enseñanza, conocimiento/ciencia", "es")).toBe(
+      "aprendizaje y o enseñanza, conocimiento o ciencia",
+    );
+    expect(speakable("intelecto vs. espíritu", "es")).toBe("intelecto versus espíritu");
+  });
+
+  it("drops Markdown emphasis marks and editorial brackets", () => {
+    expect(speakable("el paso es **analizar la grabación** de *Él*", "es")).toBe("el paso es analizar la grabación de Él");
+    expect(speakable("por medio del Espíritu [Santo], [el poder]", "es")).toBe("por medio del Espíritu Santo, el poder");
+  });
+
+  it("turns dots and arrows into Spanish pauses", () => {
+    expect(speakable(`Lección 1 ${DOT} Escuchar`, "es")).toBe("Lección 1. Escuchar");
+    expect(speakable(`Escucha ${ARROW} prueba ${ARROW} actúa`, "es")).toBe("Escucha, luego prueba, luego actúa");
+  });
+
+  it("never puts an English word into a Spanish script", () => {
+    const out = speakable(`Juan 3:16 ${DOT} L5 ${DOT} p. 2 ${DOT} ~10 min ${DOT} a/b ${DOT} ___`, "es");
+    expect(out).not.toMatch(/\b(verse|Lesson|page|about|minutes|or|blank|section)\b/);
+  });
+});
+
 describe("narrationFromHtml with browser whitespace", () => {
   it("reads a line break inside a paragraph as a space, and keeps paragraphs apart", () => {
     const html = "<p>हर एक\nसच्चे मसीही का।</p><p>दूसरा</p>";

@@ -376,6 +376,8 @@
     "narrationVoice": "वर्णन की आवाज़",
     "narrationVoiceMale": "पुरुष",
     "narrationVoiceFemale": "महिला",
+    "narrationVoiceLatinAmerica": "लैटिन अमेरिका",
+    "narrationVoiceSpain": "स्पेन और अर्जेंटीना",
     "narrationSpeed": "प्लेबैक गति",
     "narrationSeek": "वर्णन में स्थिति",
     "narrationFailed": "वर्णन नहीं बनाया जा सका। कृपया बाद में फिर कोशिश करें।",
