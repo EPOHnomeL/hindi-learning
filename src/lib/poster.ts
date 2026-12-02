@@ -30,7 +30,9 @@ export type PosterTenant = {
 
 // What the owner typed for this render. Never persisted, never translated.
 export type PosterEdits = {
-  highlights: string[];
+  // The three points, slot by slot: null prints that slot's default fact, a
+  // string replaces it, and an empty string drops the point from the sheet.
+  points: (string | null)[];
   // A run of the title to italicise, as character offsets into `title`.
   emphasis: { start: number; end: number } | null;
   tagline: string | null;
@@ -58,6 +60,9 @@ export type PosterModel = {
   titleLen: PosterTitleLen;
   tagline: string | null;
   points: string[];
+  // What each slot prints when the owner leaves it alone (the facts, padded with
+  // "" where a course has fewer than three), so the panel can show them.
+  defaultPoints: string[];
   cta: { kicker: string; title: string; or: string };
   shareUrl: string;
   host: string;
@@ -138,13 +143,13 @@ export function posterModel(
   const tok = (name: string) => tokens[name] ?? DEFAULT_PALETTE[name]!;
 
   const paid = !!course.paywall;
-  const highlights = edits.highlights.map((h) => h.trim()).filter(Boolean).slice(0, 2);
   const facts: string[] = [];
   if (course.lessons.length > 0) facts.push(t("lessons", { n: course.lessons.length }));
   // The default site has no flags to refuse with; a tenant's flag gates the claim.
   if (tenant?.flags.certificates ?? true) facts.push(t("certificate"));
   facts.push(t("offline"));
-  const points = [...highlights, ...facts].slice(0, 3);
+  const defaultPoints = [0, 1, 2].map((i) => facts[i] ?? "");
+  const points = defaultPoints.map((d, i) => (edits.points[i] ?? d).trim()).filter(Boolean);
 
   // Language line: this Edition first, then English, then the rest by code as
   // the read returns them.
@@ -180,6 +185,7 @@ export function posterModel(
     titleLen: titleLen(course.title),
     tagline,
     points,
+    defaultPoints,
     cta: { kicker: t("ctaKicker"), title: t("ctaTitle"), or: t("ctaOr") },
     shareUrl,
     host: new URL(shareUrl).host,

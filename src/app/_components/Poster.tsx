@@ -25,7 +25,7 @@ export function PosterPage({ token, fontClass }: { token: string; fontClass: str
   const tenant = useQuery(api.tenantTheme.getTheme, course?.tenantSlug ? { slug: course.tenantSlug } : "skip");
   const owned = useQuery(api.translate.editions, course ? { topicSlug: course.slug } : "skip");
 
-  const [highlights, setHighlights] = useState(["", ""]);
+  const [points, setPoints] = useState<(string | null)[]>([null, null, null]);
   const [tagline, setTagline] = useState("");
   const [emphasis, setEmphasis] = useState<PosterEdits["emphasis"]>(null);
   const [qr, setQr] = useState<string | null>(null);
@@ -84,7 +84,7 @@ export function PosterPage({ token, fontClass }: { token: string; fontClass: str
     {
       course,
       tenant: course.tenantSlug ? (tenant ?? null) : null,
-      edits: { highlights, emphasis, tagline },
+      edits: { points, emphasis, tagline },
       shareUrl,
     },
     (key, values) => t(key, values),
@@ -151,7 +151,7 @@ export function PosterPage({ token, fontClass }: { token: string; fontClass: str
               <div className="poster-logo-fallback">{m.tenantName}</div>
             )}
             {/* The body centres in whatever the logo and footer leave, so a sheet
-                with no tagline and no highlights does not float up and leave a
+                with no tagline and few points does not float up and leave a
                 void above the footer; a full sheet lays out as the template. */}
             <div className="poster-body">
             <div className="poster-eyebrow">{m.eyebrow}</div>
@@ -220,18 +220,23 @@ export function PosterPage({ token, fontClass }: { token: string; fontClass: str
               <h2 className="text-sm font-semibold text-ink">{t("panelTitle")}</h2>
               <p className="text-xs text-soft">{t("panelBody")}</p>
             </div>
-            {[0, 1].map((i) => (
+            {[0, 1, 2].map((i) => (
               <label key={i} className="flex flex-col gap-1 text-xs font-medium text-soft">
-                {t(i === 0 ? "highlight1" : "highlight2")}
+                {t("pointLabel", { n: i + 1 })}
                 <input
                   className={field}
                   dir={m.dir}
-                  value={highlights[i]}
-                  placeholder={t("highlightPlaceholder")}
-                  onChange={(e) => setHighlights((h) => h.map((v, j) => (j === i ? e.target.value : v)))}
+                  value={points[i] ?? m.defaultPoints[i]}
+                  placeholder={t("pointPlaceholder")}
+                  onChange={(e) => setPoints((p) => p.map((v, j) => (j === i ? e.target.value : v)))}
                 />
               </label>
             ))}
+            {points.some((p) => p !== null) && (
+              <button type="button" onClick={() => setPoints([null, null, null])} className={`${button} self-start border border-line bg-card text-soft hover:bg-hi`}>
+                {t("resetPoints")}
+              </button>
+            )}
             <label className="flex flex-col gap-1 text-xs font-medium text-soft">
               {t("taglineLabel")}
               <input className={field} dir={m.dir} value={tagline} placeholder={t("taglinePlaceholder")} onChange={(e) => setTagline(e.target.value)} />

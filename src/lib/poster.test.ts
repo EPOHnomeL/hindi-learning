@@ -32,7 +32,7 @@ const course: PosterCourse = {
   ],
 };
 
-const noEdits: PosterEdits = { highlights: [], emphasis: null, tagline: null };
+const noEdits: PosterEdits = { points: [null, null, null], emphasis: null, tagline: null };
 const shareUrl = "https://ywampotch.my-course.app/share/tok-en";
 
 const model = (over: Partial<PosterCourse> = {}, tenant: PosterTenant = ywam, edits: PosterEdits = noEdits) =>
@@ -55,12 +55,16 @@ describe("posterModel", () => {
     expect(m.price).toBeNull();
   });
 
-  it("two highlights plus the facts make exactly three points, highlights first", () => {
-    const m = model({}, ywam, { ...noEdits, highlights: ["Hear God's voice", " Grow in the gifts ", ""] });
-    expect(m.points).toEqual(["Hear God's voice", "Grow in the gifts", "lessons(56)"]);
+  it("each point is the owner's text, the slot's default fact when untouched, or gone when emptied", () => {
+    const m = model({}, ywam, { ...noEdits, points: ["Hear God's voice", null, " Grow in the gifts "] });
+    expect(m.points).toEqual(["Hear God's voice", "certificate", "Grow in the gifts"]);
+    expect(m.defaultPoints).toEqual(["lessons(56)", "certificate", "offline"]);
+    expect(model({}, ywam, { ...noEdits, points: [null, "  ", null] }).points).toEqual(["lessons(56)", "offline"]);
+    // A slot with no default fact can still carry the owner's own point.
+    expect(model({ lessons: [] }, ywam, { ...noEdits, points: [null, null, "Mine"] }).points).toEqual(["certificate", "offline", "Mine"]);
   });
 
-  it("with no highlights the facts fill the list, and the certificate fact obeys the tenant flag", () => {
+  it("left alone the facts fill the list, and the certificate fact obeys the tenant flag", () => {
     expect(model().points).toEqual(["lessons(56)", "certificate", "offline"]);
     expect(model({}, { ...ywam, flags: { certificates: false } }).points).toEqual(["lessons(56)", "offline"]);
     // A course with no lessons yet makes no lesson claim.
