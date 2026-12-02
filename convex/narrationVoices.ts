@@ -14,12 +14,15 @@
 // Spanish chosen by the owner on 2026-12-01, cast by accent rather than sex: the
 // Spanish translator heard em_alex as Latin American and em_santa as Spain or
 // Argentina (blind test of the same samples). Latin America is first, so it is the
-// default. A language with no entry is not narrated. The FIRST entry is what a
-// learner hears before they have picked.
+// default. French chosen by the owner on 2026-12-02: Kokoro ff_siwis, female, the
+// only French voice Kokoro has, so a French learner gets no voice choice (the
+// reader hides the picker for a one-voice cast). A language with no entry is not
+// narrated. The FIRST entry is what a learner hears before they have picked.
 export const NARRATION_VOICES_BY_LANG: Readonly<Record<string, readonly string[]>> = {
   en: ["am_michael", "bf_emma"],
   hi: ["hm_omega", "hf_alpha"],
   es: ["em_alex", "em_santa"],
+  fr: ["ff_siwis"],
 };
 
 // A cast whose voices differ by accent, not sex, is labelled by region. The value

@@ -156,6 +156,7 @@ const RANGE = `(?:-|${EN_DASH})`;
 export function speakable(text: string, lang = "en"): string {
   if (lang === "hi") return speakableHindi(text);
   if (lang === "es") return speakableSpanish(text);
+  if (lang === "fr") return speakableFrench(text);
   return tidyLines(
     text
       // The authored cross-reference shorthand, in its paired forms, before the
@@ -259,6 +260,47 @@ function speakableSpanish(text: string): string {
       .replace(/[^\S\n]*·[^\S\n]*/g, ". ")
       .replace(/(^|\n)[^\S\n]*→[^\S\n]*\n/g, "$1Luego ")
       .replace(/[^\S\n]*→[^\S\n]*/g, ", luego ")
+      .replace(/‑/g, "-"),
+  );
+}
+
+// The French Edition, for the patterns counted in prophetic-school's 55 edited
+// French lessons on 2026-12-02, which the English rules had turned into 418
+// "verse", 527 "Lesson", 722 "page", 251 "to", 84 "then" and 55 "about", all
+// said in English. French also writes "&" (19 times), which the English rules
+// leave alone. Same ponytail as the Spanish: a hyphen between digits is a range.
+function speakableFrench(text: string): string {
+  return tidyLines(
+    text
+      .replace(/\*+/g, "")
+      .replace(/\[([^\]\n]*)\]/g, "$1")
+      .replace(new RegExp(`\\bL(\\d+)\\s*${RANGE}\\s*L?(\\d+)\\b`, "g"), "Leçons $1 à $2")
+      .replace(/\bL(\d+)\/L?(\d+)\b/g, "Leçon $1 ou $2")
+      .replace(new RegExp(`§\\s*(\\d+)\\s*${RANGE}\\s*§?\\s*(\\d+)`, "g"), "sections $1 à $2")
+      .replace(new RegExp(`(\\d+):(\\d+)\\s*${RANGE}\\s*(\\d+)`, "g"), "$1, versets $2 à $3")
+      .replace(/(\d+):(\d+)/g, "$1, verset $2")
+      .replace(/\bpp\.\s*/g, "pages ")
+      .replace(/\bp\.\s*(?=\d)/g, "page ")
+      .replace(new RegExp(`(\\d)\\s*${RANGE}\\s*(\\d)`, "g"), "$1 à $2")
+      .replace(/\bch(?:ap)?\.\s*/g, "chapitre ")
+      .replace(/[^\S\n]*~\s*(\d+)\s*min\b/g, " environ $1 minutes")
+      .replace(/[^\S\n]*~[^\S\n]*/g, " environ ")
+      .replace(/_{3,}/g, "blanc")
+      .replace(/ = /g, " égale ")
+      .replace(/ \+ /g, " plus ")
+      .replace(/[^\S\n]*&[^\S\n]*/g, " et ")
+      // "et/ou", and a quoted English title's "and/or".
+      .replace(/\b(et|and)\/(ou|or)\b/g, "$1 $2")
+      .replace(/ \/ /g, ", ")
+      .replace(/([\p{L}\d])\/(?=[\p{L}\d])/gu, "$1 ou ")
+      .replace(/\bL(\d+)\b/g, "Leçon $1")
+      .replace(/\bvs\b\.?/g, "versus")
+      .replace(/§\s*/g, "section ")
+      .replace(/[^\S\n]*·[^\S\n]*/g, ". ")
+      .replace(/(^|\n)[^\S\n]*→[^\S\n]*\n/g, "$1Puis ")
+      .replace(/[^\S\n]*→[^\S\n]*/g, ", puis ")
+      .replace(/([?!.]), puis /g, "$1 Puis ")
+      .replace(new RegExp(EN_DASH, "g"), "-")
       .replace(/‑/g, "-"),
   );
 }

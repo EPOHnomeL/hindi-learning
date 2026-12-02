@@ -303,6 +303,58 @@ describe("speakable in Spanish", () => {
   });
 });
 
+describe("speakable in French", () => {
+  // Every case is a pattern counted in the edited prophetic-school French
+  // Edition on 2026-12-02.
+  const EN = String.fromCharCode(0x2013);
+  const DOT = String.fromCharCode(0x00b7);
+  const ARROW = String.fromCharCode(0x2192);
+  const SECTION = String.fromCharCode(0x00a7);
+
+  it("says chapter and verse in French", () => {
+    expect(speakable("Jean 16:13", "fr")).toBe("Jean 16, verset 13");
+    expect(speakable(`Joël 2:28${EN}30`, "fr")).toBe("Joël 2, versets 28 à 30");
+  });
+
+  it("says lessons, pages, chapters and sections in French", () => {
+    expect(speakable(`(L16${EN}L18) et (Leçons 1-4)`, "fr")).toBe("(Leçons 16 à 18) et (Leçons 1 à 4)");
+    expect(speakable("la Leçon 35/36 et L6/18", "fr")).toBe("la Leçon 35 ou 36 et Leçon 6 ou 18");
+    expect(speakable("(voir L20)", "fr")).toBe("(voir Leçon 20)");
+    expect(speakable("Saint-Esprit, p. 47", "fr")).toBe("Saint-Esprit, page 47");
+    expect(speakable(`(pp. 13${EN}17) et (pages 42-43)`, "fr")).toBe("(pages 13 à 17) et (pages 42 à 43)");
+    expect(speakable("Ministère prophétique, ch. 8", "fr")).toBe("Ministère prophétique, chapitre 8");
+    expect(speakable(`(${SECTION} 4)`, "fr")).toBe("(section 4)");
+  });
+
+  it("says approximations, blanks, sums, ampersands and slashes in French", () => {
+    expect(speakable("tenir un journal ~10 min", "fr")).toBe("tenir un journal environ 10 minutes");
+    expect(speakable("Prenez ~60 secondes", "fr")).toBe("Prenez environ 60 secondes");
+    expect(speakable("« ___, à ___ »", "fr")).toBe("« blanc, à blanc »");
+    expect(speakable("Autorité = Redevabilité + Responsabilité", "fr")).toBe(
+      "Autorité égale Redevabilité plus Responsabilité",
+    );
+    expect(speakable("Ismaël & Isaac, et/ou, Negative and/or Judgmental, charnel/psychique", "fr")).toBe(
+      "Ismaël et Isaac, et ou, Negative and or Judgmental, charnel ou psychique",
+    );
+    expect(speakable("prédiction vs. proclamation", "fr")).toBe("prédiction versus proclamation");
+  });
+
+  it("drops Markdown emphasis marks and editorial brackets", () => {
+    expect(speakable("**analyser** au large [fait de la place]", "fr")).toBe("analyser au large fait de la place");
+  });
+
+  it("turns dots and arrows into French pauses", () => {
+    expect(speakable(`Leçon 1 ${DOT} Écouter`, "fr")).toBe("Leçon 1. Écouter");
+    expect(speakable(`écouter ${ARROW} tester ${ARROW} agir`, "fr")).toBe("écouter, puis tester, puis agir");
+    expect(speakable(`Quel canal ? ${ARROW} L3`, "fr")).toBe("Quel canal ? Puis Leçon 3");
+  });
+
+  it("never puts an English word into a French script", () => {
+    const out = speakable(`Jean 3:16 ${DOT} L5 ${DOT} p. 2 ${DOT} ~10 min ${DOT} a/b ${DOT} ___ ${ARROW} x`, "fr");
+    expect(out).not.toMatch(/\b(verse|Lesson|page 2 to|about|minutes? to|or|blank|then|Then)\b/);
+  });
+});
+
 describe("narrationFromHtml with browser whitespace", () => {
   it("reads a line break inside a paragraph as a space, and keeps paragraphs apart", () => {
     const html = "<p>हर एक\nसच्चे मसीही का।</p><p>दूसरा</p>";
