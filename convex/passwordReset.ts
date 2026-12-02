@@ -13,8 +13,7 @@
 import { Email } from "@convex-dev/auth/providers/Email";
 import type { EmailConfig } from "@convex-dev/auth/server";
 import { RESET_CODE_TTL_MINUTES, renderResetEmail } from "./resetEmail";
-
-const RESEND_URL = "https://api.resend.com/emails";
+import { sendViaResend } from "./email";
 
 const CODE_LENGTH = 8;
 
@@ -44,30 +43,23 @@ async function generateVerificationToken(): Promise<string> {
 export const ResendOTPPasswordReset: EmailConfig = {
   ...Email({
     sendVerificationRequest: async ({ identifier: to, token }) => {
-      const apiKey = process.env.RESEND_API_KEY;
-      const from = process.env.INVITE_FROM_EMAIL;
-      if (!apiKey || !from) {
-        // Same convention as `sendInvite`: a deployment without Resend
-        // provisioned logs and no-ops rather than throwing, so local dev is not
-        // blocked by an env var it does not have. The reset simply cannot be
-        // completed there, which is the honest outcome.
-        console.warn("passwordReset: RESEND_API_KEY / INVITE_FROM_EMAIL unset, skipping email");
-        return;
-      }
-
+      // Same convention as `sendInvite`: a deployment without Resend
+      // provisioned logs and no-ops rather than throwing, so local dev is not
+      // blocked by an env var it does not have. The reset simply cannot be
+      // completed there, which is the honest outcome.
       const { subject, html, text } = renderResetEmail(token);
-      const res = await fetch(RESEND_URL, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from, to: [to], subject, html, text }),
-      });
+      const outcome = await sendViaResend(
+        { to, subject, html, text },
+        "passwordReset: RESEND_API_KEY / INVITE_FROM_EMAIL unset, skipping email",
+      );
       // Unlike `sendInvite`, a failure here is NOT swallowed. An invite is a
       // courtesy on top of a grant that already committed; this email IS the
       // reset, and a silent success that never arrives would leave the user
       // waiting on a code that does not exist. Convex Auth surfaces the throw to
-      // the caller, and the code stays unused until it expires.
-      if (!res.ok) {
-        throw new Error(`passwordReset: Resend ${res.status}: ${await res.text()}`);
+      // the caller, and the code stays unused until it expires. (A thrown
+      // `fetch` propagates out of sendViaResend for the same reason.)
+      if (!outcome.sent && "status" in outcome) {
+        throw new Error(`passwordReset: Resend ${outcome.status}: ${outcome.body}`);
       }
     },
   }),

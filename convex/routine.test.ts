@@ -372,7 +372,7 @@ test("firing a Claude course still takes the POST path (unchanged), never the sc
   // unset the fire can't land, surfacing as fire-error / a failed lock — proving it
   // took the POST branch, not the scheduler.
   const res = await asUser(t, alice).action(api.routine.requestSetup, { topicSlug: "std" });
-  expect(res).toMatchObject({ fired: false, reason: "fire-error" });
+  expect(res).toMatchObject({ fired: false, reason: "fire-error", error: "ROUTINE_FIRE_URL / ROUTINE_FIRE_TOKEN not set" });
   expect(await genStatus(t, std)).toBe("failed");
 });
 

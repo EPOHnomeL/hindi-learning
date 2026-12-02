@@ -1,9 +1,8 @@
 import { v } from "convex/values";
-import { getAuthUserId } from "@convex-dev/auth/server";
 import { internalMutation, mutation, query } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
-import { getOwnedTopic, topicBySlug } from "./topicAccess";
+import { requireOwnedTopic, topicBySlug } from "./topicAccess";
 import { scheduleInvite } from "./shares";
 import { shareRole } from "./shareGrants";
 import { grantsFor } from "./grants";
@@ -107,10 +106,7 @@ async function pendingTranslators(ctx: QueryCtx, topicId: Id<"topics">): Promise
 
 // Owner-only: resolve the Topic the nudge is about, or throw.
 async function ownedTopic(ctx: QueryCtx, topicSlug: string): Promise<{ topic: Doc<"topics">; ownerEmail: string }> {
-  const userId = await getAuthUserId(ctx);
-  if (!userId) throw new Error("unauthenticated");
-  const topic = await getOwnedTopic(ctx, userId, topicSlug);
-  if (!topic) throw new Error("topic not found");
+  const { userId, topic } = await requireOwnedTopic(ctx, topicSlug);
   const owner = await ctx.db.get(userId);
   return { topic, ownerEmail: owner?.email ?? "" };
 }

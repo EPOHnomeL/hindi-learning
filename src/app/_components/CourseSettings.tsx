@@ -9,6 +9,7 @@ import { api } from "../../../convex/_generated/api";
 import { EmblemSection } from "./Certificate";
 import { Icon } from "./icons";
 import { useMutationRun } from "./mutationRun";
+import { lessonHeadTitle } from "./readerDerive";
 import { ConfirmDialog, IconButton } from "./ui";
 
 // "Course settings" (UI redesign): Details, the certificate emblem, and the
@@ -403,7 +404,7 @@ function LessonsSection({ topicSlug }: { topicSlug: string }) {
   // the lesson had gone. The confirm now stays up and says why.
   const del = useMutationRun(useMutation(api.content.authoring.deleteLesson), t("updateError"));
   const [pending, setPending] = useState<{ key: string; title: string } | null>(null);
-  const pendingName = pending ? pending.title.split("—")[0]!.trim() : "";
+  const pendingName = pending ? lessonHeadTitle(pending.title) : "";
 
   return (
     <div>
@@ -419,7 +420,7 @@ function LessonsSection({ topicSlug }: { topicSlug: string }) {
           {lessons.map((l) => (
             <li key={l.key} className="flex items-center justify-between gap-3 px-3 py-2.5">
               <span className="min-w-0 truncate text-sm text-ink">
-                <span className="tabular-nums text-soft">{l.seq}.</span> {l.title.split("—")[0]!.trim()}
+                <span className="tabular-nums text-soft">{l.seq}.</span> {lessonHeadTitle(l.title)}
               </span>
               <IconButton
                 icon="trash"

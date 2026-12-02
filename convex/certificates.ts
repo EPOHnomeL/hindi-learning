@@ -4,7 +4,7 @@ import { internalMutation, mutation, query, type QueryCtx } from "./_generated/s
 import type { Doc, Id } from "./_generated/dataModel";
 import { loadEdition, readableLang } from "./edition";
 import { holdsSeat } from "./grants";
-import { getOwnedTopic, getViewableTopic, topicBySlug } from "./topicAccess";
+import { getViewableTopic, requireOwnedTopic, requireViewableTopic, topicBySlug } from "./topicAccess";
 import { mintToken } from "./tokens";
 import { SOURCE_LANG } from "./sourceLang";
 import { publicCoursePath } from "./guestEntrance";
@@ -116,10 +116,7 @@ export const setCourseCertificates = mutation({
   args: { topicSlug: v.string(), enabled: v.boolean() },
   returns: v.null(),
   handler: async (ctx, { topicSlug, enabled }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
-    const topic = await getOwnedTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { topic } = await requireOwnedTopic(ctx, topicSlug);
     await ctx.db.patch(topic._id, { certificates: enabled });
     return null;
   },
@@ -184,10 +181,7 @@ export const claimCertificate = mutation({
   args: { topicSlug: v.string(), name: v.string(), lang: v.optional(v.string()) },
   returns: earnedCertificateValidator,
   handler: async (ctx, { topicSlug, name, lang }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
-    const topic = await getViewableTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { userId, topic } = await requireViewableTopic(ctx, topicSlug);
 
     // Idempotent: an existing Certificate wins, unchanged (its frozen Emblem too).
     // Returned BEFORE the flag gate so a cert earned while `certificates` was on

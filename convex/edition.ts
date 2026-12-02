@@ -216,6 +216,22 @@ type ArtifactBody = { locked: boolean; contentUrl?: string; html?: string };
 export type LessonPayload = { key: string; seq: number; title: string } & ArtifactBody;
 export type ReferencePayload = { key: string; title: string } & ArtifactBody;
 
+// The live Lesson with this key, or null. ADR 0003: a superseded Lesson is kept
+// as history but is "not found" to every reader and writer, so the one rule for
+// "superseded means missing" lives here. (deleteLesson deliberately reads the row
+// directly: it must still reach a superseded one.)
+export async function liveLesson(
+  ctx: Pick<QueryCtx, "db">,
+  topicId: Id<"topics">,
+  key: string,
+): Promise<Doc<"lessons"> | null> {
+  const lesson = await ctx.db
+    .query("lessons")
+    .withIndex("by_topic_key", (q) => q.eq("topicId", topicId).eq("key", key))
+    .unique();
+  return lesson && !lesson.supersededBy ? lesson : null;
+}
+
 // One Lesson's payload for an already-resolved Edition: null when the Lesson is
 // missing or superseded; a locked marker on a paid Edition past the Preview
 // (`lessonLocked`); else the translated-else-source title + body. Shared by
@@ -227,11 +243,8 @@ export async function readLesson(
   level: EditionAccess,
   key: string,
 ): Promise<LessonPayload | null> {
-  const lesson = await ctx.db
-    .query("lessons")
-    .withIndex("by_topic_key", (q) => q.eq("topicId", topic._id).eq("key", key))
-    .unique();
-  if (!lesson || lesson.supersededBy) return null;
+  const lesson = await liveLesson(ctx, topic._id, key);
+  if (!lesson) return null;
   const { title, body } = await loadEdition(ctx, topic, lang).lesson(lesson);
   if (await lessonLocked(ctx, topic._id, level, key)) {
     return { key: lesson.key, seq: lesson.seq, title, html: "", locked: true };

@@ -19,6 +19,8 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { isCallerAdmin } from "./whitelist";
+import { platformFeeBps } from "./payfast";
+import { offGateway, recordMoneyEvent } from "./moneyEvent";
 
 // The buying organisation, which is **two strings and deliberately not an
 // entity**: it holds no account, has no login, and the only thing it is ever
@@ -115,6 +117,28 @@ export async function logDealPayment(
   if (!deal.ledgerId) return;
   const row = await ctx.db.get(deal.ledgerId);
   if (row?.status === "unpaid") await ctx.db.patch(deal.ledgerId, { status: "owed" });
+}
+
+// Bill a bulk deal: the one `batch` Ledger row both rails write, at mint for a
+// Batch and at stop for an Access Code (ADR 0031). It is born `unpaid`, which is
+// the guard: `owedPayouts` reads the `by_status` index for `owed`, so the row is
+// invisible to payouts until `logDealPayment` moves it, with no filter anybody
+// could later forget to apply. The money was settled off the gateway, so the
+// whole total is the gross. Returns the row for the deal to point at.
+export async function billDeal(
+  ctx: MutationCtx,
+  deal: { topicId: Id<"topics">; lang: string; sellerId: Id<"users">; orgContact: string; total: number },
+): Promise<Id<"ledger">> {
+  return await recordMoneyEvent(ctx, {
+    kind: "batch",
+    status: "unpaid",
+    topicId: deal.topicId,
+    lang: deal.lang,
+    payeeId: deal.sellerId,
+    buyerEmail: deal.orgContact,
+    amounts: offGateway(deal.total),
+    platformBps: platformFeeBps(),
+  });
 }
 
 // The unsettled deals on one rail: the rows whose transfer has not been logged

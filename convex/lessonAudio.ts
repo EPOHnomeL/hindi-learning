@@ -40,10 +40,10 @@ import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
 import { assertAdmin } from "./adminSecret";
-import { lessonLocked, resolveEdition, type EditionAccess } from "./edition";
+import { lessonLocked, liveLesson, type EditionAccess } from "./edition";
 import { NARRATION_MODEL, isNarrationVoice, narrationVoices } from "./narrationVoices";
 import { SOURCE_LANG } from "./sourceLang";
-import { topicBySlug } from "./topicAccess";
+import { resolveReaderEdition, topicBySlug } from "./topicAccess";
 
 // Is this row one of today's recordings at all: a voice a learner can pick, made
 // by the current model, of the whole lesson? The ElevenLabs pilot's rows fail it
@@ -108,12 +108,9 @@ export async function narrationFor(
 ) {
   const cast = narrationVoices(edition.lang);
   if (cast.length === 0 || edition.level === "none") return NOTHING;
-  const lesson = await ctx.db
-    .query("lessons")
-    .withIndex("by_topic_key", (q) => q.eq("topicId", topic._id).eq("key", key))
-    .unique();
   // A superseded lesson is not found by the reader either (`readLesson`).
-  if (!lesson?.htmlStorageId || lesson.supersededBy) return NOTHING;
+  const lesson = await liveLesson(ctx, topic._id, key);
+  if (!lesson?.htmlStorageId) return NOTHING;
   if (await lessonLocked(ctx, topic._id, edition.level, key)) return NOTHING;
 
   // The owner's in-place editor (ADR 0020) can repoint the Lesson body. A
@@ -158,10 +155,6 @@ export const status = query({
   args: { topicSlug: v.string(), key: v.string(), lang: v.optional(v.string()), voice: v.optional(v.string()) },
   returns: narrationStatus,
   handler: async (ctx, { topicSlug, key, lang, voice }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) return NOTHING;
-    const topic = await topicBySlug(ctx, topicSlug);
-    if (!topic) return NOTHING;
     // **Exactly the reader's rule, asked through the reader's own seam.**
     // `resolveEdition` answers which Edition this caller is actually served and
     // at what level, which is not the same as "holds some grant on the course":
@@ -182,8 +175,11 @@ export const status = query({
     // `prophetic-school` because a press could spend money at a provider; now
     // the only way audio exists is an operator uploading it, so "a recording
     // exists" IS the gate, for whichever course gets one.
-    const edition = await resolveEdition(ctx, topic, userId, lang ?? null);
-    return await narrationFor(ctx, topic, edition, key, voice);
+    // A served level of "none" comes back as null here; narrationFor answered it
+    // with NOTHING before reading anything, so the two are the same answer.
+    const served = await resolveReaderEdition(ctx, topicSlug, lang);
+    if (!served) return NOTHING;
+    return await narrationFor(ctx, served.topic, served, key, voice);
   },
 });
 
@@ -297,11 +293,8 @@ export const saveUpload = mutation({
 
     if (!isNarrationVoice(voiceId, edition)) return await refuse(`"${voiceId}" is not a narration voice for "${edition}".`);
     if (!topic) return await refuse(`No course "${topicSlug}".`);
-    const lesson = await ctx.db
-      .query("lessons")
-      .withIndex("by_topic_key", (q) => q.eq("topicId", topic._id).eq("key", lessonKey))
-      .unique();
-    if (!lesson || lesson.supersededBy) return await refuse(`No lesson "${lessonKey}" in "${topicSlug}".`);
+    const lesson = await liveLesson(ctx, topic._id, lessonKey);
+    if (!lesson) return await refuse(`No lesson "${lessonKey}" in "${topicSlug}".`);
     const body = await narratedBody(ctx, lesson, edition);
     if (!body) return await refuse(`Lesson "${lessonKey}" is not narrated in "${edition}": nobody has edited its translation.`);
     if (body !== sourceStorageId) {

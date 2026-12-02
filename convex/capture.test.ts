@@ -373,3 +373,44 @@ test("teacherQa off: the gate is per Topic, so the owner's other course keeps it
   expect(await as.query(api.capture.myQuestions, { topicSlug: "hindi" })).toEqual([]);
   expect(await as.query(api.capture.myQuestions, { topicSlug: "spanish" })).toMatchObject([{ text: "por que?" }]);
 });
+
+test("the caller guards refuse signed-out callers and non-owners with the same two messages", async () => {
+  const t = convexTest(schema, modules);
+  const alice = await seedUser(t, "alice@example.com");
+  const bob = await seedUser(t, "bob@example.com");
+  await seedTopic(t, alice, "hindi");
+
+  // Signed out: "unauthenticated", before any Topic lookup.
+  await expect(t.mutation(api.capture.setTeacherQa, { topicSlug: "hindi", enabled: false })).rejects.toThrow(/unauthenticated/);
+  await expect(
+    t.mutation(api.capture.setProgress, { topicSlug: "hindi", lessonKey: "0001", status: "opened" }),
+  ).rejects.toThrow(/unauthenticated/);
+  await expect(t.mutation(api.content.authoring.renameTopic, { topicSlug: "hindi", title: "x" })).rejects.toThrow(/unauthenticated/);
+
+  // Signed in but neither owner nor holder: "topic not found".
+  const asBob = asUser(t, bob);
+  await expect(asBob.mutation(api.capture.setTeacherQa, { topicSlug: "hindi", enabled: false })).rejects.toThrow(/topic not found/);
+  await expect(
+    asBob.mutation(api.capture.setProgress, { topicSlug: "hindi", lessonKey: "0001", status: "opened" }),
+  ).rejects.toThrow(/topic not found/);
+  await expect(asBob.mutation(api.content.authoring.generateEditUploadUrl, { topicSlug: "hindi" })).rejects.toThrow(/topic not found/);
+});
+
+test("the operator's email lookups match a registered user however the address is typed", async () => {
+  // Every account email is stored trimmed and lowercased (auth.ts), so an
+  // operator-typed OWNER_EMAIL with capitals or spaces is the same person.
+  const t = convexTest(schema, modules);
+  const alice = await seedUser(t, "alice@example.com");
+  await seedTopic(t, alice, "hindi");
+  const typed = "  Alice@Example.COM ";
+
+  await t.mutation(api.capture.setProgressFor, {
+    secret: "test-secret",
+    email: typed,
+    topicSlug: "hindi",
+    entries: [{ lessonKey: "0001", status: "completed" }],
+  });
+  expect(await t.query(api.capture.readProgressFor, { secret: "test-secret", email: typed, topicSlug: "hindi" })).toMatchObject([
+    { lessonKey: "0001", status: "completed" },
+  ]);
+});
