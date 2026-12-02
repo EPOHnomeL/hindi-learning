@@ -251,6 +251,14 @@ this section is the current state.
     as active/high. The give-up is now reported as `AuthTokenRefreshFailed` with
     the original as `cause`, so it groups on its own. The old issues can be
     resolved once that deploy is live.
+  - **Old tabs are the only remaining source, and they update themselves**
+    (verified 2026-12-02 from PostHog inbox report 3a4f662a). One unhandled
+    event on 2026-09-19 came from the pre-fix `2928-66a90f99974ca868.js` bundle;
+    none followed through 2026-11-26. `public/sw.js` serves navigations
+    network-first, so any full load or reload gets the current deploy. Only a
+    tab left open across a deploy keeps old code, and that case is too rare to
+    justify a version-poll or forced-reload mechanism. Do not add a second retry
+    on top of `authTokenRetry.ts` for it.
   - **Source maps on PostHog do not cover every deploy.** The frames above reported
     "Could not find sourcemap" for chunks live on 2026-09-15, so when a stack is
     unreadable, `curl` the chunk and read the column before assuming a library.
