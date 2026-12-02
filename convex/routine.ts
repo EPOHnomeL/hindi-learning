@@ -754,9 +754,21 @@ async function fireAcquired(
 // on a missing config or a non-2xx, so callers can release the lock. Shared by the
 // normal fire path and the fire-and-pray re-fire.
 async function postRoutineFire(): Promise<void> {
-  const url = process.env.ROUTINE_FIRE_URL;
-  const token = process.env.ROUTINE_FIRE_TOKEN;
-  if (!url || !token) throw new Error("ROUTINE_FIRE_URL / ROUTINE_FIRE_TOKEN not set");
+  await fireRoutine({
+    urlVar: "ROUTINE_FIRE_URL",
+    tokenVar: "ROUTINE_FIRE_TOKEN",
+    missing: "ROUTINE_FIRE_URL / ROUTINE_FIRE_TOKEN not set",
+  });
+}
+
+// POST a claude.ai Routine's Fire URL, read from the named env vars, with an empty
+// body. The one transport for every Routine this app fires (authoring here, the
+// free translation engine in `translate.ts`): throws `missing` when either var is
+// unset, and `fire <status>: <body>` on a non-2xx.
+export async function fireRoutine({ urlVar, tokenVar, missing }: { urlVar: string; tokenVar: string; missing: string }): Promise<void> {
+  const url = process.env[urlVar];
+  const token = process.env[tokenVar];
+  if (!url || !token) throw new Error(missing);
   const res = await fetch(url, {
     method: "POST",
     headers: {

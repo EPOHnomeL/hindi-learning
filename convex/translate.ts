@@ -5,6 +5,7 @@ import { action, internalAction, internalMutation, internalQuery, mutation, quer
 import type { Doc, Id } from "./_generated/dataModel";
 import { publishedLangs } from "./publishedEditions";
 import { liveLesson } from "./edition";
+import { fireRoutine } from "./routine";
 import { getEditableTopic, getOwnedTopic, topicBySlug } from "./topicAccess";
 import { assertAdmin } from "./adminSecret";
 import { hashString } from "./tokens";
@@ -285,19 +286,11 @@ type FireResult = { fired: boolean; reason?: string; error?: string };
 // (a clear "free translation not configured" so the caller can surface it) or a
 // non-2xx, so `startTranslation` can release the lock.
 async function postTranslateFire(): Promise<void> {
-  const url = process.env.TRANSLATE_FIRE_URL;
-  const token = process.env.TRANSLATE_FIRE_TOKEN;
-  if (!url || !token) throw new Error("free translation not configured (TRANSLATE_FIRE_URL / TRANSLATE_FIRE_TOKEN not set)");
-  const res = await fetch(url, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "anthropic-version": "2023-06-01",
-      authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({}),
+  await fireRoutine({
+    urlVar: "TRANSLATE_FIRE_URL",
+    tokenVar: "TRANSLATE_FIRE_TOKEN",
+    missing: "free translation not configured (TRANSLATE_FIRE_URL / TRANSLATE_FIRE_TOKEN not set)",
   });
-  if (!res.ok) throw new Error(`fire ${res.status}: ${await res.text()}`);
 }
 
 // Owner: translate a completed course into `lang` with a chosen engine
