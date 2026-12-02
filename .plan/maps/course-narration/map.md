@@ -100,6 +100,19 @@ as Progress.
   browser. Production accepted the first 13 uploads on 2026-12-01 (lessons 1 to 8,
   none refused), and `.narration/autopush.ps1 -Lang es` uploads the rest as they
   render.
+- **French is narrated, 2026-12-02** (the owner's instruction), on the same
+  rule. One voice, Kokoro `ff_siwis` (female), the only French voice Kokoro has;
+  the owner preferred Kokoro over the translators' Piper options (`fr_FR-tom` has
+  an AGPLv3 dataset licence and Piper is not wired in; Piper `fr_FR-siwis` is the
+  same SIWIS speaker). The reader shows no voice picker for a one-voice cast
+  (`voices.length > 1` in `ArtifactView.tsx`). `speakable(text, "fr")` says
+  references in French; on 2026-12-02, 55 of 56 lessons were edited (626,129
+  characters). Kokoro's espeak phonemizer rejects `--lang fr` and wants `fr-fr`,
+  which `.narration/render.ps1` now maps (verified on a short sample, 1.87x real
+  time). Render: `.narration/render.ps1 -Lang fr -Voices ff_siwis`, uploads by
+  `.narration/autopush.ps1 -Lang fr -Voices 1`. Evidence: 6 tests in
+  `narrationText.test.ts`, typechecked; NOT walked in a browser, and no French
+  upload had reached production when this was written.
 - **George's recordings were purged from production on 2026-11-25** (3 rows, on
   the owner's yes). The rule below still holds for anything retired later.
 - **Retired recordings stay in storage until purged.** `npx convex run
