@@ -112,3 +112,10 @@
   .poster-scale { transform: none !important; margin: 0 !important; }
   .poster-sheet { box-shadow: none !important; }
 }
+
+/* Owner edit mode: every text slot is contenteditable. A dashed outline shows
+   what can be typed into, and an emptied slot shows its placeholder so it can be
+   found again. Both come off before print and PNG (the page leaves edit mode). */
+.poster-sheet[data-editing] [contenteditable="true"] { outline: 1.5px dashed color-mix(in srgb, var(--gold) 70%, transparent); outline-offset: 4px; border-radius: 4px; cursor: text; min-width: 2ch; }
+.poster-sheet[data-editing] [contenteditable="true"]:focus { outline-style: solid; outline-color: var(--gold); }
+.poster-sheet[data-editing] [contenteditable="true"]:empty::before { content: attr(data-placeholder); opacity: .45; font-style: italic; }

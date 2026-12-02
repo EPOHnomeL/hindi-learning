@@ -37,7 +37,11 @@ export type PosterEdits = {
   points: (string | null)[];
   // A run of the title to italicise, as character offsets into `title`.
   emphasis: { start: number; end: number } | null;
+  // Same rule as a point: null prints the course mission (when it reads as a
+  // line), a string replaces it, an empty string drops the tagline.
   tagline: string | null;
+  // The owner's title for this render; null or blank prints the course title.
+  title: string | null;
 };
 
 // The chrome copy, injected so the model stays a pure function: the page hands
@@ -62,6 +66,9 @@ export type PosterModel = {
   titleLen: PosterTitleLen;
   tagline: string | null;
   points: string[];
+  // The three slots as the owner sees them while editing, "" where one prints
+  // nothing, so an emptied point can be typed back in place.
+  pointSlots: string[];
   // What each slot prints when the owner leaves it alone (the facts, padded with
   // "" where a course has fewer than three), so the panel can show them.
   defaultPoints: string[];
@@ -152,7 +159,7 @@ export function posterModel(
   if ((tenant?.flags.certificates ?? true) && course.certificates !== false) facts.push(t("certificate"));
   facts.push(t("offline"));
   const defaultPoints = [0, 1, 2].map((i) => facts[i] ?? "");
-  const points = defaultPoints.map((d, i) => (edits.points[i] ?? d).trim()).filter(Boolean);
+  const pointSlots = defaultPoints.map((d, i) => (edits.points[i] ?? d).trim());
 
   // Language line: this Edition first, then English, then the rest by code as
   // the read returns them.
@@ -164,7 +171,8 @@ export function posterModel(
   const named = ordered.slice(0, 2).map((l) => l.native);
   const langs = ordered.length ? { count: ordered.length, named, more: ordered.length - named.length } : null;
 
-  const tagline = edits.tagline?.trim() ? edits.tagline.trim() : missionTagline(course.mission);
+  const tagline = edits.tagline !== null ? edits.tagline.trim() || null : missionTagline(course.mission);
+  const title = edits.title?.trim() || course.title;
 
   return {
     locale,
@@ -184,10 +192,11 @@ export function posterModel(
     tenantName: tenant?.displayName ?? DEFAULT_SITE_NAME,
     tenantMotto: tenant?.motto ?? null,
     eyebrow: paid ? t("eyebrowPaid") : t("eyebrowFree"),
-    title: splitTitle(course.title, edits.emphasis),
-    titleLen: titleLen(course.title),
+    title: splitTitle(title, edits.emphasis),
+    titleLen: titleLen(title),
     tagline,
-    points,
+    points: pointSlots.filter(Boolean),
+    pointSlots,
     defaultPoints,
     cta: { kicker: t("ctaKicker"), title: t("ctaTitle"), or: t("ctaOr") },
     shareUrl,
