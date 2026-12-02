@@ -79,9 +79,34 @@ test("sendInvite swallows a non-2xx Resend response (best-effort)", async () => 
   process.env.INVITE_FROM_EMAIL = "from@example.com";
   const t = convexTest(schema, modules);
   stubFetch(500);
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
 
   await expect(t.action(internal.email.sendInvite, sendArgs)).resolves.toBeNull();
+  expect(error).toHaveBeenCalledWith(
+    `sendInvite: Resend 500 sending "granted" to recipient@example.com: {"id":"re_123"}`,
+  );
+  error.mockRestore();
   delete process.env.RESEND_API_KEY;
+  delete process.env.INVITE_FROM_EMAIL;
+});
+
+test("sendInvite swallows a thrown fetch and logs the skip warning when unconfigured", async () => {
+  process.env.RESEND_API_KEY = "re-test";
+  process.env.INVITE_FROM_EMAIL = "from@example.com";
+  const t = convexTest(schema, modules);
+  vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("network down"); }));
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  await expect(t.action(internal.email.sendInvite, sendArgs)).resolves.toBeNull();
+  expect(error).toHaveBeenCalledWith(`sendInvite: failed sending "granted" to recipient@example.com:`, expect.any(Error));
+  error.mockRestore();
+
+  delete process.env.RESEND_API_KEY;
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  await expect(t.action(internal.email.sendInvite, sendArgs)).resolves.toBeNull();
+  expect(warn).toHaveBeenCalledWith(
+    `sendInvite: RESEND_API_KEY / INVITE_FROM_EMAIL unset ${String.fromCharCode(0x2014)} skipping email`,
+  );
+  warn.mockRestore();
   delete process.env.INVITE_FROM_EMAIL;
 });
 

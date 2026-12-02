@@ -13,6 +13,32 @@ import type { Brand } from "./inviteEmail";
 
 const RESEND_URL = "https://api.resend.com/emails";
 
+export type ResendMessage = { to: string; subject: string; html: string; text: string };
+export type ResendOutcome = { sent: true } | { sent: false; skipped: true } | { sent: false; status: number; body: string };
+
+// The one Resend sender, shared with `passwordReset.ts`. It owns the transport
+// (env vars, endpoint, request shape) and reports what happened; it decides no
+// policy. When RESEND_API_KEY / INVITE_FROM_EMAIL are unset it logs the caller's
+// `skipWarning` and skips. A non-OK response comes back as its status and body,
+// and a thrown `fetch` propagates, so each caller chooses whether to swallow or
+// throw (an invite swallows, a password reset throws).
+export async function sendViaResend(msg: ResendMessage, skipWarning: string): Promise<ResendOutcome> {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.INVITE_FROM_EMAIL;
+  if (!apiKey || !from) {
+    console.warn(skipWarning);
+    return { sent: false, skipped: true };
+  }
+  const res = await fetch(RESEND_URL, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    // Resend takes `from` as a plain "Name <email>" string and `to` as a list.
+    body: JSON.stringify({ from, to: [msg.to], subject: msg.subject, html: msg.html, text: msg.text }),
+  });
+  if (!res.ok) return { sent: false, status: res.status, body: await res.text() };
+  return { sent: true };
+}
+
 export const sendInvite = internalAction({
   args: {
     to: v.string(),
@@ -53,28 +79,17 @@ export const sendInvite = internalAction({
   },
   returns: v.null(),
   handler: async (_ctx, { to, kind, courseTitle, langName, inviterEmail, role, link, brand: brandArg }) => {
-    const apiKey = process.env.RESEND_API_KEY;
-    const from = process.env.INVITE_FROM_EMAIL;
-    if (!apiKey || !from) {
-      // Ship before Resend is configured: log and no-op rather than throw.
-      console.warn("sendInvite: RESEND_API_KEY / INVITE_FROM_EMAIL unset — skipping email");
-      return null;
-    }
-
     const brand: Brand | undefined = brandArg
       ? { name: brandArg.name, colors: paletteFromTokens(brandArg.light), logoUrl: brandArg.logoUrl }
       : undefined;
 
     const { subject, html, text } = renderInviteEmail(kind, { courseTitle, langName, inviterEmail, role, link }, brand);
+    // Ship before Resend is configured: log and no-op rather than throw.
+    const skipWarning = `sendInvite: RESEND_API_KEY / INVITE_FROM_EMAIL unset ${String.fromCharCode(0x2014)} skipping email`;
     try {
-      const res = await fetch(RESEND_URL, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-        // Resend takes `from` as a plain "Name <email>" string and `to` as a list.
-        body: JSON.stringify({ from, to: [to], subject, html, text }),
-      });
-      if (!res.ok) {
-        console.error(`sendInvite: Resend ${res.status} sending "${kind}" to ${to}: ${await res.text()}`);
+      const outcome = await sendViaResend({ to, subject, html, text }, skipWarning);
+      if (!outcome.sent && "status" in outcome) {
+        console.error(`sendInvite: Resend ${outcome.status} sending "${kind}" to ${to}: ${outcome.body}`);
       }
     } catch (err) {
       // Best-effort: a send failure must not surface as an invite error.
