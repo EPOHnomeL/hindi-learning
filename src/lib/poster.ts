@@ -17,6 +17,8 @@ export type PosterCourse = {
   lessons: { key: string }[];
   paywall?: { amount: number; currency: string; previewKey: string | null } | undefined;
   languages: { lang: string; native: string }[];
+  // The owner's per-course Certificates setting; absent reads as on.
+  certificates?: boolean;
 };
 
 // The slice of `tenantTheme.getTheme` the poster reads; null on the default site.
@@ -145,8 +147,9 @@ export function posterModel(
   const paid = !!course.paywall;
   const facts: string[] = [];
   if (course.lessons.length > 0) facts.push(t("lessons", { n: course.lessons.length }));
-  // The default site has no flags to refuse with; a tenant's flag gates the claim.
-  if (tenant?.flags.certificates ?? true) facts.push(t("certificate"));
+  // The default site has no flags to refuse with; a tenant's flag gates the claim,
+  // and so does the course's own Certificates setting.
+  if ((tenant?.flags.certificates ?? true) && course.certificates !== false) facts.push(t("certificate"));
   facts.push(t("offline"));
   const defaultPoints = [0, 1, 2].map((i) => facts[i] ?? "");
   const points = defaultPoints.map((d, i) => (edits.points[i] ?? d).trim()).filter(Boolean);

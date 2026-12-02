@@ -7,6 +7,7 @@ import { getEditableTopic, topicBySlug } from "../topicAccess";
 import { SOURCE_LANG } from "../sourceLang";
 import { publicCoursePath } from "../guestEntrance";
 import { teacherQaOn } from "../capture";
+import { certificatesOn } from "../certificates";
 import { topicLessonCounts } from "../progressCounts";
 import { editionChip, langDir } from "../languages";
 import { fullCourseOffer, fullCourseValidator } from "../fullCourse";
@@ -174,6 +175,9 @@ export const courseHeader = query({
       // still see the ask form). Resolved through `teacherQaOn`, so an unset field
       // arrives as `true`.
       teacherQa: v.boolean(),
+      // Whether finishing this course earns a Certificate (certificates.certificatesOn,
+      // absent reads as on). Carried for the owner's Course settings toggle.
+      certificates: v.boolean(),
       // The paid course this one introduces, while the caller doesn't hold it yet
       // (fullCourse.ts). The same card a Guest saw, so it survives their sign-up.
       fullCourse: fullCourseValidator,
@@ -211,6 +215,7 @@ export const courseHeader = query({
         ? { path: await publicCoursePath(ctx, topic, SOURCE_LANG, topic.publicToken), tenantSlug: topic.tenantSlug ?? null }
         : null,
       teacherQa: teacherQaOn(topic),
+      certificates: certificatesOn(topic),
       fullCourse: await fullCourseOffer(ctx, topic, effLang, userId),
     };
   },

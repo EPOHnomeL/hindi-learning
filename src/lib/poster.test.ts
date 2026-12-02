@@ -67,6 +67,8 @@ describe("posterModel", () => {
   it("left alone the facts fill the list, and the certificate fact obeys the tenant flag", () => {
     expect(model().points).toEqual(["lessons(56)", "certificate", "offline"]);
     expect(model({}, { ...ywam, flags: { certificates: false } }).points).toEqual(["lessons(56)", "offline"]);
+    // So does the course's own setting.
+    expect(model({ certificates: false }).points).toEqual(["lessons(56)", "offline"]);
     // A course with no lessons yet makes no lesson claim.
     expect(model({ lessons: [] }).points).toEqual(["certificate", "offline"]);
   });

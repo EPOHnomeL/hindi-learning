@@ -61,6 +61,7 @@ test("courseHeader reports the role: owner, viewer, or null for a stranger", asy
     dir: "ltr" as const,
     editions: [{ lang: "en", name: "English", native: "English", rtl: false }],
     teacherQa: true,
+    certificates: true,
     fullCourse: null,
   };
   expect(await asUser(t, owner).query(api.content.reader.courseHeader, { topicSlug: "hindi" })).toEqual({

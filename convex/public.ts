@@ -8,6 +8,7 @@ import { pickSlugLang, publicCoursePath, slugOpenLangs, slugPath } from "./guest
 import { topicBySlug } from "./topicAccess";
 import { SOURCE_LANG } from "./sourceLang";
 import { teacherQaOn } from "./capture";
+import { certificatesOn } from "./certificates";
 import { editionChip, langDir } from "./languages";
 import { NOTHING, narrationFor, narrationStatus } from "./lessonAudio";
 
@@ -229,9 +230,12 @@ export const publicCourse = query({
       // (grants.ts `freePublishedLangs`) and the reader may invite the Guest to sign
       // in and keep their place. False on a paid Preview and on a share link to an
       // unlisted course, where signing in would open nothing. `certificate`: the
-      // course is `completed`, so finishing it earns one (certificates.ts).
+      // course is `completed` and offers certificates, so finishing it earns one
+      // (certificates.ts). `certificates`: the course offers them at all, whatever
+      // its status (the owner's per-course setting, 2026-12-02); the poster reads it.
       joinable: v.boolean(),
       certificate: v.boolean(),
+      certificates: v.boolean(),
       // The paid course this one introduces, when there is one on sale (fullCourse.ts).
       fullCourse: fullCourseValidator,
     }),
@@ -324,7 +328,8 @@ export const publicCourse = query({
       languages: await liveLanguages(ctx, topic),
       path: src.token ? await publicCoursePath(ctx, topic, lang, src.token) : slugPath(topic, lang),
       joinable: !preview && (await freePublishedLangs(ctx, topic._id)).has(lang),
-      certificate: topic.status === "completed",
+      certificate: topic.status === "completed" && certificatesOn(topic),
+      certificates: certificatesOn(topic),
       fullCourse: await fullCourseOffer(ctx, topic, lang, null),
     };
   },
