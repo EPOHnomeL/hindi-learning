@@ -30,6 +30,26 @@ export interface RetryOptions {
 
 const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+// The retry delay, then, if the browser says it is offline, a wait for it to come
+// back. Seen in PostHog 2026-11-08 to 2026-12-01: give-ups arrived in pairs, one per
+// open lesson tab, seconds apart, the shape of a laptop waking before its Wi-Fi
+// reconnects. A fixed 7s of retries ran out first, and a give-up signs the tab out.
+// Retrying while offline cannot succeed, so hold the retry instead of spending it.
+export interface OnlineWait {
+  isOnline: () => boolean;
+  target: EventTarget;
+  sleep?: (ms: number) => Promise<void>;
+}
+
+export async function sleepUntilOnline(
+  ms: number,
+  { isOnline, target, sleep = defaultSleep }: OnlineWait = { isOnline: () => navigator.onLine, target: window },
+): Promise<void> {
+  await sleep(ms);
+  if (isOnline()) return;
+  await new Promise<void>((resolve) => target.addEventListener("online", () => resolve(), { once: true }));
+}
+
 export function retryingTokenFetcher(
   fetchToken: TokenFetcher,
   { delaysMs, sleep = defaultSleep, onGiveUp }: RetryOptions,
