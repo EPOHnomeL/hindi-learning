@@ -223,6 +223,9 @@ body {
      (2026-09-21) for the same reason: it floats directly above that solid bar,
      so a see-through card over an opaque one read as an accident. It is last in
      this section on purpose, so it out-orders the `@supports` block above.
+     The two mobile reader headers and the narration dock joined it (2026-12-02):
+     lesson text showing through them, ghosted behind the title and the player
+     controls, read as a rendering glitch rather than depth.
    - **Fallbacks.** Without `backdrop-filter` the tint goes to ~95%, near-solid,
      since 80% with nothing behind it is just a washed-out bar. Under
      `prefers-reduced-transparency` it is fully solid with no blur, and under
