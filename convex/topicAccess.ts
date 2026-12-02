@@ -4,6 +4,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { SOURCE_LANG } from "./sourceLang";
 import { shareLang, shareRole } from "./shareGrants";
 import { grantsFor } from "./grants";
+import { resolveEdition, type EditionAccess } from "./edition";
 
 // The four Topic resolvers: by slug, and the three that hand back a Topic only if
 // the caller may own, read or edit it. (Plain module, no Convex functions
@@ -11,6 +12,8 @@ import { grantsFor } from "./grants";
 // subject is the Topic row, not the Edition: each returns `Doc<"topics"> | null`,
 // and the two that consult the grant walk are consumers of the Edition core
 // rather than part of it, so the dependency points one way, into `edition.ts`.
+// `resolveReaderEdition` lives here for the same reason: it starts from a slug
+// and asks `edition.ts` which Edition the caller is served.
 
 export async function topicBySlug(ctx: QueryCtx, slug: string): Promise<Doc<"topics"> | null> {
   return await ctx.db
@@ -102,4 +105,23 @@ export async function requireViewableTopic(ctx: QueryCtx, slug: string): Promise
   const topic = await getViewableTopic(ctx, userId, slug);
   if (!topic) throw new Error("topic not found");
   return { userId, topic };
+}
+
+// The signed-in reader's Edition of a course, by slug: the caller, the Topic,
+// and the Edition `resolveEdition` serves them with its access level. Null when
+// signed out, when no course has the slug, or when the served level is "none"
+// (not-found to this caller). Every authed reader query starts here and maps
+// null to its own empty answer (null, [] or the narration NOTHING).
+export async function resolveReaderEdition(
+  ctx: QueryCtx,
+  topicSlug: string,
+  requested?: string | null,
+): Promise<{ userId: Id<"users">; topic: Doc<"topics">; lang: string; level: Exclude<EditionAccess, "none"> } | null> {
+  const userId = await getAuthUserId(ctx);
+  if (!userId) return null;
+  const topic = await topicBySlug(ctx, topicSlug);
+  if (!topic) return null;
+  const { lang, level } = await resolveEdition(ctx, topic, userId, requested ?? null);
+  if (level === "none") return null;
+  return { userId, topic, lang, level };
 }

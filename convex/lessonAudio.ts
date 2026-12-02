@@ -40,10 +40,10 @@ import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
 import { assertAdmin } from "./adminSecret";
-import { lessonLocked, liveLesson, resolveReaderEdition, type EditionAccess } from "./edition";
+import { lessonLocked, liveLesson, type EditionAccess } from "./edition";
 import { NARRATION_MODEL, isNarrationVoice, narrationVoices } from "./narrationVoices";
 import { SOURCE_LANG } from "./sourceLang";
-import { topicBySlug } from "./topicAccess";
+import { resolveReaderEdition, topicBySlug } from "./topicAccess";
 
 // Is this row one of today's recordings at all: a voice a learner can pick, made
 // by the current model, of the whole lesson? The ElevenLabs pilot's rows fail it
