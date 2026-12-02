@@ -5,7 +5,7 @@ import type { QueryCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { livePublishedLangs } from "./publishedEditions";
 import { heldPersonally } from "./grants";
-import { getOwnedTopic } from "./topicAccess";
+import { getOwnedTopic, requireOwnedTopic } from "./topicAccess";
 import { SOURCE_LANG } from "./sourceLang";
 import { editionChip } from "./languages";
 
@@ -34,10 +34,7 @@ export const setEditionPublished = mutation({
   args: { topicSlug: v.string(), lang: v.string(), published: v.boolean() },
   returns: v.null(),
   handler: async (ctx, { topicSlug, lang, published }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
-    const topic = await getOwnedTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { topic } = await requireOwnedTopic(ctx, topicSlug);
     if (published && lang !== SOURCE_LANG) {
       const job = await ctx.db
         .query("translationJobs")
@@ -164,10 +161,7 @@ export const setFullCourse = mutation({
   args: { topicSlug: v.string(), fullCourseSlug: v.union(v.string(), v.null()) },
   returns: v.null(),
   handler: async (ctx, { topicSlug, fullCourseSlug }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
-    const topic = await getOwnedTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { userId, topic } = await requireOwnedTopic(ctx, topicSlug);
     if (fullCourseSlug === null) {
       await ctx.db.patch(topic._id, { fullCourseId: undefined });
       return null;

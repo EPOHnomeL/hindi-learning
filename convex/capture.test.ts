@@ -373,3 +373,25 @@ test("teacherQa off: the gate is per Topic, so the owner's other course keeps it
   expect(await as.query(api.capture.myQuestions, { topicSlug: "hindi" })).toEqual([]);
   expect(await as.query(api.capture.myQuestions, { topicSlug: "spanish" })).toMatchObject([{ text: "por que?" }]);
 });
+
+test("the caller guards refuse signed-out callers and non-owners with the same two messages", async () => {
+  const t = convexTest(schema, modules);
+  const alice = await seedUser(t, "alice@example.com");
+  const bob = await seedUser(t, "bob@example.com");
+  await seedTopic(t, alice, "hindi");
+
+  // Signed out: "unauthenticated", before any Topic lookup.
+  await expect(t.mutation(api.capture.setTeacherQa, { topicSlug: "hindi", enabled: false })).rejects.toThrow(/unauthenticated/);
+  await expect(
+    t.mutation(api.capture.setProgress, { topicSlug: "hindi", lessonKey: "0001", status: "opened" }),
+  ).rejects.toThrow(/unauthenticated/);
+  await expect(t.mutation(api.content.authoring.renameTopic, { topicSlug: "hindi", title: "x" })).rejects.toThrow(/unauthenticated/);
+
+  // Signed in but neither owner nor holder: "topic not found".
+  const asBob = asUser(t, bob);
+  await expect(asBob.mutation(api.capture.setTeacherQa, { topicSlug: "hindi", enabled: false })).rejects.toThrow(/topic not found/);
+  await expect(
+    asBob.mutation(api.capture.setProgress, { topicSlug: "hindi", lessonKey: "0001", status: "opened" }),
+  ).rejects.toThrow(/topic not found/);
+  await expect(asBob.mutation(api.content.authoring.generateEditUploadUrl, { topicSlug: "hindi" })).rejects.toThrow(/topic not found/);
+});

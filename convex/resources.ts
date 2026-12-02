@@ -2,7 +2,7 @@ import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query, type MutationCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
-import { getOwnedTopic, getViewableTopic } from "./topicAccess";
+import { getOwnedTopic, getViewableTopic, requireOwnedTopic } from "./topicAccess";
 import { assertAdmin } from "./adminSecret";
 
 // Learner-uploaded Resources (PRD §Resources). Standard Convex 3-step upload:
@@ -57,10 +57,7 @@ export const generateUploadUrl = mutation({
 export const addResource = mutation({
   args: { topicSlug: v.string(), filename: v.string(), storageId: v.id("_storage") },
   handler: async (ctx, { topicSlug, filename, storageId }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
-    const topic = await getOwnedTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { userId, topic } = await requireOwnedTopic(ctx, topicSlug);
     return await recordUploadedResource(ctx, topic._id, userId, filename, storageId);
   },
 });
@@ -76,10 +73,7 @@ export const renameResource = mutation({
   args: { topicSlug: v.string(), resourceId: v.id("resources"), filename: v.string() },
   returns: v.null(),
   handler: async (ctx, { topicSlug, resourceId, filename }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
-    const topic = await getOwnedTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { topic } = await requireOwnedTopic(ctx, topicSlug);
     const res = await ctx.db.get(resourceId);
     // Belongs-to check, not just ownership of the named Topic: the id is the
     // caller's to pick, so it has to be one of THIS Topic's rows.
@@ -95,10 +89,7 @@ export const renameResource = mutation({
 export const addUrlResource = mutation({
   args: { topicSlug: v.string(), url: v.string(), label: v.optional(v.string()) },
   handler: async (ctx, { topicSlug, url, label }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
-    const topic = await getOwnedTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { userId, topic } = await requireOwnedTopic(ctx, topicSlug);
     const link = url.trim();
     if (!link) throw new Error("url required");
 

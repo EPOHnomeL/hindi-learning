@@ -1,8 +1,7 @@
 import { v } from "convex/values";
-import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, type MutationCtx, type QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
-import { getOwnedTopic } from "./topicAccess";
+import { requireOwnedTopic } from "./topicAccess";
 
 // The Emblem (ADR 0017): a Topic's representative mark, snapshotted onto each
 // Certificate at claim and shown on the card. This module holds the shared Emblem
@@ -131,10 +130,7 @@ export const setTopicEmblem = mutation({
   },
   returns: v.null(),
   handler: async (ctx, { topicSlug, emblem }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
-    const topic = await getOwnedTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { topic } = await requireOwnedTopic(ctx, topicSlug);
 
     if (emblem.kind === "glyph") {
       await ctx.db.patch(topic._id, { emblem: { glyph: normaliseGlyph(emblem.glyph), ownerSet: true } });

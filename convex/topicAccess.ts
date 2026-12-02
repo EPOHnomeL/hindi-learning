@@ -1,3 +1,4 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
 import type { QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { SOURCE_LANG } from "./sourceLang";
@@ -68,4 +69,37 @@ export async function getEditableTopic(
     .collect();
   const canEdit = shares.some((s) => shareLang(s) === editionLang && shareRole(s) === "editor");
   return canEdit ? topic : null;
+}
+
+// ---- Caller-scoped guards ------------------------------------------------------
+//
+// The signed-in caller and the Topic they may own, edit or read, for a write or a
+// query that refuses rather than returning empty. Each throws "unauthenticated"
+// when signed out and "topic not found" when the resolver says no, the two
+// messages every guarded mutation already used, in that order.
+
+type CallerTopic = { userId: Id<"users">; topic: Doc<"topics"> };
+
+export async function requireOwnedTopic(ctx: QueryCtx, slug: string): Promise<CallerTopic> {
+  const userId = await getAuthUserId(ctx);
+  if (!userId) throw new Error("unauthenticated");
+  const topic = await getOwnedTopic(ctx, userId, slug);
+  if (!topic) throw new Error("topic not found");
+  return { userId, topic };
+}
+
+export async function requireEditableTopic(ctx: QueryCtx, slug: string, lang?: string): Promise<CallerTopic> {
+  const userId = await getAuthUserId(ctx);
+  if (!userId) throw new Error("unauthenticated");
+  const topic = await getEditableTopic(ctx, userId, slug, lang);
+  if (!topic) throw new Error("topic not found");
+  return { userId, topic };
+}
+
+export async function requireViewableTopic(ctx: QueryCtx, slug: string): Promise<CallerTopic> {
+  const userId = await getAuthUserId(ctx);
+  if (!userId) throw new Error("unauthenticated");
+  const topic = await getViewableTopic(ctx, userId, slug);
+  if (!topic) throw new Error("topic not found");
+  return { userId, topic };
 }

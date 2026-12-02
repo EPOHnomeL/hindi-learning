@@ -11,7 +11,7 @@ import {
 } from "../_generated/server";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
-import { getEditableTopic, getOwnedTopic, topicBySlug } from "../topicAccess";
+import { getEditableTopic, getOwnedTopic, requireEditableTopic, requireOwnedTopic, topicBySlug } from "../topicAccess";
 import { SOURCE_LANG } from "../sourceLang";
 import { liveLesson } from "../edition";
 import { assertTenantFlag } from "../tenantFlags";
@@ -98,10 +98,7 @@ export const seedTopic = mutation({
 export const editMission = mutation({
   args: { topicSlug: v.string(), mission: v.string() },
   handler: async (ctx, { topicSlug, mission }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
-    const topic = await getOwnedTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { topic } = await requireOwnedTopic(ctx, topicSlug);
     await ctx.db.patch(topic._id, { mission });
   },
 });
@@ -111,10 +108,7 @@ export const editMission = mutation({
 export const renameTopic = mutation({
   args: { topicSlug: v.string(), title: v.string() },
   handler: async (ctx, { topicSlug, title }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
-    const topic = await getOwnedTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { topic } = await requireOwnedTopic(ctx, topicSlug);
     const trimmed = title.trim();
     if (!trimmed) throw new Error("title required");
     await ctx.db.patch(topic._id, { title: trimmed });
@@ -141,13 +135,10 @@ export const generateEditUploadUrl = mutation({
   args: { topicSlug: v.string(), lang: v.optional(v.string()) },
   returns: v.string(),
   handler: async (ctx, { topicSlug, lang }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
     // `lang` is the Edition being edited (absent ≡ the English source), so an
     // Editor of lang X can't mint an upload URL against lang Y — the same
     // per-Edition boundary `applyTranslatedLessonEdit` enforces on the write.
-    const topic = await getEditableTopic(ctx, userId, topicSlug, lang);
-    if (!topic) throw new Error("topic not found");
+    await requireEditableTopic(ctx, topicSlug, lang);
     return await ctx.storage.generateUploadUrl();
   },
 });
@@ -161,11 +152,8 @@ export const lessonEditTarget = internalQuery({
   args: { topicSlug: v.string(), key: v.string() },
   returns: v.object({ storageId: v.union(v.id("_storage"), v.null()) }),
   handler: async (ctx, { topicSlug, key }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
     // Owner OR an Editor of the English (source) edition (ADR 0020).
-    const topic = await getEditableTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { topic } = await requireEditableTopic(ctx, topicSlug);
     const lesson = await liveLesson(ctx, topic._id, key);
     if (!lesson) throw new Error("lesson not found");
     return { storageId: lesson.htmlStorageId ?? null };
@@ -180,11 +168,8 @@ export const applyLessonEdit = internalMutation({
   args: { topicSlug: v.string(), key: v.string(), storageId: v.id("_storage"), title: v.optional(v.string()) },
   returns: v.null(),
   handler: async (ctx, { topicSlug, key, storageId, title }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
     // Owner OR an Editor of the English (source) edition (ADR 0020).
-    const topic = await getEditableTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { topic } = await requireEditableTopic(ctx, topicSlug);
     const lesson = await liveLesson(ctx, topic._id, key);
     if (!lesson) throw new Error("lesson not found");
     const old = lesson.htmlStorageId;
@@ -292,10 +277,7 @@ export const deleteLesson = mutation({
   args: { topicSlug: v.string(), key: v.string() },
   returns: v.null(),
   handler: async (ctx, { topicSlug, key }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
-    const topic = await getOwnedTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { topic } = await requireOwnedTopic(ctx, topicSlug);
     const lesson = await ctx.db
       .query("lessons")
       .withIndex("by_topic_key", (q) => q.eq("topicId", topic._id).eq("key", key))
@@ -361,14 +343,11 @@ export const editReference = mutation({
   args: { topicSlug: v.string(), key: v.string(), storageId: v.id("_storage"), title: v.optional(v.string()) },
   returns: v.null(),
   handler: async (ctx, { topicSlug, key, storageId, title }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
     // Owner OR an Editor of the English (source) edition. Since 2026-08-31 a
     // translated Edition's Reference has its own write path
     // (`editTranslatedReference`), so a caller reaching HERE is editing the
     // source, and an Editor of some other Edition is refused by the resolver.
-    const topic = await getEditableTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { topic } = await requireEditableTopic(ctx, topicSlug);
     const ref = await ctx.db
       .query("references")
       .withIndex("by_topic_key", (q) => q.eq("topicId", topic._id).eq("key", key))
@@ -541,10 +520,7 @@ export const editTranslatedReference = mutation({
 export const endCourse = mutation({
   args: { topicSlug: v.string() },
   handler: async (ctx, { topicSlug }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
-    const topic = await getOwnedTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { topic } = await requireOwnedTopic(ctx, topicSlug);
     // A seeded course hasn't started — there's nothing to complete, and marking it
     // `completed` would strand it: the Routine's bootstrap fires only for `seeded`
     // (routine.ts), so a reopen (→ active) could never draft its first Lesson.
@@ -557,10 +533,7 @@ export const endCourse = mutation({
 export const reopenCourse = mutation({
   args: { topicSlug: v.string() },
   handler: async (ctx, { topicSlug }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
-    const topic = await getOwnedTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { topic } = await requireOwnedTopic(ctx, topicSlug);
     await ctx.db.patch(topic._id, { status: "active" });
   },
 });
@@ -644,11 +617,8 @@ export const deleteTopic = mutation({
   args: { topicSlug: v.string() },
   returns: v.null(),
   handler: async (ctx, { topicSlug }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
     // Owner, not Editor: an Editor may rewrite prose, never destroy the course.
-    const topic = await getOwnedTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { topic } = await requireOwnedTopic(ctx, topicSlug);
 
     const holders = await courseHolders(ctx, topic._id);
     if (Object.values(holders).some((n) => n > 0)) {

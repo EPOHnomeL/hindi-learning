@@ -5,7 +5,7 @@ import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
 import { loadEdition } from "./edition";
-import { getOwnedTopic, topicBySlug } from "./topicAccess";
+import { requireOwnedTopic, topicBySlug } from "./topicAccess";
 import { assertAdmin } from "./adminSecret";
 import { mintToken } from "./tokens";
 import { normaliseEmail, shareLang, shareRole } from "./shareGrants";
@@ -96,10 +96,7 @@ export const shareTopic = mutation({
   args: { topicSlug: v.string(), email: v.string(), lang: v.optional(v.string()) },
   returns: v.union(v.literal("shared"), v.literal("pending")),
   handler: async (ctx, { topicSlug, email, lang }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
-    const topic = await getOwnedTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { userId, topic } = await requireOwnedTopic(ctx, topicSlug);
     // Share ONE Edition (course-translation). English is always shareable; a
     // non-English Edition must actually exist (a ready translation job) first.
     const editionLang = lang ?? SOURCE_LANG;
@@ -155,10 +152,7 @@ export const setTopicPublic = mutation({
   args: { topicSlug: v.string(), isPublic: v.boolean() },
   returns: v.union(v.string(), v.null()),
   handler: async (ctx, { topicSlug, isPublic }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
-    const topic = await getOwnedTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { topic } = await requireOwnedTopic(ctx, topicSlug);
     // Whitelabel: minting a public link is a create-side act — gated by the
     // tenant's `publicLinks` flag. Revoking (`isPublic: false`) stays allowed so
     // an existing link can always be turned off (frozen, not revoked — issue 17).
@@ -187,10 +181,7 @@ export const setEditionPublic = mutation({
   args: { topicSlug: v.string(), lang: v.string(), isPublic: v.boolean() },
   returns: v.union(v.string(), v.null()),
   handler: async (ctx, { topicSlug, lang, isPublic }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
-    const topic = await getOwnedTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { topic } = await requireOwnedTopic(ctx, topicSlug);
     // Same create-side gate as setTopicPublic: publishing a link needs the
     // tenant's `publicLinks` flag; revoking is always allowed (issue 17).
     if (isPublic) await assertTenantFlag(ctx, topic.tenantSlug, "publicLinks");
@@ -294,10 +285,7 @@ export const listEditionAccess = query({
     }),
   ),
   handler: async (ctx, { topicSlug, lang }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
-    const topic = await getOwnedTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { topic } = await requireOwnedTopic(ctx, topicSlug);
 
     const shares = (
       await ctx.db.query("shares").withIndex("by_topic", (q) => q.eq("topicId", topic._id)).collect()
@@ -332,10 +320,7 @@ export const setShareRole = mutation({
   },
   returns: v.null(),
   handler: async (ctx, { topicSlug, email, lang, role }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
-    const topic = await getOwnedTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { userId, topic } = await requireOwnedTopic(ctx, topicSlug);
     const addr = normaliseEmail(email);
 
     const person = await ctx.db.query("users").withIndex("email", (q) => q.eq("email", addr)).unique();
@@ -377,10 +362,7 @@ export const revokeShare = mutation({
   args: { topicSlug: v.string(), email: v.string(), lang: v.string() },
   returns: v.null(),
   handler: async (ctx, { topicSlug, email, lang }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
-    const topic = await getOwnedTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { topic } = await requireOwnedTopic(ctx, topicSlug);
     const addr = normaliseEmail(email);
 
     const person = await ctx.db.query("users").withIndex("email", (q) => q.eq("email", addr)).unique();
