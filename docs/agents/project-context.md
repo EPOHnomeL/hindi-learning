@@ -278,6 +278,11 @@ this section is the current state.
   capped by a monthly limit in the PostHog sidebar. **PostHog's UI is the source of
   truth for all of that**, not this file, so don't transcribe the scout roster here,
   it drifts.
+- **Agents scout PostHog themselves; never trigger a Self-driving scout.** Do not
+  call `scout-run-now` (or enable or reschedule a scout) to look for problems:
+  each run bills the owner's Self-driving credits (2026-12-02: six manual runs
+  cost about $0.60 and found nothing). Query the data directly instead
+  (`execute-sql`, `query-*`, error-tracking and inbox reads), which uses no Self-driving credits.
 - **The wizard (`npx @posthog/wizard`) leaves scratch behind.** `.posthog-wizard-cache/`,
   `.claude/skills/integration-nextjs-app-router/` and
   `posthog-self-driving-report.md` are all gitignored; commit `9f482c9` committed
