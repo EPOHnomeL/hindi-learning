@@ -295,7 +295,7 @@ export function PublicCourseShell({
               course={course.title}
               lessonCount={course.lessons.length}
               mission={course.mission}
-              lessons={course.lessons.map((l) => ({ seq: l.seq, title: l.title }))}
+              lessons={course.lessons.map((l) => ({ seq: l.seq, title: l.title, minutes: l.minutes, hasAudio: l.hasAudio }))}
               next={startLesson && { seq: startLesson.seq, title: startLesson.title, href: guestHref(src, `/lessons/${startLesson.key}`) }}
               homeHref={homeHref}
               onDismiss={dismiss}

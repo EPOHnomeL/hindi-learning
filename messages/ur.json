@@ -214,10 +214,13 @@
     "lessonCount": "{count, plural, one {# سبق} other {# اسباق}}",
     "start": "سبق {seq} شروع کریں",
     "home": "{brand} سے مزید",
-    "dismiss": "بند کریں",
+    "dismiss": "بند کریں",
     "seeInside": "اندر کیا ہے دیکھیں",
     "inside": "آپ کیا سیکھیں گے",
-    "back": "واپس"
+    "back": "واپس",
+    "lessonsAndTime": "{count, plural, one {# سبق} other {# اسباق}} · تقریباً {minutes} منٹ",
+    "minutes": "{count} منٹ",
+    "audioVersion": "آڈیو ورژن"
   },
   "Resource": {
     "openRawFile": "خام فائل کھولیں",

@@ -156,10 +156,13 @@
     "lessonCount": "{count, plural, one {# leçon} other {# leçons}}",
     "start": "Commencer la leçon {seq}",
     "home": "Plus de {brand}",
-    "dismiss": "Fermer",
+    "dismiss": "Fermer",
     "seeInside": "Voir le contenu",
     "inside": "Ce que vous allez voir",
-    "back": "Retour"
+    "back": "Retour",
+    "lessonsAndTime": "{count, plural, one {# leçon} other {# leçons}} · environ {minutes} min",
+    "minutes": "{count} min",
+    "audioVersion": "Version audio"
   },
   "Resource": {
     "openRawFile": "Ouvrir le fichier brut",

@@ -156,10 +156,13 @@
     "lessonCount": "{count, plural, one {# les} other {# lesse}}",
     "start": "Begin Les {seq}",
     "home": "Meer van {brand}",
-    "dismiss": "Maak toe",
+    "dismiss": "Maak toe",
     "seeInside": "Kyk wat binne is",
     "inside": "Wat jy gaan dek",
-    "back": "Terug"
+    "back": "Terug",
+    "lessonsAndTime": "{count, plural, one {# les} other {# lesse}} · ongeveer {minutes} min",
+    "minutes": "{count} min",
+    "audioVersion": "Klankweergawe"
   },
   "Resource": {
     "openRawFile": "Open die rou lêer",

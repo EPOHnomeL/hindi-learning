@@ -41,9 +41,19 @@ export type IconName =
   | "pause"
   | "phone"
   | "mail"
-  | "voices";
+  | "voices"
+  | "audio";
 
 const PATHS: Record<IconName, ReactNode> = {
+  // A lesson that has a recording: the plain speaker, not `voices` (that one is
+  // the narrator picker and carries a person).
+  audio: (
+    <>
+      <path d="M11 5 6.5 9H3v6h3.5L11 19z" />
+      <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+      <path d="M18.5 6a9 9 0 0 1 0 12" />
+    </>
+  ),
   // The narration voice picker: a speaker (head and shoulders) with two sound
   // waves leaving it, so the control reads as "choose who reads to me" rather than
   // the generic settings cog it used to wear.

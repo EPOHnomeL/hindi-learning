@@ -69,7 +69,7 @@ export function Welcome({
   mission: string | null;
   // The course's lessons, for the "what's inside" step. Optional: with none, the
   // first screen goes straight to "Start".
-  lessons?: { seq: number; title: string }[];
+  lessons?: { seq: number; title: string; minutes?: number | null; hasAudio?: boolean }[];
   purchase?: { confirmed: boolean } | null;
   // The lesson to start on: `resumeLessonKey`'s target — lesson 1 for a genuinely
   // new reader, their next one if they carry progress. Null when the course has no
@@ -89,6 +89,10 @@ export function Welcome({
   // still locked, and pointing at a door that won't open is worse than waiting.
   const start = purchase && !purchase.confirmed ? null : next;
   const [step, setStep] = useState<0 | 1>(0);
+  // A total only when every lesson has an estimate: a sum over some would
+  // understate the course. Otherwise the cover just counts lessons.
+  const totalMinutes =
+    lessons.length > 0 && lessons.every((l) => l.minutes) ? lessons.reduce((n, l) => n + (l.minutes ?? 0), 0) : null;
   const panel = useRef<HTMLDivElement>(null);
   const firstOpen = !purchase;
   // First-open screen only. A native modal does not lock the page behind it, so
@@ -157,13 +161,20 @@ export function Welcome({
                     <circle cx="110" cy="110" r="80" />
                     <circle cx="110" cy="110" r="105" />
                   </svg>
-                  <p className="relative text-xl font-bold leading-tight tracking-tight">{course}</p>
+                  <div className="relative">
+                    <p className="text-xl font-bold leading-tight tracking-tight">{course}</p>
+                    <p className="mt-1 text-xs font-medium opacity-85">
+                      {totalMinutes
+                        ? t("lessonsAndTime", { count: lessonCount, minutes: totalMinutes })
+                        : t("lessonCount", { count: lessonCount })}
+                    </p>
+                  </div>
                 </div>
                 <ol className="mt-3">
                   {lessons.map((l, i) => (
                     <li
                       key={l.seq}
-                      className={`grid grid-cols-[1.75rem_1fr] items-center gap-3 border-t border-line px-2 py-3 text-[15px] font-semibold leading-snug ${
+                      className={`grid grid-cols-[1.75rem_1fr_auto] items-center gap-3 border-t border-line px-2 py-3 text-[15px] font-semibold leading-snug ${
                         i === 0 ? "rounded-xl border-transparent bg-hi text-accent" : "text-ink"
                       }`}
                     >
@@ -171,6 +182,16 @@ export function Welcome({
                         {i === 0 ? <Icon name="play" className="h-3.5 w-3.5 text-accent" /> : l.seq}
                       </span>
                       <span>{l.title}</span>
+                      {/* Each part shows only when it is known: no icon without a
+                          recording, no number without an estimate. */}
+                      <span className="flex items-center gap-2 text-xs font-medium text-soft">
+                        {l.hasAudio && (
+                          <span role="img" aria-label={t("audioVersion")} title={t("audioVersion")} className="flex">
+                            <Icon name="audio" className="h-4 w-4" />
+                          </span>
+                        )}
+                        {l.minutes ? <span className="tabular-nums">{t("minutes", { count: l.minutes })}</span> : null}
+                      </span>
                     </li>
                   ))}
                 </ol>
