@@ -19,7 +19,7 @@ import { useHideOnScroll } from "./useHideOnScroll";
 import { useResourceUpload } from "./useResourceUpload";
 import { refusalMessage } from "./mutationRun";
 import { useSheetDrag } from "./useSheetDrag";
-import { completedKeys, frontierKey, lessonHeadTitle, nextLessonKey, resumeLessonKey } from "./readerDerive";
+import { activeNavItem, completedKeys, frontierKey, lessonHeadTitle, nextLessonKey, welcomeStartLesson } from "./readerDerive";
 import { Welcome, useWelcomeDismissed } from "./Welcome";
 import { latchFirstOpen, welcomeVariant } from "./welcomeDerive";
 
@@ -139,14 +139,11 @@ export function CourseShell({ slug, children }: { slug: string; children: React.
   // The welcome panel's "start here" lesson: the caller's resume point, or — on a
   // paid Edition, where everything past the free Preview is locked — the first
   // lesson they can actually open. Never point at a door that won't open.
-  const resumeKey = resumeLessonKey(lessons ?? [], progress ?? []);
-  const startLesson =
-    lessons?.find((l) => l.key === resumeKey && !l.locked) ?? lessons?.find((l) => !l.locked) ?? null;
+  const startLesson = welcomeStartLesson(lessons ?? [], progress ?? []);
 
   // Which nav item is active, read from the URL.
-  const isRef = pathname.includes("/references/");
+  const { onReference: isRef, key: activeKey } = activeNavItem(pathname);
   const isManage = pathname.endsWith("/manage");
-  const activeKey = decodeURIComponent(pathname.split("/").pop() ?? "");
 
   // The payment-return landing (ywampotch-launch 17): `checkoutStatus` is reactive
   // off the intent token, so an in-flight ITN resolves itself in place — no refresh.

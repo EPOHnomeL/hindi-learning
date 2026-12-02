@@ -25,7 +25,7 @@ import { useTheme } from "./ThemeContext";
 import { CourseSkeleton, ReaderSkeleton } from "./ui";
 import { useHideOnScroll } from "./useHideOnScroll";
 import { useSheetDrag } from "./useSheetDrag";
-import { firstLessonKey, lessonHeadTitle, nextLessonKey, resumeLessonKey } from "./readerDerive";
+import { activeNavItem, firstLessonKey, lessonEnds, lessonHeadTitle, nextLessonKey, welcomeStartLesson } from "./readerDerive";
 import { useStoredSet } from "./useStoredSet";
 import { Welcome, useWelcomeDismissed } from "./Welcome";
 import { guestProgress, latchFirstOpen } from "./welcomeDerive";
@@ -125,8 +125,7 @@ export function PublicCourseShell({
   if (course === undefined) return <CourseSkeleton />;
   if (course === null) return <Centered>{t("linkUnavailable")}</Centered>;
 
-  const isRef = pathname.includes("/references/");
-  const activeKey = decodeURIComponent((pathname.split("?")[0] ?? "").split("/").pop() ?? "");
+  const { onReference: isRef, key: activeKey } = activeNavItem(pathname);
 
   // Paid marketplace (ADR 0016): a Public link to a PAID Edition serves a Guest
   // only the free Preview + the table of contents (`publicCourse.paywall` is
@@ -140,9 +139,7 @@ export function PublicCourseShell({
   // The welcome panel's "start here" lesson: the Guest's resume point, or — on a
   // paid Edition, where everything past the free Preview is locked — the first
   // lesson they can actually open. Never point at a door that won't open.
-  const resumeKey = resumeLessonKey(course.lessons, guestProgress(completed));
-  const startLesson =
-    course.lessons.find((l) => l.key === resumeKey && !l.locked) ?? course.lessons.find((l) => !l.locked) ?? null;
+  const startLesson = welcomeStartLesson(course.lessons, guestProgress(completed));
   // A Public link has no canonical-host bounce (only the authed course layout has
   // one), so the Guest may be reading a tenanted course on the apex — resolve the
   // portal's real front door rather than assuming "/" is it.
@@ -474,8 +471,7 @@ function GuestLessonFoot({
 }) {
   const nextKey = nextLessonKey(course.lessons, lessonKey);
   const next = nextKey ? course.lessons.find((l) => l.key === nextKey) : undefined;
-  const first = course.lessons[0]?.key === lessonKey;
-  const last = !next;
+  const { opening, closing } = lessonEnds(course.lessons, lessonKey);
   useCarryForward(course);
   const invite = {
     slug: course.slug,
@@ -500,10 +496,10 @@ function GuestLessonFoot({
         completed={completed.has(lessonKey)}
         onAdvance={() => markComplete(lessonKey)}
       />
-      {course.joinable && last && <FinishCard course={invite} at={lessonKey} done={completed} />}
-      {course.joinable && first && !last && <SignUpCard course={invite} at={lessonKey} done={[...completed]} />}
-      {course.fullCourse && last && <FullCourseCard full={course.fullCourse} />}
-      {course.fullCourse && first && !last && <FullCourseHint full={course.fullCourse} />}
+      {course.joinable && closing && <FinishCard course={invite} at={lessonKey} done={completed} />}
+      {course.joinable && opening && <SignUpCard course={invite} at={lessonKey} done={[...completed]} />}
+      {course.fullCourse && closing && <FullCourseCard full={course.fullCourse} />}
+      {course.fullCourse && opening && <FullCourseHint full={course.fullCourse} />}
     </>
   );
 }

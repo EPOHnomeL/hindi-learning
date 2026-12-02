@@ -66,6 +66,42 @@ export function resumeLessonKey(
   return nextLessonKey(lessons, lastDoneKey) ?? firstLessonKey(lessons);
 }
 
+// The welcome panel's "start here" lesson, for the signed-in reader and the
+// Guest reader alike: the resume point, or (on a paid Edition, where everything
+// past the free Preview is locked) the first lesson they can actually open.
+// Never point at a door that won't open. Null when nothing is open.
+export function welcomeStartLesson<L extends LessonLite & { locked?: boolean }>(
+  lessons: readonly L[],
+  progress: readonly ProgressLite[],
+): L | null {
+  const resumeKey = resumeLessonKey(lessons, progress);
+  return lessons.find((l) => l.key === resumeKey && !l.locked) ?? lessons.find((l) => !l.locked) ?? null;
+}
+
+// Which nav item is active, read from the reader's path: whether it is a
+// Reference, and the decoded key in its last segment. A query string, if the
+// path carries one, is dropped first.
+export function activeNavItem(pathname: string): { onReference: boolean; key: string } {
+  return {
+    onReference: pathname.includes("/references/"),
+    key: decodeURIComponent((pathname.split("?")[0] ?? "").split("/").pop() ?? ""),
+  };
+}
+
+// Where a lesson sits in its course, for the end-of-lesson offers (sign-up,
+// Full course). `closing` is the lesson with no next one; `opening` is the first
+// lesson when it is not also the closing one, so a one-lesson course shows only
+// the closing offers. `nextKey` defaults to the list's own next lesson; a reader
+// that is handed its next key from elsewhere passes that instead.
+export function lessonEnds(
+  lessons: readonly LessonLite[],
+  lessonKey: string,
+  nextKey: string | null = nextLessonKey(lessons, lessonKey),
+): { opening: boolean; closing: boolean } {
+  const closing = !nextKey;
+  return { opening: lessons[0]?.key === lessonKey && !closing, closing };
+}
+
 // The lessonKeys the learner has completed, for the sidebar's ✓ ticks. "opened"
 // is progress without completion, so it does not count as done.
 export function completedKeys(progress: readonly ProgressLite[]): Set<string> {

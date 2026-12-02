@@ -33,7 +33,7 @@ import {
   voiceLabel,
 } from "./narrationDock";
 import { MarkdownResourceDialog } from "./ResourceItem";
-import { applyProgress, cardIdFromHash, composeCardShare, editionToEdit, lessonHeadTitle, resolveArtifactClick, resourceTarget } from "./readerDerive";
+import { applyProgress, cardIdFromHash, composeCardShare, editionToEdit, lessonEnds, lessonHeadTitle, resolveArtifactClick, resourceTarget } from "./readerDerive";
 import { Dialog, Modal, ReaderSkeleton, useExit } from "./ui";
 import { useTheme } from "./ThemeContext";
 import { useTenant } from "./TenantContext";
@@ -629,6 +629,9 @@ function LessonView({
   const completed = (progress ?? []).some((p) => p.lessonKey === lessonKey && p.status === "completed");
   // The next lesson's row (for the end-of-lesson card's number and title).
   const nextLesson = nextLessonKey ? (lessons?.find((l) => l.key === nextLessonKey) ?? null) : null;
+  // First / last lesson for the Full course offer. `closing` follows the
+  // `nextLessonKey` prop, the same next lesson the end-of-lesson card uses.
+  const ends = lessonEnds(lessons ?? [], lessonKey, nextLessonKey);
   // Can the caller ask the teacher to re-author THIS lesson from a brief? Owner
   // only (a Viewer reads, never authors) and source-Edition only: a regeneration
   // authors English, which a translated Edition would not show until it is
@@ -893,8 +896,8 @@ function LessonView({
         {/* The Full course offer a Guest saw on this intro's first and last
             Lesson, kept after they sign up (guest-signup, 2026-12-01): the server
             drops it only once the caller holds that course (fullCourse.ts). */}
-        {!preview && lessons && header?.fullCourse && !nextLessonKey && <FullCourseCard full={header.fullCourse} />}
-        {!preview && lessons && header?.fullCourse && nextLessonKey && lessons[0]?.key === lessonKey && (
+        {!preview && lessons && header?.fullCourse && ends.closing && <FullCourseCard full={header.fullCourse} />}
+        {!preview && lessons && header?.fullCourse && ends.opening && (
           <FullCourseHint full={header.fullCourse} />
         )}
         {!preview && lessons && header && (
