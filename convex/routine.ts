@@ -15,6 +15,7 @@ import {
 import type { Doc, Id } from "./_generated/dataModel";
 import { nextLessonKey } from "./authoring";
 import { getOwnedTopic, topicBySlug } from "./topicAccess";
+import { liveLesson } from "./edition";
 import { assertAdmin } from "./adminSecret";
 import { isCallerAdmin, isCallerUncapped } from "./whitelist";
 
@@ -511,13 +512,10 @@ export const tryAcquireRegeneration = internalMutation({
   handler: async (ctx, { topicSlug, lessonKey, brief }): Promise<AcquireResult> => {
     const topic = await topicBySlug(ctx, topicSlug);
     if (!topic) return { acquired: false, reason: "no-topic" };
-    const lesson = await ctx.db
-      .query("lessons")
-      .withIndex("by_topic_key", (q) => q.eq("topicId", topic._id).eq("key", lessonKey))
-      .unique();
     // Only a LIVE Lesson can be regenerated. A superseded one has already been
     // replaced, and reviving it would fork the supersession chain.
-    if (!lesson || lesson.supersededBy) return { acquired: false, reason: "no-lesson" };
+    const lesson = await liveLesson(ctx, topic._id, lessonKey);
+    if (!lesson) return { acquired: false, reason: "no-lesson" };
 
     const gen = await generationRow(ctx, topic._id);
     const now = Date.now();

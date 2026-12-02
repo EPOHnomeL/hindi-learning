@@ -4,6 +4,7 @@ import { api, internal } from "./_generated/api";
 import { action, internalAction, internalMutation, internalQuery, mutation, query, type QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { publishedLangs } from "./publishedEditions";
+import { liveLesson } from "./edition";
 import { getEditableTopic, getOwnedTopic, topicBySlug } from "./topicAccess";
 import { assertAdmin } from "./adminSecret";
 import { hashString } from "./tokens";
@@ -122,11 +123,8 @@ async function readSource(
     return { text: topic.mission, hash: itemHash("mission", { text: topic.mission }) };
   }
   if (kind === "lesson") {
-    const l = await ctx.db
-      .query("lessons")
-      .withIndex("by_topic_key", (q) => q.eq("topicId", topicId).eq("key", key))
-      .unique();
-    if (!l || l.supersededBy) return null;
+    const l = await liveLesson(ctx, topicId, key);
+    if (!l) return null;
     // The source body now lives in a content blob (no inline `html`), so the
     // guard inside `publishTranslation` cannot fire for it — publish through
     // `publishTranslationChecked` (an action, so it can read the blob) to get the

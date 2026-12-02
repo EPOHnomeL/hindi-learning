@@ -13,6 +13,7 @@ import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { getEditableTopic, getOwnedTopic, topicBySlug } from "../topicAccess";
 import { SOURCE_LANG } from "../sourceLang";
+import { liveLesson } from "../edition";
 import { assertTenantFlag } from "../tenantFlags";
 import { itemHash } from "../translate";
 import { quizVerdict } from "../quizGate";
@@ -165,11 +166,8 @@ export const lessonEditTarget = internalQuery({
     // Owner OR an Editor of the English (source) edition (ADR 0020).
     const topic = await getEditableTopic(ctx, userId, topicSlug);
     if (!topic) throw new Error("topic not found");
-    const lesson = await ctx.db
-      .query("lessons")
-      .withIndex("by_topic_key", (q) => q.eq("topicId", topic._id).eq("key", key))
-      .unique();
-    if (!lesson || lesson.supersededBy) throw new Error("lesson not found");
+    const lesson = await liveLesson(ctx, topic._id, key);
+    if (!lesson) throw new Error("lesson not found");
     return { storageId: lesson.htmlStorageId ?? null };
   },
 });
@@ -187,11 +185,8 @@ export const applyLessonEdit = internalMutation({
     // Owner OR an Editor of the English (source) edition (ADR 0020).
     const topic = await getEditableTopic(ctx, userId, topicSlug);
     if (!topic) throw new Error("topic not found");
-    const lesson = await ctx.db
-      .query("lessons")
-      .withIndex("by_topic_key", (q) => q.eq("topicId", topic._id).eq("key", key))
-      .unique();
-    if (!lesson || lesson.supersededBy) throw new Error("lesson not found");
+    const lesson = await liveLesson(ctx, topic._id, key);
+    if (!lesson) throw new Error("lesson not found");
     const old = lesson.htmlStorageId;
     await ctx.db.patch(lesson._id, { htmlStorageId: storageId, ...titlePatch(title) });
     if (old && old !== storageId) await ctx.storage.delete(old);
@@ -404,11 +399,8 @@ export const translatedLessonEditTarget = internalQuery({
     // for lang X never authorises an edit to lang Y.
     const topic = await getEditableTopic(ctx, userId, topicSlug, lang);
     if (!topic) throw new Error("topic not found");
-    const lesson = await ctx.db
-      .query("lessons")
-      .withIndex("by_topic_key", (q) => q.eq("topicId", topic._id).eq("key", key))
-      .unique();
-    if (!lesson || lesson.supersededBy) throw new Error("lesson not found");
+    const lesson = await liveLesson(ctx, topic._id, key);
+    if (!lesson) throw new Error("lesson not found");
     return { sourceStorageId: lesson.htmlStorageId ?? null };
   },
 });
@@ -428,11 +420,8 @@ export const applyTranslatedLessonEdit = internalMutation({
     // Owner OR an Editor of THIS translated edition (ADR 0020).
     const topic = await getEditableTopic(ctx, userId, topicSlug, lang);
     if (!topic) throw new Error("topic not found");
-    const lesson = await ctx.db
-      .query("lessons")
-      .withIndex("by_topic_key", (q) => q.eq("topicId", topic._id).eq("key", key))
-      .unique();
-    if (!lesson || lesson.supersededBy) throw new Error("lesson not found");
+    const lesson = await liveLesson(ctx, topic._id, key);
+    if (!lesson) throw new Error("lesson not found");
     const sourceHash = itemHash("lesson", lesson);
     const row = await ctx.db
       .query("translations")

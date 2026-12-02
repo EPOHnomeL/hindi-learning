@@ -40,7 +40,7 @@ import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
 import { assertAdmin } from "./adminSecret";
-import { lessonLocked, resolveEdition, type EditionAccess } from "./edition";
+import { lessonLocked, liveLesson, resolveEdition, type EditionAccess } from "./edition";
 import { NARRATION_MODEL, isNarrationVoice, narrationVoices } from "./narrationVoices";
 import { SOURCE_LANG } from "./sourceLang";
 import { topicBySlug } from "./topicAccess";
@@ -108,12 +108,9 @@ export async function narrationFor(
 ) {
   const cast = narrationVoices(edition.lang);
   if (cast.length === 0 || edition.level === "none") return NOTHING;
-  const lesson = await ctx.db
-    .query("lessons")
-    .withIndex("by_topic_key", (q) => q.eq("topicId", topic._id).eq("key", key))
-    .unique();
   // A superseded lesson is not found by the reader either (`readLesson`).
-  if (!lesson?.htmlStorageId || lesson.supersededBy) return NOTHING;
+  const lesson = await liveLesson(ctx, topic._id, key);
+  if (!lesson?.htmlStorageId) return NOTHING;
   if (await lessonLocked(ctx, topic._id, edition.level, key)) return NOTHING;
 
   // The owner's in-place editor (ADR 0020) can repoint the Lesson body. A
@@ -297,11 +294,8 @@ export const saveUpload = mutation({
 
     if (!isNarrationVoice(voiceId, edition)) return await refuse(`"${voiceId}" is not a narration voice for "${edition}".`);
     if (!topic) return await refuse(`No course "${topicSlug}".`);
-    const lesson = await ctx.db
-      .query("lessons")
-      .withIndex("by_topic_key", (q) => q.eq("topicId", topic._id).eq("key", lessonKey))
-      .unique();
-    if (!lesson || lesson.supersededBy) return await refuse(`No lesson "${lessonKey}" in "${topicSlug}".`);
+    const lesson = await liveLesson(ctx, topic._id, lessonKey);
+    if (!lesson) return await refuse(`No lesson "${lessonKey}" in "${topicSlug}".`);
     const body = await narratedBody(ctx, lesson, edition);
     if (!body) return await refuse(`Lesson "${lessonKey}" is not narrated in "${edition}": nobody has edited its translation.`);
     if (body !== sourceStorageId) {
