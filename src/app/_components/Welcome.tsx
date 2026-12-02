@@ -138,14 +138,39 @@ export function Welcome({
                   </div>
                   <IconButton icon="x" label={t("dismiss")} variant="ghost" onClick={onDismiss} />
                 </div>
-                <ol className="mt-5 grid grid-cols-2 gap-2.5">
-                  {lessons.map((l) => (
+                {/* The course as an album (the owner's pick, 2026-12-02): a cover, then
+                    every lesson as a numbered track. It answers "how big is this" at a
+                    glance in a shape everyone already knows how to read. No per-lesson
+                    length yet: the lesson list carries no duration, and a made-up
+                    "10:00" on every row would be a number nobody measured. */}
+                <div className="relative mt-5 flex h-36 items-end overflow-hidden rounded-3xl bg-gradient-to-br from-accent to-accent2 p-4 text-paper">
+                  <svg
+                    aria-hidden
+                    viewBox="0 0 220 220"
+                    className="pointer-events-none absolute -right-8 -top-8 h-44 w-44 opacity-30"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <circle cx="110" cy="110" r="30" />
+                    <circle cx="110" cy="110" r="55" />
+                    <circle cx="110" cy="110" r="80" />
+                    <circle cx="110" cy="110" r="105" />
+                  </svg>
+                  <p className="relative text-xl font-bold leading-tight tracking-tight">{course}</p>
+                </div>
+                <ol className="mt-3">
+                  {lessons.map((l, i) => (
                     <li
                       key={l.seq}
-                      className="flex min-h-24 flex-col justify-between rounded-2xl border border-line bg-card p-3"
+                      className={`grid grid-cols-[1.75rem_1fr] items-center gap-3 border-t border-line px-2 py-3 text-[15px] font-semibold leading-snug ${
+                        i === 0 ? "rounded-xl border-transparent bg-hi text-accent" : "text-ink"
+                      }`}
                     >
-                      <span className="text-xl font-bold text-gold">{l.seq}</span>
-                      <span className="text-[13px] font-semibold leading-snug text-ink">{l.title}</span>
+                      <span className="flex justify-center text-sm font-semibold text-soft">
+                        {i === 0 ? <Icon name="play" className="h-3.5 w-3.5 text-accent" /> : l.seq}
+                      </span>
+                      <span>{l.title}</span>
                     </li>
                   ))}
                 </ol>
