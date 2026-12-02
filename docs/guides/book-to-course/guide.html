@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>From your book to an online course</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&display=block" rel="stylesheet">
+<style>
+  /* Palette and type are the lesson design system's (lessons/_partials/head.html),
+     so the guide looks like the course she will get. Sized up for older eyes. */
+  :root{
+    --ink:#2b2622; --soft:#6b6258; --paper:#fbf7f0; --card:#fffdf9;
+    --accent:#9c5b34; --accent2:#3f6f5e; --gold:#b88a2e; --hi:#fbeecb;
+    --good:#e7f3ec; --good-b:#3f8f63; --bad:#fbe9e7; --bad-b:#c0573f;
+    --line:#e7ddd4; --book:#34506b; --book-bg:#eef3f7;
+  }
+  @page{size:A4; margin:14mm 16mm 14mm}
+  *{box-sizing:border-box}
+  html{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+  body{margin:0; background:var(--paper); color:var(--ink);
+    font-family:'Spectral',Georgia,'Times New Roman',serif; font-size:12pt; line-height:1.5}
+  .page{break-after:page; padding:0}
+  .page:last-child{break-after:auto}
+  .kicker{font-size:9.5pt; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); font-weight:600}
+  h1{font-size:30pt; line-height:1.15; margin:.25em 0 .2em; font-weight:600; letter-spacing:-.01em}
+  h2{font-size:19pt; line-height:1.2; margin:0 0 .35em; font-weight:600}
+  h3{font-size:10pt; letter-spacing:.16em; text-transform:uppercase; color:var(--accent2); margin:1.1em 0 .3em; font-weight:600}
+  p{margin:.55em 0}
+  .lead{font-size:13.5pt; color:var(--ink)}
+  .sub{color:var(--soft); font-style:italic}
+  .rule{border:0; border-top:1px solid var(--line); margin:18px 0}
+  mark{background:var(--hi); padding:.02em .14em; border-radius:3px}
+  code{font-family:Consolas,'Courier New',monospace; font-size:10.5pt; background:#f3ece2; padding:.05em .3em; border-radius:4px}
+  .btn{display:inline-block; font-family:'Segoe UI',Arial,sans-serif; font-size:10.5pt; font-weight:600;
+    background:var(--card); border:1px solid #d9ccbf; border-radius:8px; padding:.05em .5em; white-space:nowrap}
+
+  /* Cover */
+  .cover{height:262mm; display:flex; flex-direction:column; justify-content:space-between}
+  .cover .top{padding-top:30mm}
+  .cover h1{font-size:40pt; max-width:14ch}
+  .cover .lead{max-width:30em}
+  .cover .band{border-top:4px solid var(--gold); padding-top:14px; color:var(--soft); font-size:11.5pt}
+  .cover .for{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:26px}
+  .cover .for div{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 18px}
+  .cover .for b{display:block; color:var(--accent); font-size:10pt; letter-spacing:.14em; text-transform:uppercase; margin-bottom:4px}
+
+  /* Cards */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin:10px 0; break-inside:avoid}
+  .note{background:var(--book-bg); border:1px solid #d4e0ea; border-left:4px solid var(--book); border-radius:10px; padding:14px 18px; margin:10px 0; break-inside:avoid}
+  .note .src{font-size:9.5pt; letter-spacing:.12em; text-transform:uppercase; color:var(--book); font-weight:600; margin-bottom:4px}
+  .warn{background:var(--bad); border:1px solid #efcfc8; border-left:4px solid var(--bad-b); border-radius:10px; padding:14px 18px; margin:10px 0; break-inside:avoid}
+  .warn .src{color:var(--bad-b); font-size:9.5pt; letter-spacing:.12em; text-transform:uppercase; font-weight:600; margin-bottom:4px}
+  .good{background:var(--good); border:1px solid #cfe5d8; border-left:4px solid var(--good-b); border-radius:10px; padding:14px 18px; margin:10px 0; break-inside:avoid}
+  .good .src{color:var(--good-b); font-size:9.5pt; letter-spacing:.12em; text-transform:uppercase; font-weight:600; margin-bottom:4px}
+
+  /* Checklist */
+  ul.check{list-style:none; padding:0; margin:.4em 0}
+  ul.check li{position:relative; padding:.22em 0 .22em 2.1em; border-bottom:1px dashed var(--line); break-inside:avoid}
+  ul.check li:last-child{border-bottom:0}
+  ul.check li::before{content:""; position:absolute; left:0; top:.45em; width:1.05em; height:1.05em; border:2px solid var(--accent); border-radius:4px; background:#fff}
+
+  /* Journey */
+  .journey{display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin:18px 0}
+  .step{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 12px 14px; break-inside:avoid}
+  .step .n{display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:50%;
+    background:var(--accent); color:#fff; font-weight:600; font-size:11pt; margin-bottom:6px}
+  .step b{display:block; font-size:12pt; line-height:1.25; margin-bottom:4px}
+  .step span{font-size:10.5pt; color:var(--soft); line-height:1.4; display:block}
+  .step .who{margin-top:8px; font-size:8.5pt; letter-spacing:.12em; text-transform:uppercase; color:var(--accent2); font-weight:600}
+
+  /* Numbered procedures */
+  ol.steps{counter-reset:s; list-style:none; padding:0; margin:.4em 0}
+  ol.steps li{counter-increment:s; position:relative; padding:.25em 0 .25em 2.4em; break-inside:avoid; border-bottom:1px solid #f0e8de}
+  ol.steps li:last-child{border-bottom:0}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:.3em; width:1.6em; height:1.6em; border-radius:50%;
+    background:var(--hi); color:var(--accent); font-weight:600; font-size:11pt; display:flex; align-items:center; justify-content:center}
+  ol.steps li .see{display:block; color:var(--accent2); font-size:11.5pt}
+  ol.steps li .see::before{content:"You should see: "; font-weight:600}
+  ol.big li{font-size:13pt; padding-top:.35em; padding-bottom:.35em}
+  ol.big li .see{font-size:11.5pt}
+  ol.op{font-size:10.5pt; line-height:1.4}
+  ol.op li{padding-top:.15em; padding-bottom:.15em}
+  ol.op li .see{font-size:9.5pt}
+
+  /* Two options */
+  .opts{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:14px 0}
+  .opt{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; break-inside:avoid}
+  .opt.rec{border:2px solid var(--good-b)}
+  .opt .tag{font-size:9pt; letter-spacing:.14em; text-transform:uppercase; font-weight:600; color:var(--good-b)}
+  .opt h4{margin:.2em 0 .4em; font-size:15pt}
+  .opt ul{margin:.3em 0; padding-left:1.1em; font-size:11pt}
+  .opt li{margin:.2em 0}
+
+  table.words{width:100%; border-collapse:collapse; font-size:11.5pt}
+  table.words td{padding:.35em .6em; border-bottom:1px solid var(--line); vertical-align:top}
+  table.words td:first-child{font-weight:600; width:30%; color:var(--accent)}
+  .foot{color:var(--soft); font-size:10pt; margin-top:22px}
+</style>
+</head>
+<body>
+
+<!-- 1. Cover -->
+<section class="page cover">
+  <div class="top">
+    <div class="kicker">My Course · A guide for authors</div>
+    <h1>From your book to an online course</h1>
+    <p class="lead">Your book becomes a series of short lessons that readers work through one at a time, on a phone, tablet or computer. You do not need to learn any new technology. We do the setting up; you check that it sounds like you.</p>
+    <div class="for">
+      <div><b>Pages 2 to 5</b>For the author. What happens, what we need from you, and one decision to make together.</div>
+      <div><b>Pages 6 to 8</b>For the person setting it up. The exact steps and buttons, and the limits to know about.</div>
+    </div>
+  </div>
+  <div class="band">Book title: ______________________________________ &nbsp;&nbsp; Author: ___________________________<br>
+  Course website: ______________________________________ &nbsp;&nbsp; Started on: _______________</div>
+</section>
+
+<!-- 2. What it is -->
+<section class="page">
+  <div class="kicker">For the author</div>
+  <h2>What your course will be</h2>
+  <p class="lead">A teacher, working from your book, writes the course one lesson at a time. Each lesson takes one idea from your book and teaches it in a way a reader can take in during one sitting.</p>
+
+  <h3>What a reader gets</h3>
+  <div class="card">
+    <ul class="check" style="margin:0">
+      <li><b>Short lessons</b> in a clear order, each built on your words and your book.</li>
+      <li><b>A few questions</b> at the end of each lesson, so readers can check what they took in.</li>
+      <li><b>A place to ask a question</b>, which the next lesson takes up. You can switch this off.</li>
+      <li><b>A certificate</b> with their name on it once they finish the whole course.</li>
+      <li><b>Reading on any device</b>, at their own pace. They sign in and pick up where they left off.</li>
+    </ul>
+  </div>
+
+  <h3>What stays yours</h3>
+  <p>Your book is the source. The teacher is told to ground every lesson in the book you give it and not to add ideas of its own. Every lesson can be read by you before anyone else sees it, and any wording you do not like can be changed.</p>
+
+  <div class="note">
+    <div class="src">Who the "teacher" is</div>
+    The lessons are written by an AI system called Claude, working from your book. It is careful, but it is not you. That is why the most important job in this whole process is yours: reading the lessons and saying "yes, that is what I meant" or "no, change this".
+  </div>
+
+  <h3>How long it takes</h3>
+  <p>The first lesson is ready about <b>ten minutes</b> after we start. After that, lessons are written one at a time, each one after the one before has been read and approved. A whole course usually takes a few weeks at a comfortable pace, and it can go faster if you have time to read more.</p>
+</section>
+
+<!-- 3. Journey + what we need -->
+<section class="page">
+  <div class="kicker">For the author</div>
+  <h2>The five stages</h2>
+  <p>You are needed at three of them, and only to read and talk.</p>
+
+  <div class="journey">
+    <div class="step"><div class="n">1</div><b>Gather</b><span>We collect your book as a file and a few answers from you.</span><div class="who">You and us</div></div>
+    <div class="step"><div class="n">2</div><b>Set up</b><span>We create your account and the course, and hand over the book.</span><div class="who">Us</div></div>
+    <div class="step"><div class="n">3</div><b>First lesson</b><span>We read Lesson 1 and the course's purpose together and adjust.</span><div class="who">You and us</div></div>
+    <div class="step"><div class="n">4</div><b>The rest</b><span>Lessons come one by one. You read each and tell us what to change.</span><div class="who">You and us</div></div>
+    <div class="step"><div class="n">5</div><b>Share</b><span>We send the course to readers, free or for a price, as you choose.</span><div class="who">Us</div></div>
+  </div>
+
+  <h3>What we need from you</h3>
+  <div class="card">
+    <ul class="check" style="margin:0">
+      <li><b>Your book as a file.</b> The typed file from your publisher or printer is best. A printed copy can be scanned if that is all there is.</li>
+      <li><b>The title</b> you would like the course to have. It can be the book's title.</li>
+      <li><b>Who the course is for</b>, in your own words. For example: "Women in my church who have just come to faith."</li>
+      <li><b>What readers should be able to do</b> by the end. Two or three sentences is plenty.</li>
+      <li><b>Anything to leave out</b>, such as chapters that are personal, or topics you would rather not teach.</li>
+      <li><b>An email address</b> that is yours, for your account and for any money from sales.</li>
+      <li><b>Free or paid</b>, and if paid, roughly what price.</li>
+    </ul>
+  </div>
+  <p class="sub">None of this has to be written down neatly. Tell us over a cup of tea and we will write it up.</p>
+</section>
+
+<!-- 4. The one decision -->
+<section class="page">
+  <div class="kicker">For the author</div>
+  <h2>One decision to make together</h2>
+  <p class="lead">Every course belongs to one account. We need to agree whose account yours will belong to, because <mark>the system cannot move a course to another person later</mark>.</p>
+
+  <div class="opts">
+    <div class="opt rec">
+      <div class="tag">Recommended</div>
+      <h4>It lives in your account</h4>
+      <ul>
+        <li>The course is yours, under your name and email.</li>
+        <li>Money from sales is paid to you.</li>
+        <li>You keep full control, even if we stop helping.</li>
+        <li>With your permission, we sign in to your account to do the setting up for you.</li>
+        <li>Lessons come a little more slowly, one at a time as each is approved.</li>
+      </ul>
+    </div>
+    <div class="opt">
+      <div class="tag" style="color:var(--soft)">Alternative</div>
+      <h4>It lives in our account</h4>
+      <ul>
+        <li>We own the course and give you permission to edit the wording.</li>
+        <li>We can write the whole course in one go, up to 30 lessons.</li>
+        <li>Money from sales is paid to us, and we pass it on by agreement.</li>
+        <li>It cannot be handed over to you later.</li>
+        <li>You cannot change settings or prices yourself.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="good">
+    <div class="src">Why we suggest your account</div>
+    It is your book. If the course is in your name, it stays yours whatever happens, and any money goes straight to you. The only cost is patience: lessons arrive one by one instead of all at once, which also gives you time to read each one properly.
+  </div>
+
+  <h3>Your part, in plain words</h3>
+  <ol class="steps big">
+    <li>Give us the book file and your answers from page 3.<span class="see">A course with your title, and a first lesson, within a day or two.</span></li>
+    <li>Read each lesson we send you, on paper or on screen.<span class="see">A short lesson with a few questions at the end.</span></li>
+    <li>Tell us what to change, in your own words.<span class="see">The lesson again, with your changes made.</span></li>
+    <li>Say "this one is ready".<span class="see">The next lesson, usually within a day.</span></li>
+  </ol>
+</section>
+
+<!-- 5. Try it yourself -->
+<section class="page">
+  <div class="kicker">For the author, if you would like to try</div>
+  <h2>Reading and approving on your own</h2>
+  <p>You never have to do this. But if you would like to read the lessons on your own computer or tablet instead of on paper, this is all there is to it. We will set everything up first.</p>
+
+  <ol class="steps big">
+    <li>Open the website address we wrote on the front page.<span class="see">A page with your course on it, or a sign in button.</span></li>
+    <li>Press <span class="btn">Sign in</span> and type your email and password.<span class="see">Your course, shown as a card.</span></li>
+    <li>Press on your course.<span class="see">The newest lesson, with a list of lessons down the side.</span></li>
+    <li>Read the lesson, all the way to the bottom.<span class="see">A few questions, and a button that says <span class="btn">Mark complete</span>.</span></li>
+    <li>If a sentence is wrong, press <span class="btn">Edit</span> at the top, change the words, then press <span class="btn">Save</span>.<span class="see">The lesson with your new wording.</span></li>
+    <li>If the whole lesson needs redoing, press <span class="btn">Regenerate</span> and write what is wrong, for example "too long, use a story from chapter 3".<span class="see">A new version of the lesson, about ten minutes later.</span></li>
+    <li>When you are happy, press <span class="btn">Mark complete</span>.<span class="see">A button that says <span class="btn">Generate next lesson →</span>.</span></li>
+    <li>Press it once, then come back later.<span class="see">The next lesson, about ten minutes later.</span></li>
+  </ol>
+
+  <div class="note">
+    <div class="src">If something looks strange</div>
+    Nothing you press can break the course or delete your book. If you are unsure, stop and phone us. It is always fine to leave it and come back tomorrow.
+  </div>
+</section>
+
+<!-- 6. Operator runbook: setup -->
+<section class="page">
+  <div class="kicker">For the person setting it up</div>
+  <h2>Setting up the account and the course</h2>
+  <p class="sub">Every button name below is the exact label in the app, checked against the code on 23 September 2026. This assumes the recommended option: the course lives in the author's account.</p>
+
+  <h3>Before you start</h3>
+  <ol class="steps op">
+    <li>Choose the site: <code>my-course.app</code> or a branded site such as <code>ywampotch.my-course.app</code>, and write it on the cover.<span class="see">One address. Sign-ins do not carry between sites, so use this one for everything.</span></li>
+    <li>Get the book as one PDF, ideally the publisher's text PDF rather than a photo scan.<span class="see">A PDF where you can select and copy words.</span></li>
+    <li>Write the "why" from her answers: who it is for, what they should be able to do, what to leave out.<span class="see">A short paragraph in her voice.</span></li>
+  </ol>
+
+  <h3>Account and permission</h3>
+  <ol class="steps op">
+    <li>With her, sign up at <code>&lt;site&gt;/sign-up</code> using her own email, and store the password where she can find it.<span class="see">A signed-in, empty dashboard.</span></li>
+    <li>As a sys admin, open <code>/admin</code>, the <span class="btn">Access</span> tab, type her email in the Allowlist field and press <span class="btn">Admit</span>.<span class="see">Her email in the Admitted list.</span></li>
+    <li>On a branded site only: <code>/admin</code>, <span class="btn">Tenants</span>, pick the site, switch <span class="btn">Course creation</span> on.<span class="see">The switch on for that tenant.</span></li>
+    <li>Optional, to lift the one-lesson-a-day cap: <code>npx convex run whitelist:seedEmail '{"email":"her@email","unlimited":true}'</code>.<span class="see">The command returns without an error. In this checkout it runs against production, which is what you want here.</span></li>
+  </ol>
+
+  <h3>Creating the course</h3>
+  <ol class="steps op">
+    <li>Signed in as her, on the dashboard, open the <span class="btn">New course</span> card.<span class="see">A form with "Course title" and "Why are you learning this?".</span></li>
+    <li>Fill in the title and the "why", and leave Teacher on <span class="btn">Claude (recommended)</span>.<span class="see">Both boxes filled. Only the title is required, but the "why" steers every lesson.</span></li>
+    <li>Press <span class="btn">+ Attach file (PDF or Markdown)</span> and pick the book PDF.<span class="see">The file name listed under Resources.</span></li>
+    <li>Press <span class="btn">Create</span> and keep the tab open for a few minutes.<span class="see">"Preparing your first lesson" with a checklist and a timer.</span></li>
+    <li>Look at <span class="btn">Resources</span> in the course sidebar.<span class="see">The book listed. If not, the upload failed silently: press <span class="btn">Upload file</span> and add it again.</span></li>
+    <li>Wait about ten minutes.<span class="see">Lesson 1 appears on its own. If you see "Setup didn't finish", press <span class="btn">Restart setup</span>.</span></li>
+  </ol>
+</section>
+
+<!-- 7. Operator runbook: lessons and release -->
+<section class="page">
+  <div class="kicker">For the person setting it up</div>
+  <h2>Writing the lessons and releasing the course</h2>
+
+  <h3>First review, with her</h3>
+  <ol class="steps op">
+    <li>Open the course's settings: <span class="btn">Manage course</span> at the foot of the course sidebar, then <span class="btn">Course settings</span>, and read the drafted Mission to her.<span class="see">A written purpose for the course, drafted from the "why".</span></li>
+    <li>Change anything she disagrees with and press <span class="btn">Save changes</span>.<span class="see">The Mission in her words. Every later lesson is written against it.</span></li>
+    <li>Read Lesson 1 together. Fix small wording with <span class="btn">Edit</span>, ask for a rewrite with <span class="btn">Regenerate</span> and a short brief.<span class="see">A lesson she is happy to put her name to.</span></li>
+    <li>Decide whether readers may ask questions: <span class="btn">Course settings</span>, "Questions that shape the next lesson".<span class="see">The switch where she wants it.</span></li>
+  </ol>
+
+  <h3>The rest of the lessons</h3>
+  <ol class="steps op">
+    <li>When she approves a lesson, press <span class="btn">Mark complete</span> on it, signed in as her.<span class="see"><span class="btn">Generate next lesson →</span> below the lesson.</span></li>
+    <li>Press <span class="btn">Generate next lesson →</span> once.<span class="see">The next lesson about ten minutes later. Without the unlimited flag the button then shows "Generated today"; the daily schedule also writes one on its own.</span></li>
+    <li>Repeat until the teacher says it is done, or press <span class="btn">Mark complete</span> under <span class="btn">Course settings</span>, Completion.<span class="see">The course marked complete. No more lessons are written unless you press <span class="btn">Reopen course</span>.</span></li>
+  </ol>
+
+  <h3>Releasing it</h3>
+  <ol class="steps op">
+    <li>Open <span class="btn">Manage course</span>, the <span class="btn">Sharing</span> tab.<span class="see"><span class="btn">Copy link</span>, <span class="btn">QR code</span>, <span class="btn">Email invite</span>.</span></li>
+    <li>For named readers, use <span class="btn">Email invite</span> and <span class="btn">Send invite</span>.<span class="see">They get view-only access. Switch someone to "Can edit" on the <span class="btn">Users</span> tab.</span></li>
+    <li>For anyone with the link, switch on <span class="btn">Public link sharing</span>; to list it on the site, <span class="btn">Show in Site Catalog</span>.<span class="see">The switches on.</span></li>
+    <li>To charge: the course must be complete, a sys admin grants selling (<span class="btn">Access</span>, <span class="btn">Sellers</span>, <span class="btn">Grant selling</span>), and she saves payout details under <span class="btn">Turn on selling</span>.<span class="see">"Course Pricing" accepts prices in ZAR, USD and EUR.</span></li>
+    <li>Translations come after completion: <span class="btn">Add a language</span> in Manage course.<span class="see">A new language edition of the course.</span></li>
+  </ol>
+</section>
+
+<!-- 8. Limits and words -->
+<section class="page">
+  <div class="kicker">For the person setting it up</div>
+  <h2>Limits worth knowing before you promise anything</h2>
+
+  <div class="warn">
+    <div class="src">Checked in the code, 23 September 2026</div>
+    <ul style="margin:.2em 0; padding-left:1.1em">
+      <li><b>No ownership transfer.</b> A course has one owner for life. Decide the account before you press Create.</li>
+      <li><b>One new course a day</b> per account, unless the account is an admin or marked unlimited.</li>
+      <li><b>One lesson at a time</b> in her account. Only the owner's "Mark complete" moves it on; other readers' reading does not.</li>
+      <li><b>"Finish generating course"</b> (up to 30 lessons in one go) is only shown to a sys admin who is also the owner, so it is not available in her account.</li>
+      <li><b>Uploads finish in the background</b> after Create, and a failed upload shows no message. Always check the Resources list.</li>
+      <li><b>A very large book is untested.</b> The upload has no size limit of its own and the teacher can read PDF pages, but how well it handles a full-length book is not known yet. If Lesson 1 misses the point, add chapter PDFs as separate files.</li>
+      <li><b>Editors can fix text only.</b> Adding files, regenerating, settings and prices stay with the owner.</li>
+    </ul>
+  </div>
+
+  <h3>Words she will see on screen</h3>
+  <table class="words">
+    <tr><td>Lesson</td><td>One short part of the course, teaching one idea from the book.</td></tr>
+    <tr><td>Mission</td><td>The written purpose of the course: who it is for and what they will be able to do.</td></tr>
+    <tr><td>Resources</td><td>The book and any other files the teacher reads from.</td></tr>
+    <tr><td>Teacher</td><td>The AI that writes the lessons from the book.</td></tr>
+    <tr><td>Mark complete</td><td>"I have read this and I am happy with it." Moves the course on to the next lesson.</td></tr>
+    <tr><td>Regenerate</td><td>Ask the teacher to write this lesson again, with your notes.</td></tr>
+    <tr><td>Edit</td><td>Change the words of a lesson yourself.</td></tr>
+    <tr><td>Share</td><td>Send the course to readers by email, link or QR code.</td></tr>
+  </table>
+
+  <p class="foot">Prepared from the My Course app as it stood on 23 September 2026. Button names can change as the app is updated; if one does not match, the nearest similar button does the same job.</p>
+</section>
+
+</body>
+</html>
