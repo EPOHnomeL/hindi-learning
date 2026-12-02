@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import { getAuthUserId } from "@convex-dev/auth/server";
 import type { QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { SOURCE_LANG } from "./sourceLang";
@@ -6,6 +7,7 @@ import { shareLang } from "./shareGrants";
 import { decodeEntities, pickContentBody, type ContentBody } from "./contentBlobs";
 import { type Grant, grantsFor } from "./grants";
 import { freePublishedLangs, livePublishedLangs, publishedLangs } from "./publishedEditions";
+import { topicBySlug } from "./topicAccess";
 
 // `convex/edition.ts`: the Edition reader, the grant resolver and the paywall.
 // Who holds which Edition of a Topic, which one to serve them, how its rows read,
@@ -514,4 +516,23 @@ export async function resolveEdition(
   if (effLang !== null) return { lang: effLang, level: await editionAccessLevel(ctx, topic, effLang, userId, false, grants) };
   const lang = requested ?? SOURCE_LANG;
   return { lang, level: await editionAccessLevel(ctx, topic, lang, userId, false, grants) };
+}
+
+// The signed-in reader's Edition of a course, by slug: the caller, the Topic,
+// and the Edition `resolveEdition` serves them with its access level. Null when
+// signed out, when no course has the slug, or when the served level is "none"
+// (not-found to this caller). Every authed reader query starts here and maps
+// null to its own empty answer (null, [] or the narration NOTHING).
+export async function resolveReaderEdition(
+  ctx: QueryCtx,
+  topicSlug: string,
+  requested?: string | null,
+): Promise<{ userId: Id<"users">; topic: Doc<"topics">; lang: string; level: Exclude<EditionAccess, "none"> } | null> {
+  const userId = await getAuthUserId(ctx);
+  if (!userId) return null;
+  const topic = await topicBySlug(ctx, topicSlug);
+  if (!topic) return null;
+  const { lang, level } = await resolveEdition(ctx, topic, userId, requested ?? null);
+  if (level === "none") return null;
+  return { userId, topic, lang, level };
 }
