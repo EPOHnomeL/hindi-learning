@@ -110,3 +110,6 @@ resources/
 # Locally rendered course narration (scripts/narrate.ts): text pulled from the
 # deployment and the mp3s made from it. Uploaded, never committed.
 .narration/
+
+# /brag launch-video output (local renders, not source)
+/brag-output/
