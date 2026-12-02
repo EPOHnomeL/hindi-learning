@@ -270,7 +270,8 @@ export const editLesson = action({
 //   - any predecessor this lesson retired (`supersededBy === key`) is un-hidden,
 //     so deleting a replacement restores the original rather than losing both;
 //   - the learner's progress / quiz responses / questions / translations for the
-//     key (keeps completion counts honest and drops now-orphaned rows + blobs).
+//     key (keeps completion counts honest and drops now-orphaned rows + blobs);
+//   - its recordings (lessonAudio rows and their mp3s), in every language.
 // Owner-guarded like the other content edits. Deleting the highest-seq (Frontier)
 // lesson simply moves the Frontier back, so the course can regenerate from there.
 export const deleteLesson = mutation({
@@ -324,6 +325,20 @@ export const deleteLesson = mutation({
     for (const t of translations) {
       if (t.htmlStorageId) await ctx.storage.delete(t.htmlStorageId);
       await ctx.db.delete(t._id);
+    }
+
+    // Its recordings, every language and voice, and their mp3s (until
+    // 2026-12-02 only `deleteCourse` removed these, so a deleted narrated lesson
+    // left its audio in storage). Only `storageId`: `sourceStorageId` is the
+    // lesson body, already deleted with the lesson row above (the same rule as
+    // `deleteCourse`).
+    const recordings = await ctx.db
+      .query("lessonAudio")
+      .withIndex("by_lesson", (q) => q.eq("topicId", topic._id).eq("lessonKey", key))
+      .collect();
+    for (const a of recordings) {
+      if (await ctx.db.system.get(a.storageId)) await ctx.storage.delete(a.storageId);
+      await ctx.db.delete(a._id);
     }
     return null;
   },
