@@ -1419,7 +1419,7 @@ export function NarrationDock({
                   picking ? "bg-hi text-accent" : "text-soft"
                 }`}
               >
-                <Icon name="settings" className="h-5 w-5" />
+                <Icon name="voices" className="h-5 w-5" />
               </button>
               {picking && (
                 // Opens upward: the dock sits at the foot of the screen. `end-0`

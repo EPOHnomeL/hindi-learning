@@ -40,9 +40,21 @@ export type IconName =
   | "play"
   | "pause"
   | "phone"
-  | "mail";
+  | "mail"
+  | "voices";
 
 const PATHS: Record<IconName, ReactNode> = {
+  // The narration voice picker: a speaker (head and shoulders) with two sound
+  // waves leaving it, so the control reads as "choose who reads to me" rather than
+  // the generic settings cog it used to wear.
+  voices: (
+    <>
+      <circle cx="8" cy="8" r="3" />
+      <path d="M2.5 20a5.5 5.5 0 0 1 11 0" />
+      <path d="M16 6.5a4.5 4.5 0 0 1 0 7" />
+      <path d="M19 4a8.5 8.5 0 0 1 0 12" />
+    </>
+  ),
   mail: (
     <>
       <rect x="2.5" y="5" width="19" height="14" rx="2" />
