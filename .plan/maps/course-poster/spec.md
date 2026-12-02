@@ -43,7 +43,7 @@ hand-made ywampotch poster, generalised: the same layout, type and ornament.
 13. As a course owner of a paid Edition, I want the price and "first lesson free" on the poster, so that nobody scans expecting a free course.
 14. As a course owner of a free Edition, I want no price block and a "Free" eyebrow, so that the sheet does not read as a sale.
 15. As a course owner, I want the language count to be the number of live Editions, so that "available in N languages" is true on the day it prints.
-16. As a course owner, I want to type up to two highlight lines, so that the poster can say what the course is about in my words.
+16. As a course owner, I want to type up to two highlight lines, so that the poster can say what the course is about in my words. *(2026-12-02: superseded. All three points are now editable slot by slot: each starts as its derived fact, the owner can rewrite it or empty it to drop it, and a reset restores the defaults.)*
 17. As a course owner, I want to select a run of words in the title to italicise, so that the headline has the emphasis the hand-made poster has.
 18. As a course owner, I want to overwrite the tagline for one render, so that a mission written for the reader can be tightened for a wall.
 19. As a course owner, I want a Download PNG button that gives me a 2160 x 2700 image, so that it is sharp on a phone and printable at A4.
