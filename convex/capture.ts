@@ -3,6 +3,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "./_generated/server";
 import { loadEdition, readableLang } from "./edition";
 import { getOwnedTopic, getViewableTopic, requireOwnedTopic, requireViewableTopic, topicBySlug } from "./topicAccess";
+import { normaliseEmail } from "./shareGrants";
 import { assertAdmin } from "./adminSecret";
 import { assertTenantFlag } from "./tenantFlags";
 
@@ -113,7 +114,7 @@ export const readProgressFor = query({
     assertAdmin(secret);
     const user = await ctx.db
       .query("users")
-      .withIndex("email", (q) => q.eq("email", email))
+      .withIndex("email", (q) => q.eq("email", normaliseEmail(email)))
       .unique();
     const topic = await topicBySlug(ctx, topicSlug);
     if (!user || !topic) return null;
@@ -158,7 +159,7 @@ export const setProgressFor = mutation({
     assertAdmin(secret);
     const user = await ctx.db
       .query("users")
-      .withIndex("email", (q) => q.eq("email", email))
+      .withIndex("email", (q) => q.eq("email", normaliseEmail(email)))
       .unique();
     if (!user) throw new Error(`no registered user with email ${email}`);
     const topic = await topicBySlug(ctx, topicSlug);
@@ -303,7 +304,7 @@ export const reviewState = query({
     const empty = { openQuestions: [], responses: [], progress: [] };
     const owner = await ctx.db
       .query("users")
-      .withIndex("email", (q) => q.eq("email", ownerEmail))
+      .withIndex("email", (q) => q.eq("email", normaliseEmail(ownerEmail)))
       .unique();
     if (!owner) return empty;
     const topic = await getOwnedTopic(ctx, owner._id, topicSlug);

@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { mutation } from "../_generated/server";
 import type { Id } from "../_generated/dataModel";
 import { getOwnedTopic, topicBySlug } from "../topicAccess";
+import { normaliseEmail } from "../shareGrants";
 import { assertAdmin } from "../adminSecret";
 import { assertEmblemImage, normaliseGlyph } from "../emblem";
 
@@ -31,7 +32,7 @@ export const ensureTopic = mutation({
     assertAdmin(secret);
     const owner = await ctx.db
       .query("users")
-      .withIndex("email", (q) => q.eq("email", ownerEmail))
+      .withIndex("email", (q) => q.eq("email", normaliseEmail(ownerEmail)))
       .unique();
     if (!owner) throw new Error(`no registered user with email ${ownerEmail} — register first`);
 
@@ -56,7 +57,7 @@ export const publishMission = mutation({
     assertAdmin(secret);
     const owner = await ctx.db
       .query("users")
-      .withIndex("email", (q) => q.eq("email", ownerEmail))
+      .withIndex("email", (q) => q.eq("email", normaliseEmail(ownerEmail)))
       .unique();
     if (!owner) throw new Error(`no registered user with email ${ownerEmail}`);
     const topic = await getOwnedTopic(ctx, owner._id, topicSlug);

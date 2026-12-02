@@ -395,3 +395,22 @@ test("the caller guards refuse signed-out callers and non-owners with the same t
   ).rejects.toThrow(/topic not found/);
   await expect(asBob.mutation(api.content.authoring.generateEditUploadUrl, { topicSlug: "hindi" })).rejects.toThrow(/topic not found/);
 });
+
+test("the operator's email lookups match a registered user however the address is typed", async () => {
+  // Every account email is stored trimmed and lowercased (auth.ts), so an
+  // operator-typed OWNER_EMAIL with capitals or spaces is the same person.
+  const t = convexTest(schema, modules);
+  const alice = await seedUser(t, "alice@example.com");
+  await seedTopic(t, alice, "hindi");
+  const typed = "  Alice@Example.COM ";
+
+  await t.mutation(api.capture.setProgressFor, {
+    secret: "test-secret",
+    email: typed,
+    topicSlug: "hindi",
+    entries: [{ lessonKey: "0001", status: "completed" }],
+  });
+  expect(await t.query(api.capture.readProgressFor, { secret: "test-secret", email: typed, topicSlug: "hindi" })).toMatchObject([
+    { lessonKey: "0001", status: "completed" },
+  ]);
+});
