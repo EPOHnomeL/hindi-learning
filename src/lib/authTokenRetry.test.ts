@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { AuthTokenRefreshFailed, retryingTokenFetcher } from "./authTokenRetry";
+import { AuthTokenRefreshFailed, retryingTokenFetcher, sleepUntilOnline } from "./authTokenRetry";
 
 const args = { forceRefreshToken: true };
 const noSleep = async () => undefined;
@@ -74,5 +74,29 @@ describe("AuthTokenRefreshFailed", () => {
     expect(reported.cause).toBe(original);
     expect(reported.attempts).toBe(4);
     expect(reported.stack).toBeTruthy();
+  });
+});
+
+describe("sleepUntilOnline", () => {
+  test("online: it waits the delay and returns", async () => {
+    const target = new EventTarget();
+    const sleep = vi.fn(noSleep);
+    await sleepUntilOnline(500, { isOnline: () => true, target, sleep });
+    expect(sleep).toHaveBeenCalledWith(500);
+  });
+
+  test("offline: it holds the retry until the browser reports it is back online", async () => {
+    const target = new EventTarget();
+    let online = false;
+    let done = false;
+    const waiting = sleepUntilOnline(1, { isOnline: () => online, target, sleep: noSleep }).then(() => {
+      done = true;
+    });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(done).toBe(false);
+    online = true;
+    target.dispatchEvent(new Event("online"));
+    await waiting;
+    expect(done).toBe(true);
   });
 });
