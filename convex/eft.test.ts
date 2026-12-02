@@ -568,6 +568,8 @@ test("confirming sends one email, deep-linked to the tenant's own host", async (
     kind: "purchased",
     courseTitle: "tswana",
     langName: "English",
+    inviterEmail: "seller@example.com",
+    role: "viewer",
     link: "https://ywampotch.my-course.app/courses/tswana",
   });
 });
