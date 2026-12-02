@@ -6,9 +6,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { grantEdition, survivesTheOwner } from "./grants";
 import { publishedLangs } from "./publishedEditions";
 import { topicBySlug } from "./topicAccess";
-import { platformFeeBps } from "./payfast";
-import { assertOrganisation, freshDealCode, logDealPayment, ownDeal, unsettledDeals } from "./bulkDeal";
-import { offGateway, recordMoneyEvent } from "./moneyEvent";
+import { assertOrganisation, billDeal, freshDealCode, logDealPayment, ownDeal, unsettledDeals } from "./bulkDeal";
 import { getSeller, sellerStatusOf } from "./sellerStatus";
 import { mintCode, normaliseCode } from "./voucherCode";
 import { isCallerAdmin } from "./whitelist";
@@ -112,19 +110,8 @@ export const mintBatch = mutation({
     if (!Number.isInteger(total) || total <= 0) throw new Error("a batch needs the total you agreed");
     const { org, contact } = assertOrganisation(orgName, orgContact);
 
-    const ledgerId = await recordMoneyEvent(ctx, {
-      kind: "batch",
-      // The guard, and the reason ticket 01 landed first: `owedPayouts` reads the
-      // `by_status` index for `owed`, so this row is invisible to payouts with no
-      // filter anybody could later forget to apply.
-      status: "unpaid",
-      topicId: topic._id,
-      lang,
-      payeeId: userId,
-      buyerEmail: contact,
-      amounts: offGateway(total),
-      platformBps: platformFeeBps(),
-    });
+    // Ledger row first, then the batch that points at it.
+    const ledgerId = await billDeal(ctx, { topicId: topic._id, lang, sellerId: userId, orgContact: contact, total });
 
     const batchId = await ctx.db.insert("voucherBatches", {
       topicId: topic._id,
