@@ -3,14 +3,13 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
-import { internal } from "./_generated/api";
 import { translatedTitle } from "./edition";
 import { grantEdition } from "./grants";
 import { topicBySlug } from "./topicAccess";
 import { normaliseEmail } from "./shareGrants";
-import { SOURCE_LANG } from "./sourceLang";
 import { editionLabel } from "./languages";
-import { appUrl, platformFeeBps } from "./payfast";
+import { platformFeeBps } from "./payfast";
+import { scheduleInvite } from "./shares";
 import { offGateway, purchasableEdition, recordMoneyEvent } from "./moneyEvent";
 import { eftAllowed, regionForCountry } from "./regions";
 import { payoutDetailsValidator } from "./schema";
@@ -431,56 +430,28 @@ export const confirmEftPayment = mutation({
 });
 
 // The "your access is live" email for a confirmed transfer. Split out so the
-// caller can treat the whole thing — link building included — as best-effort.
+// caller can treat the whole thing (link building included) as best-effort. The
+// link, Edition label and tenant brand are built by `shares.ts`'s scheduleInvite,
+// the same path every other invite email takes: its link rides the TENANT's own
+// host, which matters because under ADR 0025 sessions are host-only per
+// subdomain, so a link to the apex would land the buyer signed out looking at a
+// paygate for a course they just paid for; and its brand is the tenant's, so a
+// YWAM Potch buyer gets a YWAM Potch email rather than a house-branded one.
 async function scheduleAccessEmail(
   ctx: MutationCtx,
   { intent, topic, buyerEmail }: { intent: Doc<"eftIntents">; topic: Doc<"topics">; buyerEmail: string },
 ): Promise<void> {
-  const langName = editionLabel(intent.lang);
   const seller = topic.ownerId ? await ctx.db.get(topic.ownerId) : null;
-  await ctx.scheduler.runAfter(0, internal.email.sendInvite, {
+  await scheduleInvite(ctx, {
     to: normaliseEmail(buyerEmail),
     kind: "purchased",
-    courseTitle: topic.title,
-    langName,
+    topic,
+    editionLang: intent.lang,
     // Unused by the purchased copy (a buyer doesn't care who the seller is), but
-    // the payload field is shared with invites — carry the seller for the log.
+    // the payload field is shared with invites: carry the seller for the log.
     inviterEmail: normaliseEmail(seller?.email ?? ""),
     role: "viewer",
-    // The deep link must ride the TENANT's own host: under ADR 0025 sessions are
-    // host-only per subdomain, so a link to the apex lands the buyer signed out
-    // looking at a paygate for a course they just paid for.
-    link: appUrl(
-      intent.lang === SOURCE_LANG
-        ? `/courses/${topic.slug}`
-        : `/courses/${topic.slug}?lang=${encodeURIComponent(intent.lang)}`,
-      topic.tenantSlug,
-    ),
-    brand: await tenantBrand(ctx, topic.tenantSlug),
   });
-}
-
-// The tenant's email brand, so a YWAM Potch buyer gets a YWAM Potch email rather
-// than a house-branded one immediately after paying them money. Same one-row
-// `by_slug` read as `shares.ts`'s copy; `undefined` for the default site.
-// ponytail: duplicated from shares.ts rather than hoisted into a shared module,
-// two call sites, ten lines, and hoisting would touch the working invite path.
-// Hoist on the third caller, into `tenantTheme.ts`, never the Edition core.
-async function tenantBrand(
-  ctx: MutationCtx,
-  slug: string | undefined,
-): Promise<{ name: string; light: Record<string, string>; logoUrl: string | null } | undefined> {
-  if (!slug) return undefined;
-  const tenant = await ctx.db
-    .query("tenants")
-    .withIndex("by_slug", (q) => q.eq("slug", slug))
-    .unique();
-  if (!tenant) return undefined;
-  return {
-    name: tenant.displayName,
-    light: tenant.theme.light,
-    logoUrl: tenant.theme.logo ? await ctx.storage.getUrl(tenant.theme.logo) : null,
-  };
 }
 
 // The transfer never came: take the intent off the queue. Grants nothing, records

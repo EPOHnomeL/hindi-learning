@@ -4,10 +4,12 @@ import { api, internal } from "./_generated/api";
 import { action, internalAction, internalMutation, internalQuery, mutation, query, type QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { publishedLangs } from "./publishedEditions";
+import { liveLesson } from "./edition";
+import { fireRoutine } from "./routine";
 import { getEditableTopic, getOwnedTopic, topicBySlug } from "./topicAccess";
 import { assertAdmin } from "./adminSecret";
 import { hashString } from "./tokens";
-import { shareLang } from "./shareGrants";
+import { normaliseEmail, shareLang } from "./shareGrants";
 import { SOURCE_LANG } from "./sourceLang";
 import { assertTenantFlag } from "./tenantFlags";
 import { isKnownLang, langInfo } from "./languages";
@@ -122,11 +124,8 @@ async function readSource(
     return { text: topic.mission, hash: itemHash("mission", { text: topic.mission }) };
   }
   if (kind === "lesson") {
-    const l = await ctx.db
-      .query("lessons")
-      .withIndex("by_topic_key", (q) => q.eq("topicId", topicId).eq("key", key))
-      .unique();
-    if (!l || l.supersededBy) return null;
+    const l = await liveLesson(ctx, topicId, key);
+    if (!l) return null;
     // The source body now lives in a content blob (no inline `html`), so the
     // guard inside `publishTranslation` cannot fire for it — publish through
     // `publishTranslationChecked` (an action, so it can read the blob) to get the
@@ -287,19 +286,11 @@ type FireResult = { fired: boolean; reason?: string; error?: string };
 // (a clear "free translation not configured" so the caller can surface it) or a
 // non-2xx, so `startTranslation` can release the lock.
 async function postTranslateFire(): Promise<void> {
-  const url = process.env.TRANSLATE_FIRE_URL;
-  const token = process.env.TRANSLATE_FIRE_TOKEN;
-  if (!url || !token) throw new Error("free translation not configured (TRANSLATE_FIRE_URL / TRANSLATE_FIRE_TOKEN not set)");
-  const res = await fetch(url, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "anthropic-version": "2023-06-01",
-      authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({}),
+  await fireRoutine({
+    urlVar: "TRANSLATE_FIRE_URL",
+    tokenVar: "TRANSLATE_FIRE_TOKEN",
+    missing: "free translation not configured (TRANSLATE_FIRE_URL / TRANSLATE_FIRE_TOKEN not set)",
   });
-  if (!res.ok) throw new Error(`fire ${res.status}: ${await res.text()}`);
 }
 
 // Owner: translate a completed course into `lang` with a chosen engine
@@ -708,7 +699,7 @@ export const publishTranslation = internalMutation({
   returns: v.object({ status: v.union(v.literal("saved"), v.literal("skipped"), v.literal("unchanged")) }),
   handler: async (ctx, a): Promise<{ status: "saved" | "skipped" | "unchanged" }> => {
     assertAdmin(a.secret);
-    const owner = await ctx.db.query("users").withIndex("email", (q) => q.eq("email", a.ownerEmail)).unique();
+    const owner = await ctx.db.query("users").withIndex("email", (q) => q.eq("email", normaliseEmail(a.ownerEmail))).unique();
     if (!owner) throw new Error("owner not found");
     const topic = await getOwnedTopic(ctx, owner._id, a.topicSlug);
     if (!topic) throw new Error("topic not found");

@@ -183,6 +183,12 @@ export default defineSchema({
     // two gates coexist deliberately: the flag refuses the asking, this decides the
     // showing. Do not unify them.
     teacherQa: v.optional(v.boolean()),
+    // Whether finishing this course earns a Certificate (2026-12-02). ABSENCE MEANS
+    // ON, like `teacherQa`, so no existing course changes and no backfill is written.
+    // Per Topic and owner-only to write (certificates.setCourseCertificates). Read
+    // it through `certificatesOn`, never directly. Distinct from the tenant's
+    // `certificates` FEATURE FLAG, which refuses minting across a whole tenant.
+    certificates: v.optional(v.boolean()),
     // The paid course this one introduces (guest-signup, 2026-12-01; fullCourse.ts).
     // Absent = no Full course card. Owner-only to write, and only to another course
     // with the same owner (catalogue.setFullCourse). Read through `fullCourseOffer`,

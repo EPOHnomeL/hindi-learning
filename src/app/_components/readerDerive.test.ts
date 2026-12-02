@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  activeNavItem,
   applyProgress,
   cardIdFromHash,
   composeCardShare,
@@ -9,12 +10,15 @@ import {
   firstLessonKey,
   frontierKey,
   internalNavTarget,
+  lessonEnds,
+  lessonHeadTitle,
   nextLessonKey,
   resolveArtifactClick,
   renamedFilename,
   resourceOpenMode,
   resourceTarget,
   resumeLessonKey,
+  welcomeStartLesson,
 } from "./readerDerive";
 
 describe("courseIndexRedirect", () => {
@@ -433,5 +437,90 @@ describe("applyProgress", () => {
     const current = [{ lessonKey: "0001", status: "opened" as const }];
     applyProgress(current, "0001", "completed");
     expect(current).toEqual([{ lessonKey: "0001", status: "opened" }]);
+  });
+});
+
+describe("lessonHeadTitle", () => {
+  const DASH = String.fromCharCode(8212);
+
+  it("returns a title with no separator unchanged, trimmed", () => {
+    expect(lessonHeadTitle("  Greetings  ")).toBe("Greetings");
+  });
+
+  it("keeps the head before a spaced separator", () => {
+    expect(lessonHeadTitle(`Greetings ${DASH} saying hello`)).toBe("Greetings");
+  });
+
+  it("keeps only the head when the title has several separators", () => {
+    expect(lessonHeadTitle(`Numbers ${DASH} one ${DASH} ten`)).toBe("Numbers");
+  });
+});
+
+describe("welcomeStartLesson", () => {
+  const L = (key: string, seq: number, locked = false) => ({ key, seq, title: key, locked });
+
+  it("starts at the resume point when it is open", () => {
+    const lessons = [L("a", 1), L("b", 2), L("c", 3)];
+    const start = welcomeStartLesson(lessons, [{ lessonKey: "a", status: "completed" }]);
+    expect(start?.key).toBe("b");
+  });
+
+  it("a locked resume point falls back to the first open lesson", () => {
+    const lessons = [L("a", 1), L("b", 2, true), L("c", 3, true)];
+    const start = welcomeStartLesson(lessons, [{ lessonKey: "a", status: "completed" }]);
+    expect(start?.key).toBe("a");
+  });
+
+  it("returns the lesson itself, not just its key", () => {
+    const lessons = [L("a", 1)];
+    expect(welcomeStartLesson(lessons, [])).toBe(lessons[0]);
+  });
+
+  it("no lessons, or none open, is null", () => {
+    expect(welcomeStartLesson([], [])).toBeNull();
+    expect(welcomeStartLesson([L("a", 1, true)], [])).toBeNull();
+  });
+});
+
+describe("activeNavItem", () => {
+  it("a lesson path is not a reference, keyed by its last segment", () => {
+    expect(activeNavItem("/courses/hindi/lessons/0002")).toEqual({ onReference: false, key: "0002" });
+  });
+
+  it("a reference path is a reference", () => {
+    expect(activeNavItem("/share/tok/references/glossary")).toEqual({ onReference: true, key: "glossary" });
+  });
+
+  it("decodes the key and ignores a query string", () => {
+    expect(activeNavItem("/share/tok/lessons/a%20b?lang=hi")).toEqual({ onReference: false, key: "a b" });
+  });
+});
+
+describe("lessonEnds", () => {
+  const lessons = [
+    { key: "a", seq: 1, title: "A" },
+    { key: "b", seq: 2, title: "B" },
+    { key: "c", seq: 3, title: "C" },
+  ];
+
+  it("the first lesson of several is the opening", () => {
+    expect(lessonEnds(lessons, "a")).toEqual({ opening: true, closing: false });
+  });
+
+  it("a middle lesson is neither", () => {
+    expect(lessonEnds(lessons, "b")).toEqual({ opening: false, closing: false });
+  });
+
+  it("the last lesson is the closing", () => {
+    expect(lessonEnds(lessons, "c")).toEqual({ opening: false, closing: true });
+  });
+
+  it("a one-lesson course is closing, not opening", () => {
+    expect(lessonEnds([lessons[0]!], "a")).toEqual({ opening: false, closing: true });
+  });
+
+  it("an explicit next key decides closing in place of the list", () => {
+    expect(lessonEnds(lessons, "a", null)).toEqual({ opening: false, closing: true });
+    expect(lessonEnds(lessons, "c", "d")).toEqual({ opening: false, closing: false });
   });
 });

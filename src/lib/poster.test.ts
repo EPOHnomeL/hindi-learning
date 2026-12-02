@@ -32,7 +32,7 @@ const course: PosterCourse = {
   ],
 };
 
-const noEdits: PosterEdits = { points: [null, null, null], emphasis: null, tagline: null };
+const noEdits: PosterEdits = { points: [null, null, null], emphasis: null, tagline: null, title: null };
 const shareUrl = "https://ywampotch.my-course.app/share/tok-en";
 
 const model = (over: Partial<PosterCourse> = {}, tenant: PosterTenant = ywam, edits: PosterEdits = noEdits) =>
@@ -60,6 +60,8 @@ describe("posterModel", () => {
     expect(m.points).toEqual(["Hear God's voice", "certificate", "Grow in the gifts"]);
     expect(m.defaultPoints).toEqual(["lessons(56)", "certificate", "offline"]);
     expect(model({}, ywam, { ...noEdits, points: [null, "  ", null] }).points).toEqual(["lessons(56)", "offline"]);
+    // While editing, the emptied slot stays in place so it can be typed back.
+    expect(model({}, ywam, { ...noEdits, points: [null, "  ", null] }).pointSlots).toEqual(["lessons(56)", "", "offline"]);
     // A slot with no default fact can still carry the owner's own point.
     expect(model({ lessons: [] }, ywam, { ...noEdits, points: [null, null, "Mine"] }).points).toEqual(["certificate", "offline", "Mine"]);
   });
@@ -67,6 +69,8 @@ describe("posterModel", () => {
   it("left alone the facts fill the list, and the certificate fact obeys the tenant flag", () => {
     expect(model().points).toEqual(["lessons(56)", "certificate", "offline"]);
     expect(model({}, { ...ywam, flags: { certificates: false } }).points).toEqual(["lessons(56)", "offline"]);
+    // So does the course's own setting.
+    expect(model({ certificates: false }).points).toEqual(["lessons(56)", "offline"]);
     // A course with no lessons yet makes no lesson claim.
     expect(model({ lessons: [] }).points).toEqual(["certificate", "offline"]);
   });
@@ -92,6 +96,13 @@ describe("posterModel", () => {
     expect(model({}, ywam, { ...noEdits, emphasis: { start: 5, end: 5 } }).title).toEqual({ before: title, em: "", after: "" });
     expect(model({}, ywam, { ...noEdits, emphasis: { start: 40, end: 999 } }).title.em).toBe("Spirit");
     expect(model().title).toEqual({ before: title, em: "", after: "" });
+  });
+
+  it("the owner's title replaces the course title for this render, and sizes by its own length", () => {
+    const long = "A sixty character title that goes on and on and on and on ok";
+    expect(model({}, ywam, { ...noEdits, title: `  ${long} ` })).toMatchObject({ title: { before: long, em: "", after: "" }, titleLen: "long" });
+    // A blanked title is a slip, not a choice: the course title stays.
+    expect(model({}, ywam, { ...noEdits, title: "  " }).title.before).toBe("Growing your relationship with the Holy Spirit");
   });
 
   it("counts the live Editions, names this Edition and English first, and says how many more", () => {
@@ -132,10 +143,10 @@ describe("posterModel", () => {
     expect(model({ mission: doc }, ywam, { ...noEdits, tagline: "Walk with Him." }).tagline).toBe("Walk with Him.");
   });
 
-  it("the owner's tagline overrides the mission for this render only; blank falls back", () => {
+  it("the owner's tagline overrides the mission for this render only; emptied, it is dropped", () => {
     expect(model().tagline).toBe("A living, day-to-day walk with Him.");
     expect(model({}, ywam, { ...noEdits, tagline: "  Walk with Him.  " }).tagline).toBe("Walk with Him.");
-    expect(model({}, ywam, { ...noEdits, tagline: "   " }).tagline).toBe("A living, day-to-day walk with Him.");
+    expect(model({}, ywam, { ...noEdits, tagline: "   " }).tagline).toBeNull();
     expect(model({ mission: null }).tagline).toBeNull();
   });
 

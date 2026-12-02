@@ -151,6 +151,18 @@ test("with RESEND_API_KEY unset the request logs and no-ops instead of throwing"
   await expect(requestReset(t, "local-dev@example.com")).resolves.toBeDefined();
 
   expect(fetchMock).not.toHaveBeenCalled();
-  expect(warn).toHaveBeenCalled();
+  expect(warn).toHaveBeenCalledWith("passwordReset: RESEND_API_KEY / INVITE_FROM_EMAIL unset, skipping email");
   warn.mockRestore();
+});
+
+test("a non-OK Resend response fails the reset request instead of being swallowed", async () => {
+  process.env.RESEND_API_KEY = "re-test";
+  process.env.INVITE_FROM_EMAIL = "My Course <no-reply@example.com>";
+  const t = convexTest(schema, modules);
+  await signUp(t, "bounced@example.com");
+  vi.stubGlobal("fetch", vi.fn(async () => new Response("rate limited", { status: 429 })));
+
+  await expect(requestReset(t, "bounced@example.com")).rejects.toThrow();
+  delete process.env.RESEND_API_KEY;
+  delete process.env.INVITE_FROM_EMAIL;
 });

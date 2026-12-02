@@ -15,6 +15,8 @@ import {
 import type { Doc, Id } from "./_generated/dataModel";
 import { nextLessonKey } from "./authoring";
 import { getOwnedTopic, topicBySlug } from "./topicAccess";
+import { normaliseEmail } from "./shareGrants";
+import { liveLesson } from "./edition";
 import { assertAdmin } from "./adminSecret";
 import { isCallerAdmin, isCallerUncapped } from "./whitelist";
 
@@ -511,13 +513,10 @@ export const tryAcquireRegeneration = internalMutation({
   handler: async (ctx, { topicSlug, lessonKey, brief }): Promise<AcquireResult> => {
     const topic = await topicBySlug(ctx, topicSlug);
     if (!topic) return { acquired: false, reason: "no-topic" };
-    const lesson = await ctx.db
-      .query("lessons")
-      .withIndex("by_topic_key", (q) => q.eq("topicId", topic._id).eq("key", lessonKey))
-      .unique();
     // Only a LIVE Lesson can be regenerated. A superseded one has already been
     // replaced, and reviving it would fork the supersession chain.
-    if (!lesson || lesson.supersededBy) return { acquired: false, reason: "no-lesson" };
+    const lesson = await liveLesson(ctx, topic._id, lessonKey);
+    if (!lesson) return { acquired: false, reason: "no-lesson" };
 
     const gen = await generationRow(ctx, topic._id);
     const now = Date.now();
@@ -756,9 +755,21 @@ async function fireAcquired(
 // on a missing config or a non-2xx, so callers can release the lock. Shared by the
 // normal fire path and the fire-and-pray re-fire.
 async function postRoutineFire(): Promise<void> {
-  const url = process.env.ROUTINE_FIRE_URL;
-  const token = process.env.ROUTINE_FIRE_TOKEN;
-  if (!url || !token) throw new Error("ROUTINE_FIRE_URL / ROUTINE_FIRE_TOKEN not set");
+  await fireRoutine({
+    urlVar: "ROUTINE_FIRE_URL",
+    tokenVar: "ROUTINE_FIRE_TOKEN",
+    missing: "ROUTINE_FIRE_URL / ROUTINE_FIRE_TOKEN not set",
+  });
+}
+
+// POST a claude.ai Routine's Fire URL, read from the named env vars, with an empty
+// body. The one transport for every Routine this app fires (authoring here, the
+// free translation engine in `translate.ts`): throws `missing` when either var is
+// unset, and `fire <status>: <body>` on a non-2xx.
+export async function fireRoutine({ urlVar, tokenVar, missing }: { urlVar: string; tokenVar: string; missing: string }): Promise<void> {
+  const url = process.env[urlVar];
+  const token = process.env[tokenVar];
+  if (!url || !token) throw new Error(missing);
   const res = await fetch(url, {
     method: "POST",
     headers: {
@@ -1192,7 +1203,7 @@ export const materialiseTopic = query({
     assertAdmin(secret);
     const owner = await ctx.db
       .query("users")
-      .withIndex("email", (q) => q.eq("email", ownerEmail))
+      .withIndex("email", (q) => q.eq("email", normaliseEmail(ownerEmail)))
       .unique();
     if (!owner) return null;
     const topic = await getOwnedTopic(ctx, owner._id, topicSlug);

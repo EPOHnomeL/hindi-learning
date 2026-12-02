@@ -516,3 +516,40 @@ test("an owner-ended completion with no Emblem falls back to the generic default
   const cert = await asUser(t, alice).mutation(api.certificates.claimCertificate, { topicSlug: "hindi", name: "Alice" });
   expect(cert.emblem).toEqual({ kind: "glyph", glyph: "🎓" });
 });
+
+// The per-course Certificates setting (2026-12-02): absence means on; the owner
+// turns it off, which hides the offer and refuses a new claim, but an earned
+// Certificate keeps resolving.
+test("course Certificates off: no offer, a new claim is refused, an earned one survives", async () => {
+  const t = convexTest(schema, modules);
+  const owner = await seedUser(t, "owner@example.com");
+  const learner = await seedUser(t, "learner@example.com");
+  const topicId = await seedEligible(t, owner);
+  await t.run((ctx) => ctx.db.insert("shares", { topicId, viewerId: learner }));
+  await complete(t, learner, topicId, "0001");
+
+  // Untouched: on.
+  expect((await asUser(t, owner).query(api.certificates.myCertificate, { topicSlug: "hindi" }))?.eligible).toBe(true);
+  expect((await asUser(t, owner).query(api.content.reader.courseHeader, { topicSlug: "hindi" }))?.certificates).toBe(true);
+  await asUser(t, owner).mutation(api.certificates.claimCertificate, { topicSlug: "hindi", name: "Owner" });
+
+  // Only the owner may switch it.
+  await expect(
+    asUser(t, learner).mutation(api.certificates.setCourseCertificates, { topicSlug: "hindi", enabled: false }),
+  ).rejects.toThrow();
+  await asUser(t, owner).mutation(api.certificates.setCourseCertificates, { topicSlug: "hindi", enabled: false });
+  expect((await asUser(t, owner).query(api.content.reader.courseHeader, { topicSlug: "hindi" }))?.certificates).toBe(false);
+
+  // The owner's earned one still resolves; nobody else is offered or can mint one.
+  const mine = await asUser(t, owner).query(api.certificates.myCertificate, { topicSlug: "hindi" });
+  expect(mine?.certificate?.learnerName).toBe("Owner");
+  const theirs = await asUser(t, learner).query(api.certificates.myCertificate, { topicSlug: "hindi" });
+  expect(theirs).toMatchObject({ certificate: null, eligible: false });
+  await expect(
+    asUser(t, learner).mutation(api.certificates.claimCertificate, { topicSlug: "hindi", name: "L" }),
+  ).rejects.toThrow("not eligible");
+
+  // Back on, and the learner can claim.
+  await asUser(t, owner).mutation(api.certificates.setCourseCertificates, { topicSlug: "hindi", enabled: true });
+  expect((await asUser(t, learner).query(api.certificates.myCertificate, { topicSlug: "hindi" }))?.eligible).toBe(true);
+});

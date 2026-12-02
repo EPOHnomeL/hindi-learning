@@ -1,10 +1,10 @@
 import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
-import { mutation, query, type QueryCtx } from "./_generated/server";
+import { internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { loadEdition, readableLang } from "./edition";
 import { holdsSeat } from "./grants";
-import { getViewableTopic } from "./topicAccess";
+import { getViewableTopic, requireOwnedTopic, requireViewableTopic, topicBySlug } from "./topicAccess";
 import { mintToken } from "./tokens";
 import { SOURCE_LANG } from "./sourceLang";
 import { publicCoursePath } from "./guestEntrance";
@@ -74,6 +74,11 @@ async function certificatePayload(ctx: QueryCtx, row: Doc<"certificates">) {
 // nothing.
 async function isEligible(ctx: QueryCtx, topic: Doc<"topics">, userId: Id<"users">): Promise<boolean> {
   if (topic.status !== "completed") return false;
+  // The owner switched certificates off for this course (2026-12-02). Gating
+  // eligibility, like the Seat rule below, hides the offer on every surface that
+  // reads it and makes the claim refuse. Certificates already earned still resolve
+  // (the existing-row return in `claimCertificate` and `myCertificate` comes first).
+  if (!certificatesOn(topic)) return false;
   // **A Seat on an Organisation Voucher earns no Certificate** (ADR 0031, which put
   // this out of scope; the guard itself landed 2026-08-26 when the omission was
   // spotted). Gating eligibility rather than only the claim is what hides the offer on
@@ -97,6 +102,38 @@ async function isEligible(ctx: QueryCtx, topic: Doc<"topics">, userId: Id<"users
   const { lessonCount, completedCount } = await topicLessonCounts(ctx, topic._id, userId);
   return lessonCount > 0 && completedCount === lessonCount;
 }
+
+// Whether finishing this course earns a Certificate. The one place the ABSENCE
+// MEANS ON rule lives, so a course that never had the field written reads as on.
+export function certificatesOn(topic: { certificates?: boolean }): boolean {
+  return topic.certificates !== false;
+}
+
+// Turn this course's Certificates on or off. **Owner-only**, the same path
+// `capture.setTeacherQa` uses. Turning it off revokes nothing: an earned
+// Certificate stays viewable at its link.
+export const setCourseCertificates = mutation({
+  args: { topicSlug: v.string(), enabled: v.boolean() },
+  returns: v.null(),
+  handler: async (ctx, { topicSlug, enabled }) => {
+    const { topic } = await requireOwnedTopic(ctx, topicSlug);
+    await ctx.db.patch(topic._id, { certificates: enabled });
+    return null;
+  },
+});
+
+// The operator's twin of `setCourseCertificates`, for `npx convex run` against a
+// deployment (no signed-in owner there). Internal, so no client can reach it.
+export const operatorSetCourseCertificates = internalMutation({
+  args: { topicSlug: v.string(), enabled: v.boolean() },
+  returns: v.null(),
+  handler: async (ctx, { topicSlug, enabled }) => {
+    const topic = await topicBySlug(ctx, topicSlug);
+    if (!topic) throw new Error(`topic "${topicSlug}" not found`);
+    await ctx.db.patch(topic._id, { certificates: enabled });
+    return null;
+  },
+});
 
 async function certificateFor(ctx: QueryCtx, topicId: Id<"topics">, userId: Id<"users">) {
   return await ctx.db
@@ -144,10 +181,7 @@ export const claimCertificate = mutation({
   args: { topicSlug: v.string(), name: v.string(), lang: v.optional(v.string()) },
   returns: earnedCertificateValidator,
   handler: async (ctx, { topicSlug, name, lang }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("unauthenticated");
-    const topic = await getViewableTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { userId, topic } = await requireViewableTopic(ctx, topicSlug);
 
     // Idempotent: an existing Certificate wins, unchanged (its frozen Emblem too).
     // Returned BEFORE the flag gate so a cert earned while `certificates` was on

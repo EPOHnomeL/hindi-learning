@@ -1,9 +1,9 @@
 import { ConvexError, v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
-import { mutation, query, type MutationCtx } from "./_generated/server";
-import type { Id } from "./_generated/dataModel";
+import { mutation, query } from "./_generated/server";
 import { loadEdition, readableLang } from "./edition";
-import { getOwnedTopic, getViewableTopic, topicBySlug } from "./topicAccess";
+import { getOwnedTopic, getViewableTopic, requireOwnedTopic, requireViewableTopic, topicBySlug } from "./topicAccess";
+import { normaliseEmail } from "./shareGrants";
 import { assertAdmin } from "./adminSecret";
 import { assertTenantFlag } from "./tenantFlags";
 
@@ -11,19 +11,6 @@ import { assertTenantFlag } from "./tenantFlags";
 // for the signed-in learner, scoped to the active Topic so identical lesson keys
 // across Topics don't collide. The teach CLI reads them (`pnpm run review`) and
 // answers questions (`pnpm run reply`), both PUBLISH_SECRET-guarded.
-
-async function requireUser(ctx: { auth: MutationCtx["auth"] }) {
-  const userId = await getAuthUserId(ctx);
-  if (!userId) throw new Error("unauthenticated");
-  return userId;
-}
-
-// The signed-in user's Topic by slug, for a write — throws if they don't own it.
-async function requireOwnedTopic(ctx: MutationCtx, userId: Id<"users">, slug: string) {
-  const topic = await getOwnedTopic(ctx, userId, slug);
-  if (!topic) throw new Error("topic not found");
-  return topic;
-}
 
 // ---- Teacher Q&A: the per-Topic show/hide -----------------------------------
 
@@ -48,8 +35,7 @@ export const setTeacherQa = mutation({
   args: { topicSlug: v.string(), enabled: v.boolean() },
   returns: v.null(),
   handler: async (ctx, { topicSlug, enabled }) => {
-    const userId = await requireUser(ctx);
-    const topic = await requireOwnedTopic(ctx, userId, topicSlug);
+    const { topic } = await requireOwnedTopic(ctx, topicSlug);
     // Written explicitly either way: `true` is stored rather than cleared, so the
     // owner's decision is legible in the row and reads the same as absence.
     await ctx.db.patch(topic._id, { teacherQa: enabled });
@@ -95,9 +81,7 @@ export const recordResponse = mutation({
 export const setProgress = mutation({
   args: { topicSlug: v.string(), lessonKey: v.string(), status: v.union(v.literal("opened"), v.literal("completed")) },
   handler: async (ctx, { topicSlug, lessonKey, status }) => {
-    const userId = await requireUser(ctx);
-    const topic = await getViewableTopic(ctx, userId, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { userId, topic } = await requireViewableTopic(ctx, topicSlug);
     const existing = await ctx.db
       .query("progress")
       .withIndex("by_topic_user_lesson", (q) => q.eq("topicId", topic._id).eq("userId", userId).eq("lessonKey", lessonKey))
@@ -130,7 +114,7 @@ export const readProgressFor = query({
     assertAdmin(secret);
     const user = await ctx.db
       .query("users")
-      .withIndex("email", (q) => q.eq("email", email))
+      .withIndex("email", (q) => q.eq("email", normaliseEmail(email)))
       .unique();
     const topic = await topicBySlug(ctx, topicSlug);
     if (!user || !topic) return null;
@@ -175,7 +159,7 @@ export const setProgressFor = mutation({
     assertAdmin(secret);
     const user = await ctx.db
       .query("users")
-      .withIndex("email", (q) => q.eq("email", email))
+      .withIndex("email", (q) => q.eq("email", normaliseEmail(email)))
       .unique();
     if (!user) throw new Error(`no registered user with email ${email}`);
     const topic = await topicBySlug(ctx, topicSlug);
@@ -260,8 +244,7 @@ export const myProgress = query({
 export const askQuestion = mutation({
   args: { topicSlug: v.string(), lessonKey: v.string(), text: v.string() },
   handler: async (ctx, { topicSlug, lessonKey, text }) => {
-    const userId = await requireUser(ctx);
-    const topic = await requireOwnedTopic(ctx, userId, topicSlug);
+    const { userId, topic } = await requireOwnedTopic(ctx, topicSlug);
     // Whitelabel: asking a question is create-side — gated by the tenant's `qa`
     // flag (no-op on the default site, issue 17). Reading the thread stays open.
     await assertTenantFlag(ctx, topic.tenantSlug, "qa");
@@ -321,7 +304,7 @@ export const reviewState = query({
     const empty = { openQuestions: [], responses: [], progress: [] };
     const owner = await ctx.db
       .query("users")
-      .withIndex("email", (q) => q.eq("email", ownerEmail))
+      .withIndex("email", (q) => q.eq("email", normaliseEmail(ownerEmail)))
       .unique();
     if (!owner) return empty;
     const topic = await getOwnedTopic(ctx, owner._id, topicSlug);

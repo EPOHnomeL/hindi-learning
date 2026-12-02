@@ -9,7 +9,6 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import posthog from "posthog-js";
 import { api } from "../../../convex/_generated/api";
-import { NARRATION_VOICE_REGION } from "../../../convex/narrationVoices";
 import { isPostHogInitialized } from "../PostHogClient";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { LockedPane, Paygate } from "./Paygate";
@@ -20,9 +19,21 @@ import { LessonFootCard } from "./LessonFoot";
 import { FullCourseCard, FullCourseHint } from "./CourseInvite";
 import { GuestCarryLanding } from "./GuestCarryLanding";
 import { Markdown } from "./MarkdownView";
-import { carryOver, clock, nextSpeed, parseSpeed, positionState, progress, speedLabel } from "./narrationDock";
+import {
+  bankPosition,
+  carryOver,
+  clock,
+  nextSpeed,
+  playRefusal,
+  positionState,
+  progress,
+  readNarrationPrefs,
+  saveNarrationPref,
+  speedLabel,
+  voiceLabel,
+} from "./narrationDock";
 import { MarkdownResourceDialog } from "./ResourceItem";
-import { applyProgress, cardIdFromHash, composeCardShare, editionToEdit, resolveArtifactClick, resourceTarget } from "./readerDerive";
+import { applyProgress, cardIdFromHash, composeCardShare, editionToEdit, lessonEnds, lessonHeadTitle, resolveArtifactClick, resourceTarget } from "./readerDerive";
 import { Dialog, Modal, ReaderSkeleton, useExit } from "./ui";
 import { useTheme } from "./ThemeContext";
 import { useTenant } from "./TenantContext";
@@ -31,13 +42,6 @@ import { useHideOnScroll } from "./useHideOnScroll";
 // Mirror of the server's stale threshold (convex/routine.ts STALE_MS): a run
 // stuck "generating" past this is treated as crashed and offered for retry.
 const STALE_MS = 10 * 60 * 1000;
-
-// Lesson titles are stored as "Title <em dash> subtitle"; chrome shows the head,
-// mirroring CourseShell's sidebar rows.
-const TITLE_SEP = String.fromCharCode(8212);
-function headTitle(title: string): string {
-  return title.split(TITLE_SEP)[0]!.trim();
-}
 
 // Mirror of routine.ts DAY_MS: the on-demand cap is one manual fire per user per
 // day. This mirror is per-Topic (the viewed course's own fire), a proactive hint
@@ -625,6 +629,9 @@ function LessonView({
   const completed = (progress ?? []).some((p) => p.lessonKey === lessonKey && p.status === "completed");
   // The next lesson's row (for the end-of-lesson card's number and title).
   const nextLesson = nextLessonKey ? (lessons?.find((l) => l.key === nextLessonKey) ?? null) : null;
+  // First / last lesson for the Full course offer. `closing` follows the
+  // `nextLessonKey` prop, the same next lesson the end-of-lesson card uses.
+  const ends = lessonEnds(lessons ?? [], lessonKey, nextLessonKey);
   // Can the caller ask the teacher to re-author THIS lesson from a brief? Owner
   // only (a Viewer reads, never authors) and source-Edition only: a regeneration
   // authors English, which a translated Edition would not show until it is
@@ -870,7 +877,7 @@ function LessonView({
                 ? {
                     href: withLang(`/courses/${topicSlug}/lessons/${nextLesson.key}`, lang),
                     seq: nextLesson.seq,
-                    title: headTitle(nextLesson.title),
+                    title: lessonHeadTitle(nextLesson.title),
                   }
                 : null
             }
@@ -889,8 +896,8 @@ function LessonView({
         {/* The Full course offer a Guest saw on this intro's first and last
             Lesson, kept after they sign up (guest-signup, 2026-12-01): the server
             drops it only once the caller holds that course (fullCourse.ts). */}
-        {!preview && lessons && header?.fullCourse && !nextLessonKey && <FullCourseCard full={header.fullCourse} />}
-        {!preview && lessons && header?.fullCourse && nextLessonKey && lessons[0]?.key === lessonKey && (
+        {!preview && lessons && header?.fullCourse && ends.closing && <FullCourseCard full={header.fullCourse} />}
+        {!preview && lessons && header?.fullCourse && ends.opening && (
           <FullCourseHint full={header.fullCourse} />
         )}
         {!preview && lessons && header && (
@@ -917,7 +924,7 @@ function LessonView({
             audio={narrate.audio}
             state={narrate.state}
             message={narrate.message}
-            title={headTitle(lesson.title)}
+            title={lessonHeadTitle(lesson.title)}
             onToggle={narrate.onToggle}
             voice={narrate.voice}
             voices={narrate.voices}
@@ -1253,14 +1260,10 @@ export function NarrationDock({
   // rates: `playbackRate` alone is reset to `defaultPlaybackRate` every time the
   // element loads a new file (next lesson, change of narrator), which would drop
   // the listener back to 1× mid-course.
-  const [rate, setRateState] = useState(storedSpeed);
+  const [rate, setRateState] = useState(() => readNarrationPrefs(deviceStorage()).speed);
   const setRate = useCallback((next: number) => {
     setRateState(next);
-    try {
-      window.localStorage.setItem(SPEED_KEY, String(next));
-    } catch {
-      // Storage switched off: the speed lasts for this visit only.
-    }
+    saveNarrationPref(deviceStorage(), "speed", next);
   }, []);
   useEffect(() => {
     if (!audio) return;
@@ -1554,68 +1557,18 @@ function useMediaSession(audio: HTMLAudioElement | null, title: string, course: 
 // Cross-device resume is a server decision nobody has asked for yet.
 const resumeAt = new Map<string, number>();
 
-// Bank a position, ignoring the two that mean "nothing to come back to": the
-// very start, and a track played to its end.
+// Bank a position (see bankPosition: the start and the end bank nothing).
 function remember(key: string, a: HTMLAudioElement) {
-  if (a.ended) resumeAt.delete(key);
-  // Zero is "never started THIS time", not "start over": a lesson revisited and
-  // left again without pressing play keeps the place it was banked at.
-  else if (a.currentTime > 0) resumeAt.set(key, a.currentTime);
+  bankPosition(resumeAt, key, a);
 }
 
-// **Which narrator this device prefers** (2026-11-24). One key, per device, in
-// localStorage and not on the server: it is a taste, like the theme was before
-// accounts, and a server-side preference would be a schema change for something
-// nobody has asked to follow them between devices. Absent means "whichever the
-// course lists first", which the server decides.
-// What a learner is shown for each voice. The owner asked for "male or female",
-// not Kokoro's names for them (2026-11-25). Kokoro's id says which: its second
-// letter is `m` or `f` (am_michael, hf_alpha), so every Edition's cast labels
-// itself. Anything else shows its id, which is ugly but not wrong. A cast that
-// differs by accent instead (Spanish, 2026-12-01: two male voices) is labelled by
-// region, from `NARRATION_VOICE_REGION`.
-function voiceLabel(
-  voice: string,
-  t: (key: "narrationVoiceMale" | "narrationVoiceFemale" | "narrationVoiceLatinAmerica" | "narrationVoiceSpain") => string,
-): string {
-  const region = NARRATION_VOICE_REGION[voice];
-  if (region) return t(region);
-  if (voice[1] === "m") return t("narrationVoiceMale");
-  if (voice[1] === "f") return t("narrationVoiceFemale");
-  return voice;
-}
-
-const VOICE_KEY = "hindi:narrationVoice";
-
-// The listener's playback speed on this device, the same shape as the voice.
-const SPEED_KEY = "hindi:narrationSpeed";
-
-function storedSpeed(): number {
+// The browser's localStorage, or undefined on a server render or when the
+// browser refuses access. The narration preferences (narrationDock.ts) read and
+// write through it and fall back to their defaults without it.
+function deviceStorage(): Storage | undefined {
   try {
-    return parseSpeed(window.localStorage.getItem(SPEED_KEY));
+    return window.localStorage;
   } catch {
-    // Server render, or storage switched off: normal speed.
-    return 1;
-  }
-}
-
-// Why `play()` rejected, as the message key to show. Only `NotAllowedError` is
-// the browser withholding autoplay ("Ready. Press play"). An `AbortError` is a
-// newer `play()` or a change of file superseding this one, and anything else is
-// the file failing to load, which the element's `error` event has usually
-// already reported: answering every rejection with "Ready" overwrote that
-// failure line with an invitation to press a button that cannot work.
-function playRefusal(e: unknown): "narrationReady" | "narrationFailed" {
-  return e instanceof DOMException && (e.name === "NotAllowedError" || e.name === "AbortError")
-    ? "narrationReady"
-    : "narrationFailed";
-}
-
-function storedVoice(): string | undefined {
-  try {
-    return window.localStorage.getItem(VOICE_KEY) ?? undefined;
-  } catch {
-    // Server render, or storage switched off: no preference, the default voice.
     return undefined;
   }
 }
@@ -1642,7 +1595,7 @@ export function useLessonNarration(
   | undefined {
   const t = useTranslations("Artifact");
   const lang = useEditionLang();
-  const [wanted, setWanted] = useState(storedVoice);
+  const [wanted, setWanted] = useState(() => readNarrationPrefs(deviceStorage()).voice);
   const mine = useQuery(
     api.lessonAudio.status,
     guest ? "skip" : { topicSlug, key: lessonKey, lang: lang ?? undefined, voice: wanted },
@@ -1807,11 +1760,7 @@ export function useLessonNarration(
 
   const onVoice = useCallback((voice: string) => {
     setWanted(voice);
-    try {
-      window.localStorage.setItem(VOICE_KEY, voice);
-    } catch {
-      // Storage switched off: the choice lasts for this visit only.
-    }
+    saveNarrationPref(deviceStorage(), "voice", voice);
   }, []);
 
   if (!status?.eligible) return undefined;

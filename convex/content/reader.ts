@@ -2,11 +2,12 @@ import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { query, type QueryCtx } from "../_generated/server";
 import type { Doc, Id } from "../_generated/dataModel";
-import { buildPaywall, paywallValidator, heldLangs, lessonsToc, loadEdition, readLesson, readReference, referencesToc, resolveEdition } from "../edition";
-import { getEditableTopic, topicBySlug } from "../topicAccess";
+import { buildPaywall, paywallValidator, heldLangs, lessonsToc, loadEdition, readLesson, readReference, referencesToc } from "../edition";
+import { getEditableTopic, resolveReaderEdition, topicBySlug } from "../topicAccess";
 import { SOURCE_LANG } from "../sourceLang";
 import { publicCoursePath } from "../guestEntrance";
 import { teacherQaOn } from "../capture";
+import { certificatesOn } from "../certificates";
 import { topicLessonCounts } from "../progressCounts";
 import { editionChip, langDir } from "../languages";
 import { fullCourseOffer, fullCourseValidator } from "../fullCourse";
@@ -174,20 +175,20 @@ export const courseHeader = query({
       // still see the ask form). Resolved through `teacherQaOn`, so an unset field
       // arrives as `true`.
       teacherQa: v.boolean(),
+      // Whether finishing this course earns a Certificate (certificates.certificatesOn,
+      // absent reads as on). Carried for the owner's Course settings toggle.
+      certificates: v.boolean(),
       // The paid course this one introduces, while the caller doesn't hold it yet
       // (fullCourse.ts). The same card a Guest saw, so it survives their sign-up.
       fullCourse: fullCourseValidator,
     }),
   ),
   handler: async (ctx, { topicSlug, lang }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) return null;
-    const topic = await topicBySlug(ctx, topicSlug);
-    if (!topic) return null;
-    const { lang: effLang, level } = await resolveEdition(ctx, topic, userId, lang ?? null);
-    // `level` is now narrowed to the five access roles (the returns validator's
-    // union) — the "none" case is not-found above, so `role` is just `level`.
-    if (level === "none") return null;
+    const served = await resolveReaderEdition(ctx, topicSlug, lang);
+    if (!served) return null;
+    // `level` is narrowed to the five access roles (the returns validator's union):
+    // the "none" case is not-found (null) above, so `role` is just `level`.
+    const { userId, topic, lang: effLang, level } = served;
     const role = level;
     // Per-Edition edit capability (ADR 0020), same logic as the edit mutations'
     // guard: owner, or an Editor of the served lang.
@@ -211,6 +212,7 @@ export const courseHeader = query({
         ? { path: await publicCoursePath(ctx, topic, SOURCE_LANG, topic.publicToken), tenantSlug: topic.tenantSlug ?? null }
         : null,
       teacherQa: teacherQaOn(topic),
+      certificates: certificatesOn(topic),
       fullCourse: await fullCourseOffer(ctx, topic, effLang, userId),
     };
   },
@@ -219,17 +221,14 @@ export const courseHeader = query({
 export const listLessons = query({
   args: { topicSlug: v.string(), lang: v.optional(v.string()) },
   handler: async (ctx, { topicSlug, lang }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) return [];
-    const topic = await topicBySlug(ctx, topicSlug);
-    if (!topic) return [];
     // The table of contents is served in full even to a `preview` caller (only
     // the Lesson *bodies* past the Preview are locked); `none` is not-found (a
     // free Edition the caller holds no grant to). Each entry carries the
     // server-computed `locked` verdict, so the nav renders the paygate without
     // re-deriving it from `paywall.previewKey` (architecture-deepening/03).
-    const { lang: effLang, level } = await resolveEdition(ctx, topic, userId, lang ?? null);
-    if (level === "none") return [];
+    const served = await resolveReaderEdition(ctx, topicSlug, lang);
+    if (!served) return [];
+    const { topic, lang: effLang, level } = served;
     return await lessonsToc(ctx, topic, await loadEdition(ctx, topic, effLang).map(["lesson"]), level);
   },
 });
@@ -237,12 +236,9 @@ export const listLessons = query({
 export const getLesson = query({
   args: { topicSlug: v.string(), key: v.string(), lang: v.optional(v.string()) },
   handler: async (ctx, { topicSlug, key, lang }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) return null;
-    const topic = await topicBySlug(ctx, topicSlug);
-    if (!topic) return null;
-    const { lang: effLang, level } = await resolveEdition(ctx, topic, userId, lang ?? null);
-    if (level === "none") return null;
+    const served = await resolveReaderEdition(ctx, topicSlug, lang);
+    if (!served) return null;
+    const { topic, lang: effLang, level } = served;
     // The artifact fetch + paygate projection lives in the shared reader core
     // (edition-deepening/04); this adapter only resolves the authed principal.
     return await readLesson(ctx, topic, effLang, level, key);
@@ -252,16 +248,13 @@ export const getLesson = query({
 export const listReferences = query({
   args: { topicSlug: v.string(), lang: v.optional(v.string()) },
   handler: async (ctx, { topicSlug, lang }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) return [];
-    const topic = await topicBySlug(ctx, topicSlug);
-    if (!topic) return [];
     // References are past the Preview, but their titles ride along in the table
     // of contents even for a `preview` caller — each carrying the server-computed
     // `locked` verdict (`referenceLocked`) rather than the nav re-checking the
     // role. `none` is not-found.
-    const { lang: effLang, level } = await resolveEdition(ctx, topic, userId, lang ?? null);
-    if (level === "none") return [];
+    const served = await resolveReaderEdition(ctx, topicSlug, lang);
+    if (!served) return [];
+    const { topic, lang: effLang, level } = served;
     return await referencesToc(ctx, topic, await loadEdition(ctx, topic, effLang).map(["reference"]), level);
   },
 });
@@ -269,12 +262,9 @@ export const listReferences = query({
 export const getReference = query({
   args: { topicSlug: v.string(), key: v.string(), lang: v.optional(v.string()) },
   handler: async (ctx, { topicSlug, key, lang }) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) return null;
-    const topic = await topicBySlug(ctx, topicSlug);
-    if (!topic) return null;
-    const { lang: effLang, level } = await resolveEdition(ctx, topic, userId, lang ?? null);
-    if (level === "none") return null;
+    const served = await resolveReaderEdition(ctx, topicSlug, lang);
+    if (!served) return null;
+    const { topic, lang: effLang, level } = served;
     return await readReference(ctx, topic, effLang, level, key);
   },
 });

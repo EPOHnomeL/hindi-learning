@@ -57,6 +57,40 @@ test("deleteLesson removes the lesson and cascades its blob, record, and capture
   });
 });
 
+test("deleteLesson removes the lesson's recordings and their mp3s, and only that lesson's", async () => {
+  const t = convexTest(schema, modules);
+  const alice = await seedUser(t, "alice@example.com");
+  const topicId = await seedTopic(t, alice, "hindi", "Hindi", 1);
+
+  const store = (body: string, type: string) => t.run((ctx) => ctx.storage.store(new Blob([body], { type })));
+  const body1 = await store("<p>lesson 1</p>", "text/html");
+  const body2 = await store("<p>lesson 2</p>", "text/html");
+  const mp3En = await store("en", "audio/mpeg");
+  const mp3Hi = await store("hi", "audio/mpeg");
+  const mp3Kept = await store("kept", "audio/mpeg");
+  await t.run(async (ctx) => {
+    await ctx.db.insert("lessons", { topicId, key: "0001-a", seq: 1, title: "One", htmlStorageId: body1 });
+    await ctx.db.insert("lessons", { topicId, key: "0002-b", seq: 2, title: "Two", htmlStorageId: body2 });
+    // As every real recording has it: `sourceStorageId` is the lesson body, which
+    // the lesson row already takes with it, so it must not be deleted twice.
+    const audio = { voiceId: "v", modelId: "m", sampleChars: 0, chars: 10 };
+    await ctx.db.insert("lessonAudio", { topicId, lessonKey: "0002-b", lang: "en", storageId: mp3En, sourceStorageId: body2, ...audio });
+    await ctx.db.insert("lessonAudio", { topicId, lessonKey: "0002-b", lang: "hi", storageId: mp3Hi, ...audio });
+    await ctx.db.insert("lessonAudio", { topicId, lessonKey: "0001-a", lang: "en", storageId: mp3Kept, sourceStorageId: body1, ...audio });
+  });
+
+  await asUser(t, alice).mutation(api.content.authoring.deleteLesson, { topicSlug: "hindi", key: "0002-b" });
+
+  await t.run(async (ctx) => {
+    const rows = await ctx.db.query("lessonAudio").withIndex("by_lesson", (q) => q.eq("topicId", topicId)).collect();
+    expect(rows.map((r) => r.lessonKey)).toEqual(["0001-a"]);
+    expect(await ctx.storage.getUrl(mp3En)).toBeNull();
+    expect(await ctx.storage.getUrl(mp3Hi)).toBeNull();
+    expect(await ctx.storage.getUrl(mp3Kept)).not.toBeNull();
+    expect(await ctx.storage.getUrl(body1)).not.toBeNull();
+  });
+});
+
 test("seedTopic creates a seeded topic; identical titles get distinct slugs", async () => {
   const t = convexTest(schema, modules);
   const alice = await seedMember(t, "alice@example.com");

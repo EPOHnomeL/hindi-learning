@@ -6,9 +6,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { ACCESS_CODE_PROVIDER_ID, mintAccessCodeString, seatAccountId } from "./accessCodeFormat";
 import { CONSENT_VERSION } from "./joinConsent";
 import { grantEdition } from "./grants";
-import { assertOrganisation, freshDealCode, logDealPayment, ownDeal, unsettledDeals } from "./bulkDeal";
-import { platformFeeBps } from "./payfast";
-import { offGateway, recordMoneyEvent } from "./moneyEvent";
+import { assertOrganisation, billDeal, freshDealCode, logDealPayment, ownDeal, unsettledDeals } from "./bulkDeal";
 import { sellableTopic } from "./vouchers";
 import { isCallerAdmin } from "./whitelist";
 
@@ -474,15 +472,12 @@ export const stopCode = mutation({
     }
 
     const total = taken * code.pricePerSeat;
-    const ledgerId = await recordMoneyEvent(ctx, {
-      kind: "batch",
-      status: "unpaid",
+    const ledgerId = await billDeal(ctx, {
       topicId: code.topicId,
       lang: code.lang,
-      payeeId: code.sellerId,
-      buyerEmail: code.orgContact,
-      amounts: offGateway(total),
-      platformBps: platformFeeBps(),
+      sellerId: code.sellerId,
+      orgContact: code.orgContact,
+      total,
     });
     // One patch, one row, one transaction: `stoppedAt` and `ledgerId` land together
     // or not at all.

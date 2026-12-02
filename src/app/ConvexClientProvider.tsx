@@ -11,7 +11,7 @@ import { CountryProvider } from "./_components/CountryContext";
 import { LocaleSync } from "~/i18n/locale-client";
 import type { TenantSlug } from "~/lib/tenant";
 import { api } from "../../convex/_generated/api";
-import { AuthTokenRefreshFailed, retryingTokenFetcher } from "~/lib/authTokenRetry";
+import { AuthTokenRefreshFailed, retryingTokenFetcher, sleepUntilOnline } from "~/lib/authTokenRetry";
 import { isPostHogInitialized } from "./PostHogClient";
 
 // The Convex client refreshes a signed-in learner's token through the fetcher the
@@ -27,7 +27,11 @@ class RetryingAuthConvexClient extends ConvexReactClient {
     const [fetchToken, ...rest] = args;
     super.setAuth(
       retryingTokenFetcher(fetchToken, {
-        delaysMs: [1_000, 2_000, 4_000],
+        // ~31s of retries, each held while the browser is offline: a laptop
+        // waking with lesson tabs open needs longer than the 7s this used to
+        // allow, and a give-up signs the tab out (authTokenRetry.ts).
+        delaysMs: [1_000, 2_000, 4_000, 8_000, 16_000],
+        sleep: (ms) => sleepUntilOnline(ms),
         onGiveUp: (error, attempts) => {
           // Report it under its own name. Capturing the raw TypeError put this
           // handled report in the same error-tracking issue as the unhandled

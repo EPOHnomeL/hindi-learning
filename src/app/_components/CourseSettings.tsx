@@ -9,6 +9,7 @@ import { api } from "../../../convex/_generated/api";
 import { EmblemSection } from "./Certificate";
 import { Icon } from "./icons";
 import { useMutationRun } from "./mutationRun";
+import { lessonHeadTitle } from "./readerDerive";
 import { ConfirmDialog, IconButton } from "./ui";
 
 // "Course settings" (UI redesign): Details, the certificate emblem, and the
@@ -76,6 +77,9 @@ export function CourseSettingsBody({
             <TeacherQaSection topicSlug={topicSlug} />
           </div>
           <div className="border-t border-line py-5">
+            <CertificatesSection topicSlug={topicSlug} />
+          </div>
+          <div className="border-t border-line py-5">
             <FullCourseSection topicSlug={topicSlug} />
           </div>
           <div className="border-t border-line py-5">
@@ -129,6 +133,48 @@ function TeacherQaSection({ topicSlug }: { topicSlug: string }) {
           </span>
           <span className="text-[0.72rem] text-soft">
             {on ? t("teacherQaOn") : t("teacherQaOff")}
+            {error && <span className="block text-danger">{error}</span>}
+          </span>
+        </div>
+        <label className="relative inline-flex shrink-0 cursor-pointer items-center">
+          <input
+            type="checkbox"
+            checked={on}
+            disabled={busy || header === undefined}
+            onChange={(e) => void run({ topicSlug, enabled: e.target.checked })}
+            className="peer sr-only"
+          />
+          <span className="relative h-6 w-10.5 rounded-full bg-line transition-colors after:absolute after:start-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform after:content-[''] motion-reduce:after:transition-none peer-checked:bg-accent2 ltr:peer-checked:after:translate-x-4.5 rtl:peer-checked:after:-translate-x-4.5 peer-focus-visible:ring-2 peer-focus-visible:ring-accent" />
+        </label>
+      </div>
+    </div>
+  );
+}
+
+// Certificates (2026-12-02): whether finishing this course earns one. Per Topic,
+// owner-only server-side (certificates.setCourseCertificates); absent reads as on.
+// Off hides every claim prompt and refuses the claim, but an earned Certificate
+// keeps resolving. Distinct from the tenant's `certificates` feature flag.
+function CertificatesSection({ topicSlug }: { topicSlug: string }) {
+  const t = useTranslations("CourseSettings");
+  const header = useQuery(api.content.reader.courseHeader, { topicSlug });
+  const { run, busy, error } = useMutationRun(useMutation(api.certificates.setCourseCertificates), t("updateError"));
+  const on = header?.certificates ?? true;
+
+  return (
+    <div>
+      <h4 className="text-[0.8125rem] font-bold text-ink">{t("certificates")}</h4>
+      <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-line bg-card px-3 py-2.5">
+        <div className="flex min-w-0 items-center gap-3">
+          <span
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] transition-colors ${
+              on ? "bg-accent2/15 text-accent2" : "bg-hi text-soft"
+            }`}
+          >
+            <Icon name="certificate" className="h-4.5 w-4.5" />
+          </span>
+          <span className="text-[0.72rem] text-soft">
+            {on ? t("certificatesOn") : t("certificatesOff")}
             {error && <span className="block text-danger">{error}</span>}
           </span>
         </div>
@@ -358,7 +404,7 @@ function LessonsSection({ topicSlug }: { topicSlug: string }) {
   // the lesson had gone. The confirm now stays up and says why.
   const del = useMutationRun(useMutation(api.content.authoring.deleteLesson), t("updateError"));
   const [pending, setPending] = useState<{ key: string; title: string } | null>(null);
-  const pendingName = pending ? pending.title.split("—")[0]!.trim() : "";
+  const pendingName = pending ? lessonHeadTitle(pending.title) : "";
 
   return (
     <div>
@@ -374,7 +420,7 @@ function LessonsSection({ topicSlug }: { topicSlug: string }) {
           {lessons.map((l) => (
             <li key={l.key} className="flex items-center justify-between gap-3 px-3 py-2.5">
               <span className="min-w-0 truncate text-sm text-ink">
-                <span className="tabular-nums text-soft">{l.seq}.</span> {l.title.split("—")[0]!.trim()}
+                <span className="tabular-nums text-soft">{l.seq}.</span> {lessonHeadTitle(l.title)}
               </span>
               <IconButton
                 icon="trash"
