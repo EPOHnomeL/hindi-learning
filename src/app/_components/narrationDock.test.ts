@@ -1,6 +1,20 @@
 // @vitest-environment node
 import { describe, expect, it, test } from "vitest";
-import { carryOver, clock, nextSpeed, parseSpeed, positionState, progress, SPEEDS, speedLabel } from "./narrationDock";
+import {
+  bankPosition,
+  carryOver,
+  clock,
+  nextSpeed,
+  parseSpeed,
+  playRefusal,
+  positionState,
+  progress,
+  readNarrationPrefs,
+  saveNarrationPref,
+  SPEEDS,
+  speedLabel,
+  voiceLabel,
+} from "./narrationDock";
 
 // The docked narration player's arithmetic (course-narration ticket 01, variant
 // B). Both functions are fed straight from an `<audio>` element, which is a
@@ -129,5 +143,122 @@ describe("speed", () => {
     expect(parseSpeed("0.75")).toBe(1);
     expect(parseSpeed(null)).toBe(1);
     expect(parseSpeed("fast")).toBe(1);
+  });
+});
+
+// ---- device preferences -------------------------------------------------------
+
+function fakeStorage(seed: Record<string, string> = {}): Storage {
+  const map = new Map<string, string>(Object.entries(seed));
+  return {
+    get length() {
+      return map.size;
+    },
+    key: (i) => [...map.keys()][i] ?? null,
+    getItem: (k) => map.get(k) ?? null,
+    setItem: (k, v) => void map.set(k, v),
+    removeItem: (k) => void map.delete(k),
+    clear: () => map.clear(),
+  } as Storage;
+}
+
+function throwingStorage(): Storage {
+  const boom = () => {
+    throw new DOMException("denied", "SecurityError");
+  };
+  return { length: 0, key: boom, getItem: boom, setItem: boom, removeItem: boom, clear: boom } as Storage;
+}
+
+describe("readNarrationPrefs", () => {
+  it("reads the speed and voice this device stored", () => {
+    const storage = fakeStorage({ "hindi:narrationSpeed": "1.25", "hindi:narrationVoice": "hf_alpha" });
+    expect(readNarrationPrefs(storage)).toEqual({ speed: 1.25, voice: "hf_alpha" });
+  });
+
+  it("nothing stored is normal speed and the course's default voice", () => {
+    expect(readNarrationPrefs(fakeStorage())).toEqual({ speed: 1, voice: undefined });
+  });
+
+  it("an unlisted stored speed reads as normal speed", () => {
+    expect(readNarrationPrefs(fakeStorage({ "hindi:narrationSpeed": "0.75" })).speed).toBe(1);
+  });
+
+  it("no storage (server render) or storage that throws falls back to the defaults", () => {
+    expect(readNarrationPrefs(undefined)).toEqual({ speed: 1, voice: undefined });
+    expect(readNarrationPrefs(throwingStorage())).toEqual({ speed: 1, voice: undefined });
+  });
+});
+
+describe("saveNarrationPref", () => {
+  it("writes under the hindi: keys the sign-out sweep knows about", () => {
+    const storage = fakeStorage();
+    saveNarrationPref(storage, "speed", 1.5);
+    saveNarrationPref(storage, "voice", "am_michael");
+    expect(storage.getItem("hindi:narrationSpeed")).toBe("1.5");
+    expect(storage.getItem("hindi:narrationVoice")).toBe("am_michael");
+    expect(readNarrationPrefs(storage)).toEqual({ speed: 1.5, voice: "am_michael" });
+  });
+
+  it("swallows storage that is missing or switched off", () => {
+    expect(() => saveNarrationPref(undefined, "speed", 2)).not.toThrow();
+    expect(() => saveNarrationPref(throwingStorage(), "voice", "hf_alpha")).not.toThrow();
+  });
+});
+
+// ---- voiceLabel ----------------------------------------------------------------
+
+describe("voiceLabel", () => {
+  const t = (key: string) => `<${key}>`;
+
+  it("labels a Kokoro voice by the sex in its second letter", () => {
+    expect(voiceLabel("am_michael", t)).toBe("<narrationVoiceMale>");
+    expect(voiceLabel("hf_alpha", t)).toBe("<narrationVoiceFemale>");
+  });
+
+  it("labels a cast that differs by accent by its region, before the sex letter", () => {
+    expect(voiceLabel("em_alex", t)).toBe("<narrationVoiceLatinAmerica>");
+    expect(voiceLabel("em_santa", t)).toBe("<narrationVoiceSpain>");
+  });
+
+  it("shows any other id as itself", () => {
+    expect(voiceLabel("x", t)).toBe("x");
+    expect(voiceLabel("custom", t)).toBe("custom");
+  });
+});
+
+// ---- playRefusal ---------------------------------------------------------------
+
+describe("playRefusal", () => {
+  it("autoplay withheld or superseded is an invitation to press play", () => {
+    expect(playRefusal(new DOMException("no", "NotAllowedError"))).toBe("narrationReady");
+    expect(playRefusal(new DOMException("no", "AbortError"))).toBe("narrationReady");
+  });
+
+  it("anything else is a failure", () => {
+    expect(playRefusal(new DOMException("no", "NotSupportedError"))).toBe("narrationFailed");
+    expect(playRefusal(new Error("boom"))).toBe("narrationFailed");
+    expect(playRefusal(undefined)).toBe("narrationFailed");
+  });
+});
+
+// ---- bankPosition --------------------------------------------------------------
+
+describe("bankPosition", () => {
+  it("banks a position part way through", () => {
+    const bank = new Map<string, number>();
+    bankPosition(bank, "k", { ended: false, currentTime: 134 });
+    expect(bank.get("k")).toBe(134);
+  });
+
+  it("a track played to its end forgets the place", () => {
+    const bank = new Map([["k", 134]]);
+    bankPosition(bank, "k", { ended: true, currentTime: 552 });
+    expect(bank.has("k")).toBe(false);
+  });
+
+  it("zero keeps whatever was banked before", () => {
+    const bank = new Map([["k", 134]]);
+    bankPosition(bank, "k", { ended: false, currentTime: 0 });
+    expect(bank.get("k")).toBe(134);
   });
 });
