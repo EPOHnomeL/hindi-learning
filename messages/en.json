@@ -214,7 +214,10 @@
     "lessonCount": "{count, plural, one {# lesson} other {# lessons}}",
     "start": "Start Lesson {seq}",
     "home": "More from {brand}",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "seeInside": "See what’s inside",
+    "inside": "What you will cover",
+    "back": "Back"
   },
   "Resource": {
     "openRawFile": "Open the raw file",

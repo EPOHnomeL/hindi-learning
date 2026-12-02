@@ -156,7 +156,10 @@
     "lessonCount": "{count, plural, one {# lección} other {# lecciones}}",
     "start": "Empezar la lección {seq}",
     "home": "Más de {brand}",
-    "dismiss": "Cerrar"
+    "dismiss": "Cerrar",
+    "seeInside": "Ver el contenido",
+    "inside": "Lo que cubrirás",
+    "back": "Atrás"
   },
   "Resource": {
     "openRawFile": "Abrir el archivo original",

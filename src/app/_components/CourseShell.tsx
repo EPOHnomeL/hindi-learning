@@ -376,6 +376,7 @@ export function CourseShell({ slug, children }: { slug: string; children: React.
               course={header.title}
               lessonCount={lessons?.length ?? 0}
               mission={header.mission}
+              lessons={lessons?.map((l) => ({ seq: l.seq, title: l.title }))}
               next={startLesson && { seq: startLesson.seq, title: startLesson.title, href: withLang(`/courses/${slug}/lessons/${startLesson.key}`, lang) }}
               homeHref="/"
               onDismiss={dismiss}

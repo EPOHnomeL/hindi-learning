@@ -156,7 +156,10 @@
     "lessonCount": "{count, plural, one {# les} other {# lesse}}",
     "start": "Begin Les {seq}",
     "home": "Meer van {brand}",
-    "dismiss": "Maak toe"
+    "dismiss": "Maak toe",
+    "seeInside": "Kyk wat binne is",
+    "inside": "Wat jy gaan dek",
+    "back": "Terug"
   },
   "Resource": {
     "openRawFile": "Open die rou lêer",
