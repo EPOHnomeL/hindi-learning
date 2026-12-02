@@ -26,13 +26,13 @@ pnpm install
 
 # 1) Create the Convex deployment + generate convex/_generated (interactive;
 #    logs you into Convex and writes NEXT_PUBLIC_CONVEX_URL to .env.local).
-npx convex dev            # leave running in its own terminal
+pnpm exec convex dev      # leave running in its own terminal
 
 # 2) One-time: set up Convex Auth keys (JWT private key + JWKS) in the deployment.
 npx @convex-dev/auth
 
 # 3) Pick a publish secret and set it in BOTH places:
-npx convex env set PUBLISH_SECRET "<a-long-random-string>"
+pnpm exec convex env set PUBLISH_SECRET "<a-long-random-string>"
 #    then add the same line to .env.local:  PUBLISH_SECRET="<same-value>"
 
 # 4) Run the reader.
