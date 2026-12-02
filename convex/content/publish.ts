@@ -126,8 +126,11 @@ export const publishLesson = mutation({
     // and passed as a blob id — the HTML never rides through this function.
     storageId: v.id("_storage"),
     supersedes: v.optional(v.string()),
+    // Estimated reading minutes, counted by the caller from the HTML it holds
+    // (`readingMinutes`): this function never sees the body, only the blob id.
+    minutes: v.optional(v.number()),
   },
-  handler: async (ctx, { secret, topicId, key, seq, title, storageId, supersedes }) => {
+  handler: async (ctx, { secret, topicId, key, seq, title, storageId, supersedes, minutes }) => {
     assertAdmin(secret);
 
     const existing = await ctx.db
@@ -141,7 +144,7 @@ export const publishLesson = mutation({
       return { status: "exists" as const };
     }
 
-    await ctx.db.insert("lessons", { topicId, key, seq, title, htmlStorageId: storageId });
+    await ctx.db.insert("lessons", { topicId, key, seq, title, htmlStorageId: storageId, ...(minutes ? { minutes } : {}) });
     if (supersedes) {
       const old = await ctx.db
         .query("lessons")

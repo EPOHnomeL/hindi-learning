@@ -19,6 +19,7 @@ import {
 } from "./authoring";
 import { authorModel, chatComplete } from "./openrouterClient";
 import { unresolvableAnswerKeys } from "./quizGate";
+import { readingMinutes } from "./readingMinutes";
 import { hashString } from "./tokens";
 
 // The OpenRouter teaching runtime (ADR 0014). A course with `provider:
@@ -125,6 +126,7 @@ async function publishAuthoredLesson(
     title,
     storageId,
     supersedes: revise?.supersedes ?? supersedesFrom(html),
+    minutes: readingMinutes(html) ?? undefined,
   });
   await ctx.runMutation(api.content.publish.publishLearningRecord, { secret, topicId, key, seq, markdown: result.learningRecord! });
   // Upsert any references the lesson relies on / cross-links to, so a

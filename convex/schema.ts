@@ -219,6 +219,11 @@ export default defineSchema({
     // step, see .scratch/html-blob-storage).
     htmlStorageId: v.optional(v.id("_storage")),
     supersededBy: v.optional(v.string()),
+    // Estimated reading time in whole minutes, counted from the body's words at
+    // publish time (`readingMinutes`). Absent on a lesson published before this
+    // existed until `lessonMinutesBackfill` runs, and for a body with no words.
+    // A TOC reads it from here because a query cannot open the HTML blob.
+    minutes: v.optional(v.number()),
   })
     .index("by_topic_seq", ["topicId", "seq"])
     .index("by_topic_key", ["topicId", "key"]),
