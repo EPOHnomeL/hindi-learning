@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
 import { useTenant } from "./TenantContext";
 import { Dialog, IconButton, Modal } from "./ui";
@@ -82,11 +82,32 @@ export function Welcome({
 }) {
   const t = useTranslations("Welcome");
   const brand = useTenant()?.displayName ?? "My Course";
-  const excerpt = missionExcerpt(mission, 260);
+  // 360, not 260: the full-screen hero has the room, and a longer limit lets a
+  // typical first sentence finish instead of trailing into an ellipsis.
+  const excerpt = missionExcerpt(mission, 360);
   // Nothing to start while the ITN is in flight — every lesson past the Preview is
   // still locked, and pointing at a door that won't open is worse than waiting.
   const start = purchase && !purchase.confirmed ? null : next;
   const [step, setStep] = useState<0 | 1>(0);
+  const panel = useRef<HTMLDivElement>(null);
+  const firstOpen = !purchase;
+  // First-open screen only. A native modal does not lock the page behind it, so
+  // the document's own scrollbar showed through beside the full-screen panel:
+  // hold the page still while it is open. And `showModal` focuses the first
+  // focusable thing, the close button, which paints a focus ring on arrival;
+  // park focus on the panel itself instead (still inside the dialog, so Tab and
+  // Escape behave), a frame later so it lands after `showModal` has run.
+  useEffect(() => {
+    if (!firstOpen) return;
+    const root = document.documentElement;
+    const prev = root.style.overflow;
+    root.style.overflow = "hidden";
+    const raf = requestAnimationFrame(() => panel.current?.focus());
+    return () => {
+      cancelAnimationFrame(raf);
+      root.style.overflow = prev;
+    };
+  }, [firstOpen]);
 
   // First open (2026-12-02, the owner's call with their boss): two deliberate
   // screens instead of one blurb nobody read. The first is only the big idea, the
@@ -103,7 +124,7 @@ export function Welcome({
         shell="m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden rounded-none bg-paper md:m-auto md:h-[36rem] md:max-h-[85vh] md:w-[92vw] md:max-w-lg md:rounded-2xl"
       >
         {() => (
-          <div className="flex h-full flex-col" aria-labelledby="welcome-heading">
+          <div ref={panel} tabIndex={-1} className="flex h-full flex-col outline-none" aria-labelledby="welcome-heading">
             {showList ? (
               <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4 pt-6">
                 <div className="flex items-start justify-between gap-3">
