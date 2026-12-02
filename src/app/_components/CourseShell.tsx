@@ -19,7 +19,7 @@ import { useHideOnScroll } from "./useHideOnScroll";
 import { useResourceUpload } from "./useResourceUpload";
 import { refusalMessage } from "./mutationRun";
 import { useSheetDrag } from "./useSheetDrag";
-import { completedKeys, frontierKey, nextLessonKey, resumeLessonKey } from "./readerDerive";
+import { completedKeys, frontierKey, lessonHeadTitle, nextLessonKey, resumeLessonKey } from "./readerDerive";
 import { Welcome, useWelcomeDismissed } from "./Welcome";
 import { latchFirstOpen, welcomeVariant } from "./welcomeDerive";
 
@@ -317,7 +317,7 @@ export function CourseShell({ slug, children }: { slug: string; children: React.
                 locked={l.locked}
                 free={preview && !l.locked}
               >
-                {l.seq}. {l.title.split("—")[0]!.trim()}
+                {l.seq}. {lessonHeadTitle(l.title)}
               </NavItem>
             ))}
 

@@ -22,7 +22,7 @@ import { GuestCarryLanding } from "./GuestCarryLanding";
 import { Markdown } from "./MarkdownView";
 import { carryOver, clock, nextSpeed, parseSpeed, positionState, progress, speedLabel } from "./narrationDock";
 import { MarkdownResourceDialog } from "./ResourceItem";
-import { applyProgress, cardIdFromHash, composeCardShare, editionToEdit, resolveArtifactClick, resourceTarget } from "./readerDerive";
+import { applyProgress, cardIdFromHash, composeCardShare, editionToEdit, lessonHeadTitle, resolveArtifactClick, resourceTarget } from "./readerDerive";
 import { Dialog, Modal, ReaderSkeleton, useExit } from "./ui";
 import { useTheme } from "./ThemeContext";
 import { useTenant } from "./TenantContext";
@@ -31,13 +31,6 @@ import { useHideOnScroll } from "./useHideOnScroll";
 // Mirror of the server's stale threshold (convex/routine.ts STALE_MS): a run
 // stuck "generating" past this is treated as crashed and offered for retry.
 const STALE_MS = 10 * 60 * 1000;
-
-// Lesson titles are stored as "Title <em dash> subtitle"; chrome shows the head,
-// mirroring CourseShell's sidebar rows.
-const TITLE_SEP = String.fromCharCode(8212);
-function headTitle(title: string): string {
-  return title.split(TITLE_SEP)[0]!.trim();
-}
 
 // Mirror of routine.ts DAY_MS: the on-demand cap is one manual fire per user per
 // day. This mirror is per-Topic (the viewed course's own fire), a proactive hint
@@ -870,7 +863,7 @@ function LessonView({
                 ? {
                     href: withLang(`/courses/${topicSlug}/lessons/${nextLesson.key}`, lang),
                     seq: nextLesson.seq,
-                    title: headTitle(nextLesson.title),
+                    title: lessonHeadTitle(nextLesson.title),
                   }
                 : null
             }
@@ -917,7 +910,7 @@ function LessonView({
             audio={narrate.audio}
             state={narrate.state}
             message={narrate.message}
-            title={headTitle(lesson.title)}
+            title={lessonHeadTitle(lesson.title)}
             onToggle={narrate.onToggle}
             voice={narrate.voice}
             voices={narrate.voices}

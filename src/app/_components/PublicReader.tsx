@@ -25,7 +25,7 @@ import { useTheme } from "./ThemeContext";
 import { CourseSkeleton, ReaderSkeleton } from "./ui";
 import { useHideOnScroll } from "./useHideOnScroll";
 import { useSheetDrag } from "./useSheetDrag";
-import { firstLessonKey, nextLessonKey, resumeLessonKey } from "./readerDerive";
+import { firstLessonKey, lessonHeadTitle, nextLessonKey, resumeLessonKey } from "./readerDerive";
 import { useStoredSet } from "./useStoredSet";
 import { Welcome, useWelcomeDismissed } from "./Welcome";
 import { guestProgress, latchFirstOpen } from "./welcomeDerive";
@@ -244,7 +244,7 @@ export function PublicCourseShell({
                 locked={l.locked}
                 free={preview && !l.locked}
               >
-                {l.seq}. {l.title.split("—")[0]!.trim()}
+                {l.seq}. {lessonHeadTitle(l.title)}
               </NavItem>
             ))}
 
@@ -436,7 +436,7 @@ export function PublicLessonPane({ src, lessonKey }: { src: GuestSource; lessonK
             audio={narrate.audio}
             state={narrate.state}
             message={narrate.message}
-            title={lesson.title.split(TITLE_SEP)[0]!.trim()}
+            title={lessonHeadTitle(lesson.title)}
             onToggle={narrate.onToggle}
             voice={narrate.voice}
             voices={narrate.voices}
@@ -454,9 +454,6 @@ export function PublicLessonPane({ src, lessonKey }: { src: GuestSource; lessonK
     </div>
   );
 }
-
-// Lesson titles are stored as "Title <em dash> subtitle"; chrome shows the head.
-const TITLE_SEP = String.fromCharCode(8212);
 
 // The Guest flavour of the end-of-lesson card: next from the course bundle,
 // completion in the per-device done set. On the first and last Lesson it also
@@ -496,7 +493,7 @@ function GuestLessonFoot({
             ? {
                 href: guestHref(src, `/lessons/${next.key}`),
                 seq: next.seq,
-                title: next.title.split(TITLE_SEP)[0]!.trim(),
+                title: lessonHeadTitle(next.title),
               }
             : null
         }

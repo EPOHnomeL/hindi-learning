@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { api } from "../../../convex/_generated/api";
 import { Icon } from "./icons";
+import { lessonHeadTitle } from "./readerDerive";
 import { useHideOnScroll } from "./useHideOnScroll";
 
 // The app-level bottom tab bar, mobile only: Home, Course (the resume point),
@@ -23,10 +24,6 @@ export function AppTabs() {
     </Authenticated>
   );
 }
-
-// Lesson titles are stored as "Title <em dash> subtitle"; the nav shows the
-// head, mirroring CourseShell's sidebar rows.
-const TITLE_SEP = String.fromCharCode(8212);
 
 function Tabs() {
   const t = useTranslations("Tabs");
@@ -85,7 +82,7 @@ function Tabs() {
               {t("pickUp")}
             </span>
             <span className="block truncate text-sm font-semibold text-ink">
-              {lesson ? lesson.title.split(TITLE_SEP)[0]!.trim() : (header?.title ?? "…")}
+              {lesson ? lessonHeadTitle(lesson.title) : (header?.title ?? "…")}
             </span>
           </span>
           <PlayIcon />

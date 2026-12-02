@@ -9,6 +9,7 @@ import {
   firstLessonKey,
   frontierKey,
   internalNavTarget,
+  lessonHeadTitle,
   nextLessonKey,
   resolveArtifactClick,
   renamedFilename,
@@ -433,5 +434,21 @@ describe("applyProgress", () => {
     const current = [{ lessonKey: "0001", status: "opened" as const }];
     applyProgress(current, "0001", "completed");
     expect(current).toEqual([{ lessonKey: "0001", status: "opened" }]);
+  });
+});
+
+describe("lessonHeadTitle", () => {
+  const DASH = String.fromCharCode(8212);
+
+  it("returns a title with no separator unchanged, trimmed", () => {
+    expect(lessonHeadTitle("  Greetings  ")).toBe("Greetings");
+  });
+
+  it("keeps the head before a spaced separator", () => {
+    expect(lessonHeadTitle(`Greetings ${DASH} saying hello`)).toBe("Greetings");
+  });
+
+  it("keeps only the head when the title has several separators", () => {
+    expect(lessonHeadTitle(`Numbers ${DASH} one ${DASH} ten`)).toBe("Numbers");
   });
 });

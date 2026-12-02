@@ -72,6 +72,13 @@ export function completedKeys(progress: readonly ProgressLite[]): Set<string> {
   return new Set(progress.filter((p) => p.status === "completed").map((p) => p.lessonKey));
 }
 
+// Lesson titles are stored as "Title <em dash> subtitle"; chrome (sidebar rows,
+// tabs, next-lesson cards) shows only the head. One place for every reader.
+const TITLE_SEP = String.fromCharCode(8212);
+export function lessonHeadTitle(title: string): string {
+  return title.split(TITLE_SEP)[0]!.trim();
+}
+
 
 // Resolve an internal link clicked inside an artifact to the path the app should
 // route to. Lessons author cross-links as the owner's `/courses/<slug>/…` routes
