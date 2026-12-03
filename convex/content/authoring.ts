@@ -700,6 +700,9 @@ export const deleteTopic = mutation({
     for (const row of await ctx.db.query("publishedEditions").withIndex("by_topic", (q) => q.eq("topicId", topicId)).collect()) {
       await ctx.db.delete(row._id);
     }
+    for (const row of await ctx.db.query("editionLinks").withIndex("by_topic_lang", (q) => q.eq("topicId", topicId)).collect()) {
+      await ctx.db.delete(row._id);
+    }
     for (const row of await ctx.db.query("publicLinks").withIndex("by_topic", (q) => q.eq("topicId", topicId)).collect()) {
       await ctx.db.delete(row._id);
     }

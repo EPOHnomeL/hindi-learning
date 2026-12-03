@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../../../../convex/_generated/api";
 import { CourseSettingsBody } from "../CourseSettings";
 import { DashboardTab } from "./DashboardTab";
+import { TranslatorsTab } from "./TranslatorsTab";
 import { UsersTab } from "./UsersTab";
 import { Icon, type IconName } from "../icons";
 import { useMutationRun } from "../mutationRun";
@@ -14,11 +15,11 @@ import { useExit } from "../ui";
 import { EditionBadges, EmptyPanel, Sheet, type Edition } from "./shared";
 import { AddLanguagePanel, SharingTab } from "./SharingTab";
 
-type Tab = "sharing" | "users" | "settings" | "dashboard";
+type Tab = "sharing" | "users" | "settings" | "dashboard" | "translators";
 
 // The manage route's shell (ui-overhaul 16, R1 phone + D1 desktop): a two-row
 // header (back, "Manage course", an edition button opening a sheet) over one
-// underlined row of four iconed peer tabs, content in one centered column at
+// underlined row of five iconed peer tabs (Translators joined 2026-12-03), content in one centered column at
 // both widths. Sharing is per Edition and is the only tab the edition button
 // shows on; Users, Course settings and Dashboard are course-wide. Replaces the
 // EditionsDialog, which dissolved into this shell. Reuses every existing query
@@ -75,6 +76,8 @@ export function ManageShell({ slug }: { slug: string }) {
     { key: "users", icon: "users", label: t("tabUsers") },
     { key: "settings", icon: "book", label: t("tabSettings") },
     { key: "dashboard", icon: "chart", label: t("tabDashboard") },
+    // translator-sheet 02 (2026-12-03): the per-Edition data sheet, course-wide.
+    { key: "translators", icon: "edit", label: t("tabTranslators") },
   ];
 
   return (
@@ -147,6 +150,8 @@ export function ManageShell({ slug }: { slug: string }) {
           <UsersTab topicSlug={slug} editions={editions} />
         ) : tab === "settings" ? (
           <SettingsTab topicSlug={slug} lang={lang} />
+        ) : tab === "translators" ? (
+          <TranslatorsTab topicSlug={slug} editions={editions} />
         ) : (
           <DashboardTab topicSlug={slug} editions={editions} onGoTo={setTab} />
         )}

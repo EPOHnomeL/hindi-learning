@@ -81,6 +81,7 @@ import type * as tenants from "../tenants.js";
 import type * as tokens from "../tokens.js";
 import type * as topicAccess from "../topicAccess.js";
 import type * as translate from "../translate.js";
+import type * as translatorSheet from "../translatorSheet.js";
 import type * as userPrefs from "../userPrefs.js";
 import type * as users from "../users.js";
 import type * as voucherCode from "../voucherCode.js";
@@ -167,6 +168,7 @@ declare const fullApi: ApiFromModules<{
   tokens: typeof tokens;
   topicAccess: typeof topicAccess;
   translate: typeof translate;
+  translatorSheet: typeof translatorSheet;
   userPrefs: typeof userPrefs;
   users: typeof users;
   voucherCode: typeof voucherCode;

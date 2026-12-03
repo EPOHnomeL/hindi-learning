@@ -49,7 +49,7 @@ import { resolveReaderEdition, topicBySlug } from "./topicAccess";
 // by the current model, of the whole lesson? The ElevenLabs pilot's rows fail it
 // on voice and model both, which is how they stop being served the moment this
 // deploys and how `purgeRetired` finds them.
-function isCurrent(row: Doc<"lessonAudio">): boolean {
+export function isCurrent(row: Doc<"lessonAudio">): boolean {
   return isNarrationVoice(row.voiceId, row.lang) && row.modelId === NARRATION_MODEL && row.sampleChars === 0;
 }
 

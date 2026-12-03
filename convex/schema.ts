@@ -630,6 +630,19 @@ export default defineSchema({
     .index("by_topic", ["topicId"])
     .index("by_topic_lang", ["topicId", "lang"]),
 
+  // An Edition's marketing links (translator-sheet, 2026-12-03): where its ad
+  // video and its poster are hosted, pasted by the owner on the Manage route's
+  // Translators tab once they are rendered. Links, not files, by the owner's
+  // ruling: the renders live off the app (YouTube, Drive). One row per Edition at
+  // most; a row with neither link is deleted. Owner-only to read and write
+  // (`convex/translatorSheet.ts`); cascades on Topic delete.
+  editionLinks: defineTable({
+    topicId: v.id("topics"),
+    lang: v.string(),
+    adUrl: v.optional(v.string()),
+    posterUrl: v.optional(v.string()),
+  }).index("by_topic_lang", ["topicId", "lang"]),
+
   // ---- Monetisation (paid marketplace, ADR 0016) ---------------------------
 
   // The price of one **Edition** — a (Topic, language) pair. The PRESENCE of a
