@@ -1,0 +1,263 @@
+<title>Manage translators prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an owner's admin tab, shown inside a replica of the real Manage shell
+   IDEA the app's own Manage course page, with a fifth tab, four ways
+   PICTURE the tab itself, filled with prod numbers read 2026-12-03, real ads, posters and recordings
+   COLOUR the app's tokens (paper, accent, accent2, gold); violet marks data the app does not record yet
+   TYPE Spectral, as the app
+   LAYOUT the 640px shell column centred, open questions below it, variant switcher pinned to the bottom */
+:root{color-scheme:light dark;--paper:light-dark(#fbf7f0,#1b1815);--card:light-dark(#fffdf9,#241f1a);--ink:light-dark(#2b2622,#e9e1d4);--soft:light-dark(#6b6258,#a99d8a);--line:light-dark(#e7ddd4,#3a322a);--accent:light-dark(#9c5b34,#dd9863);--accent2:light-dark(#3f6f5e,#79b39b);--gold:light-dark(#b88a2e,#d8ab57);--hi:light-dark(#fbeecb,#4a3c1f);--danger:light-dark(#b4442f,#e0785f);--good:light-dark(#e7f3ec,#1e3328);--goodb:light-dark(#3f8f63,#74cf9b);--new:light-dark(#6a4bc4,#b9a3ff);--newbg:light-dark(#f2edff,#2a2340)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.5 Spectral,Georgia,serif;overflow-x:clip;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.band{padding-block:20px 120px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.shell{max-width:640px;margin:0 auto}
+.proto{font-size:13px;color:var(--soft);border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin-bottom:18px}
+.proto b{color:var(--ink)}
+h1{font-size:16px;font-weight:600;color:var(--accent);margin:0}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin-top:12px;overflow-x:auto}
+.tab{flex:1 1 auto;border:0;background:none;border-bottom:2px solid transparent;margin-bottom:-1px;padding:10px 6px;font-size:12.5px;font-weight:600;color:var(--soft);white-space:nowrap}
+.tab.on{border-color:var(--accent);color:var(--accent)}
+.tab .nb{font-size:9px;font-weight:700;background:var(--newbg);color:var(--new);border-radius:99px;padding:1px 5px;margin-left:4px;vertical-align:2px}
+main{padding-block:20px}
+.intro{font-size:13px;color:var(--soft);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.bar{height:6px;border-radius:9px;background:color-mix(in srgb,var(--soft) 18%,transparent);overflow:hidden;display:flex}
+.bar i{display:block;height:100%;background:var(--accent2)}
+.bar i.l{background:color-mix(in srgb,var(--gold) 55%,transparent)}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;border-radius:99px;padding:1px 8px;white-space:nowrap}
+.live{background:var(--good);color:var(--goodb)}
+.draft{background:color-mix(in srgb,var(--soft) 14%,transparent);color:var(--soft)}
+.warn{background:var(--hi);color:var(--gold)}
+.new{border:1px dashed var(--new);background:var(--newbg);color:var(--new)}
+.soft{color:var(--soft)}.small{font-size:12.5px}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 9px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--hi);color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.btn.newb{border-style:dashed;border-color:var(--new);color:var(--new);background:var(--newbg)}
+.play{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:inline-grid;place-items:center;padding:0;flex:none}
+.play.on{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+svg.i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.thumb{display:block;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#1a1512;position:relative;padding:0}
+.thumb img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.thumb .ov{position:absolute;inset:0;display:grid;place-items:center;color:#fff}
+.thumb .ov span{width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center}
+.ph{border:1px dashed var(--line);border-radius:8px;aspect-ratio:16/9;display:grid;place-items:center;text-align:center;font-size:12px;color:var(--soft);padding:6px}
+/* A */
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-size:11.5px;font-weight:600;color:var(--soft);text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.row{cursor:pointer}tr.row:hover td{background:color-mix(in srgb,var(--hi) 45%,transparent)}
+th:first-child,td:first-child{position:sticky;left:0;background:var(--card);z-index:1}
+td.detail{background:color-mix(in srgb,var(--paper) 70%,var(--card));padding:12px}
+.mini{width:54px;display:inline-block;vertical-align:middle;margin-left:6px}
+.tinythumb{width:52px;border-radius:4px;display:block;border:1px solid var(--line)}
+/* B */
+.cards{display:flex;flex-direction:column;gap:12px}
+.ec{padding:14px}
+.ech{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ech h3{margin:0;font-size:16px;font-weight:600}
+.lanes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:12px}
+.lane h4{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--soft)}
+.voice{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.voice .vb{flex:1}
+@media(max-width:520px){.lanes{grid-template-columns:minmax(0,1fr)}}
+/* C */
+.sec{margin-bottom:26px}
+.sec h2{font-size:15px;font-weight:600;margin:0 0 4px;color:var(--ink)}
+.sec .hint{font-size:12.5px;color:var(--soft);margin:0 0 10px}
+.hrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;padding:5px 0;font-size:13px}
+.hrow .bar{height:10px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.gal figure{margin:0}
+.gal figcaption{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:5px;font-size:12.5px}
+.vm{width:100%;font-size:13px}
+.vm td{border-bottom:1px solid var(--line);padding:7px 6px}
+/* D */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 11px;font-size:13px;font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.chip.on{border-color:var(--accent);color:var(--accent);background:var(--hi)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--soft)}
+.dot.g{background:var(--goodb)}.dot.y{background:var(--gold)}
+.steps{list-style:none;margin:14px 0 0;padding:0}
+.step{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+.tick{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);color:var(--paper)}
+.tick.ok{background:var(--goodb);border-color:var(--goodb)}
+.tick.half{border-color:var(--gold);background:var(--hi);color:var(--gold)}
+.step b{font-weight:600}
+.dhero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:520px){.dhero{grid-template-columns:minmax(0,1fr)}}
+/* questions + switcher + sheet */
+.qs{max-width:640px;margin:28px auto 0;padding:16px}
+.qs h2{margin:0 0 4px;font-size:17px;font-weight:600}
+.q{border-top:1px solid var(--line);padding:12px 0}
+.q p{margin:0 0 8px;font-weight:600;font-size:14.5px}
+.q .why{font-weight:400;font-size:12.5px;color:var(--soft);margin:-4px 0 8px}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;border:1px solid var(--line);border-radius:9px;padding:7px 10px;cursor:pointer;background:var(--card)}
+.opt:has(input:checked){border-color:var(--accent);background:var(--hi)}
+.opt input{margin-top:4px;accent-color:var(--accent)}
+textarea{width:100%;font:15px/1.45 Spectral,Georgia,serif;border:1px solid var(--line);border-radius:9px;padding:8px;background:var(--card);color:var(--ink)}
+.sw{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;align-items:center;gap:4px;background:#111;color:#fff;border-radius:99px;padding:5px;box-shadow:0 4px 14px rgba(0,0,0,.3);font:600 13px/1 system-ui,sans-serif;white-space:nowrap}
+.sw button{background:none;border:0;color:#fff;width:34px;height:34px;border-radius:50%;font-size:17px}
+.sw button:hover{background:#333}
+.sw span{padding:0 8px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:grid;place-items:end center}
+@media(min-width:640px){.scrim{place-items:center}}
+.sheet{background:var(--card);width:min(560px,100%);border-radius:16px 16px 0 0;max-height:90dvh;overflow:auto}
+@media(min-width:640px){.sheet{border-radius:16px}}
+.sheet header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.sheet header b{color:var(--accent);font-size:14px}
+.sheet .in{padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.sheet video{width:100%;border-radius:8px;background:#000;display:block}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;padding:7px;font-size:13px;font-weight:600;color:var(--soft)}
+.seg button.on{background:var(--hi);color:var(--accent)}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:22px;text-align:center;font-size:13px;color:var(--soft)}
+input[type=url]{width:100%;font:16px Spectral,Georgia,serif;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+</style>
+
+<div class="band">
+  <div class="shell">
+    <div class="proto"><b>Prototype, nothing here is wired.</b> Four layouts for a new Manage translators tab on Growing your relationship with the Holy Spirit (YWAM Potch). Numbers are prod, read 2026-12-03. Ads, posters and voice clips are real, cut short. Anything in <span class="pill new">violet</span> is data the app does not record yet. Switch layouts with the black bar or the arrow keys, then answer the questions at the foot.</div>
+    <h1>Manage course</h1>
+    <nav class="tabs" aria-label="Manage course">
+      <button class="tab">Sharing</button><button class="tab">Users</button><button class="tab">Course settings</button><button class="tab">Dashboard</button><button class="tab on">Translators<span class="nb">NEW</span></button>
+    </nav>
+    <main id="view"></main>
+  </div>
+
+  <section class="qs card" aria-labelledby="qh">
+    <h2 id="qh">Before anything gets built</h2>
+    <p class="small soft" style="margin:0 0 6px">Pick an answer for each, then copy them back to Claude. Your picks stay in this browser only.</p>
+    <div id="qlist"></div>
+    <div class="q"><p>Anything to steal from another layout?</p><textarea id="steal" rows="2" placeholder="e.g. the gallery from C inside the cards of B"></textarea></div>
+    <button class="btn pri" id="copy">Copy my answers</button>
+    <textarea id="out" rows="6" readonly hidden style="margin-top:10px"></textarea>
+  </section>
+</div>
+
+<div class="sw" role="toolbar" aria-label="Prototype variant">
+  <button id="prev" aria-label="Previous variant">&#8249;</button><span id="vlabel">A</span><button id="next" aria-label="Next variant">&#8250;</button>
+</div>
+<div id="sheet"></div>
+<audio id="aud" preload="none"></audio>
+
+<script>
+{
+const N=56;
+const V=(id,tag,local,prod)=>({id,tag,local,prod});
+const E=[
+ {lang:"en",name:"English",source:true,edited:56,pub:true,price:["R100","USD 12","EUR 10"],voices:[V("am_michael","male",56,56),V("bf_emma","female",56,56)],ad:"rendered"},
+ {lang:"fr",name:"French",edited:55,pub:false,price:[],voices:[V("ff_siwis","female",55,0)],ad:"rendered"},
+ {lang:"es",name:"Spanish",edited:51,pub:true,price:["R200","EUR 10"],voices:[V("em_alex","Latin America",51,51),V("em_santa","Spain",51,51)],ad:"rendering"},
+ {lang:"hi",name:"Hindi",edited:16,pub:false,price:[],voices:[V("hm_omega","male",16,16),V("hf_alpha","female",16,16)],ad:"rendering"},
+ {lang:"nl",name:"Dutch",edited:56,pub:true,price:["R100","USD 10","EUR 10"],voices:[],ad:"rendered"},
+ {lang:"af",name:"Afrikaans",edited:56,pub:true,price:["R100"],voices:[],ad:"rendering"},
+ {lang:"mg",name:"Malagasy",edited:26,pub:true,price:["R100"],voices:[],ad:"rendering"},
+ {lang:"fi",name:"Finnish",edited:null,pub:false,price:[],voices:[],ad:"none"}
+];
+// Prototype-only state: which assets are linked, who translates. English starts linked to show the end state.
+const S={linked:{en:{ad:1,poster:1}},tr:{fr:"Sample name, invited",es:"Sample name, has an account"},open:"fr",pick:"fr",playing:null};
+const VARS=[["A","Data sheet"],["B","Edition cards"],["C","By asset"],["D","One edition, next steps"]];
+let vi=Math.max(0,VARS.findIndex(v=>"#"+v[0].toLowerCase()===location.hash));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const I={play:'<path d="M7 5l12 7-12 7z" fill="currentColor"/>',pause:'<path d="M8 5v14M16 5v14"/>',link:'<path d="M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"/>',check:'<path d="M5 12l5 5 9-10"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',up:'<path d="M12 17V5M6 11l6-6 6 6M5 20h14"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>',lap:'<rect x="4" y="5" width="16" height="11" rx="1"/><path d="M2 19h20"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24">${I[n]}</svg>`;
+const has=e=>["en","fr","nl"].includes(e.lang);
+const linked=(e,k)=>!!(S.linked[e.lang]&&S.linked[e.lang][k]);
+const aud=e=>{const need=e.voices.length*N,local=e.voices.reduce((a,v)=>a+v.local,0),prod=e.voices.reduce((a,v)=>a+v.prod,0);return{need,local,prod}};
+const editedTxt=e=>e.edited==null?"?":`${e.edited}/${N}`;
+const bar=(a,b=0,max=N)=>`<span class="bar"><i style="width:${(a||0)/max*100}%"></i><i class="l" style="width:${Math.max(0,b-(a||0))/max*100}%"></i></span>`;
+const live=e=>e.pub?`<span class="pill live">Live${e.price.length?", "+esc(e.price[0]):""}${e.price.length>1?" +"+(e.price.length-1):""}</span>`:`<span class="pill draft">${e.lang==="fi"?"Unpublished":"Draft"}</span>`;
+const trans=e=>e.source?`<span class="soft small">Source text</span>`:S.tr[e.lang]?`<span class="pill new">${ic("user")}${esc(S.tr[e.lang])}</span>`:`<button class="btn newb" data-act="tr" data-l="${e.lang}">+ Name</button>`;
+const playBtn=(e,v)=>{const k=e.lang+"-"+v.id,on=S.playing===k;return v.prod||v.local?`<button class="play${on?" on":""}" data-act="aud" data-k="${k}" aria-label="Play ${esc(v.id)}">${ic(on?"pause":"play")}</button>`:""};
+const audTxt=e=>{if(!e.voices.length)return`<span class="soft small">Not narrated</span>`;const a=aud(e);return a.prod<a.local?`<span class="pill warn" title="Rendered on the laptop, not uploaded">${ic("lap")}${a.local-a.prod} to upload</span>`:`<span class="num">${a.prod}/${a.need}</span>`};
+function asset(e,k,size){ // k: ad | poster
+  const label=k==="ad"?"Ad":"Poster";
+  if(e.ad==="none")return size==="t"?`<span class="soft small">None</span>`:`<div class="ph">No ${label.toLowerCase()} yet</div>`;
+  if(e.ad==="rendering")return size==="t"?`<span class="pill draft">${ic("clock")}Rendering</span>`:`<div class="ph">${ic("clock")} ${label} rendering on the laptop</div>`;
+  if(!linked(e,k))return size==="t"?`<button class="btn" data-act="link" data-l="${e.lang}" data-k="${k}">${ic("link")}Link</button>`:`<div class="ph"><div>Rendered, not linked<br><button class="btn" style="margin-top:6px" data-act="link" data-l="${e.lang}" data-k="${k}">${ic("link")}Link ${label.toLowerCase()}</button></div></div>`;
+  if(size==="t")return k==="ad"?`<button class="btn" data-act="ad" data-l="${e.lang}">${ic("play")}Play</button>`:`<img class="tinythumb" src="media/poster-${e.lang}.jpg" alt="${esc(e.name)} poster">`;
+  return `<button class="thumb" data-act="${k==="ad"?"ad":"poster"}" data-l="${e.lang}" aria-label="${label}, ${esc(e.name)}"><img src="media/poster-${e.lang}.jpg" alt="">${k==="ad"?'<span class="ov"><span>'+ic("play")+"</span></span>":""}</button>`;
+}
+const voiceRows=e=>e.voices.length?e.voices.map(v=>`<div class="voice">${playBtn(e,v)}<div class="vb"><div class="small"><b>${esc(v.id)}</b> <span class="soft">${esc(v.tag)}</span></div>${bar(v.prod,v.local)}<div class="small soft num">${v.prod} uploaded${v.local>v.prod?`, ${v.local} on the laptop`:""} of ${N}</div></div></div>`).join(""):`<p class="small soft" style="margin:0">No voices cast. Kokoro voices are chosen per language in narrationVoices.ts.</p>`;
+
+const A=()=>`<p class="intro">One row per Edition, the spreadsheet the owner asked for. Tap a row for its voices and media.</p>
+<div class="scroll"><table><thead><tr><th>Edition</th><th>Text</th><th>Translator <span class="pill new" style="font-size:9.5px">new</span></th><th>Audio</th><th>Ad</th><th>Poster</th><th>Status</th></tr></thead><tbody>
+${E.map(e=>`<tr class="row" data-act="open" data-l="${e.lang}"><td><b>${esc(e.name)}</b> <span class="soft small">${e.lang}</span></td><td class="num">${editedTxt(e)}<span class="mini">${bar(e.edited)}</span></td><td>${trans(e)}</td><td>${audTxt(e)}</td><td>${asset(e,"ad","t")}</td><td>${asset(e,"poster","t")}</td><td>${live(e)}</td></tr>
+${S.open===e.lang?`<tr><td colspan="7" class="detail"><div class="lanes" style="margin:0"><div class="lane"><h4>Voices</h4>${voiceRows(e)}</div><div class="lane"><h4>Ad</h4>${asset(e,"ad","b")}${e.price.length?`<p class="small soft" style="margin:8px 0 0">Prices: ${e.price.map(esc).join(", ")}</p>`:""}</div></div></td></tr>`:""}`).join("")}
+</tbody></table></div><p class="small soft">Audio counts recordings uploaded against lessons times voices. The amber pill counts recordings that exist only on the laptop.</p>`;
+
+const B=()=>`<p class="intro">A card per Edition with four lanes: text, translator, audio and marketing.</p><div class="cards">${E.map(e=>`<article class="card ec">
+<div class="ech"><h3>${esc(e.name)}</h3><span class="soft small">${e.lang}${e.source?", source":""}</span><span style="flex:1"></span>${live(e)}</div>
+<div style="margin-top:10px"><div class="small" style="display:flex;justify-content:space-between"><span>Lessons edited by a person</span><b class="num">${editedTxt(e)}</b></div>${bar(e.edited)}</div>
+<div class="lanes"><div class="lane"><h4>Translator</h4>${trans(e)}<h4 style="margin-top:14px">Audio</h4>${voiceRows(e)}</div>
+<div class="lane"><h4>Ad and poster</h4>${asset(e,"ad","b")}<div style="margin-top:6px;display:flex;gap:6px;align-items:center" class="small">Poster: ${asset(e,"poster","t")}</div>${e.price.length?`<p class="small soft" style="margin:8px 0 0">${e.price.map(esc).join(", ")}</p>`:""}</div></div></article>`).join("")}</div>`;
+
+const C=()=>{const ord=[...E].sort((a,b)=>(b.edited??-1)-(a.edited??-1));
+return `<p class="intro">Grouped by asset rather than by language, so each job reads as one list.</p>
+<div class="sec"><h2>Translation</h2><p class="hint">Lessons a person has edited, of ${N}.</p>${ord.map(e=>`<div class="hrow"><span><b>${esc(e.name)}</b></span>${bar(e.edited)}<span class="num small" style="text-align:right">${editedTxt(e)} ${e.pub?"&#9679;":""}</span></div>`).join("")}<p class="small soft">&#9679; published</p></div>
+<div class="sec"><h2>Narration</h2><p class="hint">Green is uploaded to the app, amber is rendered on the laptop only.</p><div class="scroll"><table class="vm"><tbody>${E.filter(e=>e.voices.length).flatMap(e=>e.voices.map(v=>`<tr><td style="width:36px">${playBtn(e,v)}</td><td><b>${esc(e.name)}</b> <span class="soft small">${esc(v.id)}, ${esc(v.tag)}</span>${bar(v.prod,v.local)}</td><td class="num small" style="text-align:right">${v.prod}${v.local>v.prod?` <span style="color:var(--gold)">+${v.local-v.prod}</span>`:""}/${N}</td></tr>`)).join("")}</tbody></table></div><p class="small soft">Not narrated: ${E.filter(e=>!e.voices.length).map(e=>e.name).join(", ")}.</p></div>
+<div class="sec"><h2>Ads and posters</h2><p class="hint">Rendered from docs/guides/course-ad/prophetic-school-ad.md. Link one once it is rendered.</p><div class="gal">${E.map(e=>`<figure>${asset(e,"ad","b")}<figcaption><b>${esc(e.name)}</b>${has(e)&&linked(e,"poster")?`<button class="btn" data-act="poster" data-l="${e.lang}">Poster</button>`:has(e)?`<button class="btn" data-act="link" data-l="${e.lang}" data-k="poster">${ic("link")}Poster</button>`:""}</figcaption></figure>`).join("")}</div></div>
+<div class="sec"><h2>Translators <span class="pill new">new data</span></h2><p class="hint">Who renders each language. Nothing records this today.</p>${E.filter(e=>!e.source).map(e=>`<div class="hrow" style="grid-template-columns:7.5em minmax(0,1fr)"><b>${esc(e.name)}</b><span>${trans(e)}</span></div>`).join("")}</div>`};
+
+const D=()=>{const e=E.find(x=>x.lang===S.pick),a=aud(e);
+const st=[
+ ["Text edited",e.edited===N?"ok":e.edited?"half":"",`${editedTxt(e)} lessons edited by a person`,e.edited===N?"":`<button class="btn">Open editor</button>`],
+ ["Translator named",e.source||S.tr[e.lang]?"ok":"",e.source?"Source text":S.tr[e.lang]?esc(S.tr[e.lang]):"Not recorded, new data",e.source||S.tr[e.lang]?"":`<button class="btn newb" data-act="tr" data-l="${e.lang}">+ Name</button>`],
+ ["Narrated",!e.voices.length?"":a.prod===a.need?"ok":"half",!e.voices.length?"No voices cast":`${a.prod} of ${a.need} recordings uploaded${a.local>a.prod?`, ${a.local-a.prod} waiting on the laptop`:""}`,a.local>a.prod?`<span class="small soft">Run the push</span>`:""],
+ ["Ad linked",linked(e,"ad")?"ok":e.ad==="rendered"?"half":"",e.ad==="none"?"Not rendered":e.ad==="rendering"?"Rendering":linked(e,"ad")?"Linked":"Rendered, not linked",e.ad==="rendered"&&!linked(e,"ad")?`<button class="btn" data-act="link" data-l="${e.lang}" data-k="ad">${ic("link")}Link</button>`:""],
+ ["Poster linked",linked(e,"poster")?"ok":e.ad==="rendered"?"half":"",e.ad==="none"?"Not rendered":e.ad==="rendering"?"Rendering":linked(e,"poster")?"Linked":"Rendered, not linked",e.ad==="rendered"&&!linked(e,"poster")?`<button class="btn" data-act="link" data-l="${e.lang}" data-k="poster">${ic("link")}Link</button>`:""],
+ ["Priced",e.price.length?"ok":"",e.price.length?e.price.map(esc).join(", "):"No price",""],
+ ["Published",e.pub?"ok":"",e.pub?"Live":e.lang==="fi"?"Unpublished row":"Draft",""]];
+const done=st.filter(s=>s[1]==="ok").length;
+return `<p class="intro">One Edition at a time, as a checklist of what is left before it is fully launched.</p>
+<div class="chips">${E.map(x=>{const n=0;return`<button class="chip${x.lang===S.pick?" on":""}" data-act="pick" data-l="${x.lang}"><span class="dot ${x.pub?"g":x.edited?"y":""}"></span>${esc(x.name)}</button>`}).join("")}</div>
+<div class="card" style="padding:14px"><div class="dhero"><div>${asset(e,"ad","b")}</div><div><h3 style="margin:0;font-size:22px;font-weight:600">${esc(e.name)}</h3><p class="small soft" style="margin:2px 0 10px">${done} of ${st.length} steps done</p>${bar(done,0,st.length)}<div style="margin-top:12px">${voiceRows(e)}</div></div></div>
+<ol class="steps">${st.map(s=>`<li class="step"><span class="tick ${s[1]}">${s[1]==="ok"?ic("check"):s[1]==="half"?"&middot;":""}</span><div><b>${s[0]}</b><div class="small soft">${s[2]}</div></div><div>${s[3]}</div></li>`).join("")}</ol></div>`};
+
+const R=[A,B,C,D],view=document.getElementById("view"),el=id=>document.getElementById(id);
+function draw(){view.innerHTML=R[vi]();el("vlabel").textContent=VARS[vi][0]+" ("+VARS[vi][1]+")"}
+function go(d){vi=(vi+d+R.length)%R.length;history.replaceState(null,"","#"+VARS[vi][0].toLowerCase());draw()}
+el("prev").onclick=()=>go(-1);el("next").onclick=()=>go(1);
+addEventListener("keydown",ev=>{if(ev.target.closest("input,textarea,[contenteditable]"))return;if(ev.key==="ArrowLeft")go(-1);if(ev.key==="ArrowRight")go(1);if(ev.key==="Escape")close()});
+addEventListener("hashchange",()=>{const i=VARS.findIndex(v=>"#"+v[0].toLowerCase()===location.hash);if(i>=0&&i!==vi){vi=i;draw()}});
+const a=el("aud");a.onended=()=>{S.playing=null;draw()};
+const sh=el("sheet");
+function close(){sh.innerHTML="";draw()}
+function sheet(t,body){sh.innerHTML=`<div class="scrim" data-x="1"><div class="sheet" role="dialog" aria-label="${esc(t)}"><header><b>${esc(t)}</b><button class="btn" data-x="1">Close</button></header><div class="in">${body}</div></div></div>`}
+sh.addEventListener("click",ev=>{if(ev.target.dataset.x)close();const s=ev.target.closest("[data-seg]");if(s){sh.querySelectorAll("[data-seg]").forEach(b=>b.classList.toggle("on",b===s));sh.querySelector("#up").hidden=s.dataset.seg!=="up";sh.querySelector("#url").hidden=s.dataset.seg!=="url"}
+ const ok=ev.target.closest("[data-done]");if(ok){const[l,k]=ok.dataset.done.split(":");(S.linked[l]=S.linked[l]||{})[k]=1;close()}
+ const tr=ev.target.closest("[data-tr]");if(tr){const v=sh.querySelector("#trn").value.trim();if(v)S.tr[tr.dataset.tr]=v+", invited";close()}});
+view.addEventListener("click",ev=>{const t=ev.target.closest("[data-act]");if(!t)return;const l=t.dataset.l,e=E.find(x=>x.lang===l),act=t.dataset.act;
+ if(act!=="open")ev.stopPropagation();
+ if(act==="open"){S.open=S.open===l?null:l;draw()}
+ else if(act==="pick"){S.pick=l;draw()}
+ else if(act==="aud"){const k=t.dataset.k;if(S.playing===k){a.pause();S.playing=null}else{a.src="media/"+k+".mp3";a.play().catch(()=>{});S.playing=k}draw()}
+ else if(act==="ad"){a.pause();S.playing=null;sheet(e.name+" ad",`<video src="media/ad-${l}.mp4" poster="media/poster-${l}.jpg" controls autoplay playsinline></video><p class="small soft">Preview copy at 640px. The real ad is 1920 by 1080, 75 seconds.</p>`)}
+ else if(act==="poster")sheet(e.name+" poster",`<img src="media/poster-${l}.jpg" alt="${esc(e.name)} poster" style="width:100%;border-radius:8px"><p class="small soft">Preview copy. The real poster is brag.jpg.</p>`);
+ else if(act==="link"){const k=t.dataset.k,f=`brag-output/prophetic-school-standard/${l}/brag.${k==="ad"?"mp4":"jpg"}`;sheet(`Link the ${e.name} ${k==="ad"?"ad":"poster"}`,`<div class="seg"><button class="on" data-seg="up">Upload the file</button><button data-seg="url">Paste a link</button></div>
+<div id="up"><div class="drop">${ic("up")} Drop <b>${esc(f)}</b> here<br>or choose it. Stored in the app, plays anywhere.</div></div>
+<div id="url" hidden><input type="url" placeholder="https://youtu.be/..." aria-label="Link"><p class="small soft">A YouTube, Drive or Dropbox link. Nothing is stored in the app.</p></div>
+<p style="margin:14px 0 0;text-align:right"><button class="btn pri" data-done="${l}:${k}">Link it</button></p><p class="small soft">Prototype: Link it marks it linked here, nothing uploads.</p>`)}
+ else if(act==="tr")sheet(`Translator for ${e.name}`,`<p class="small" style="margin-top:0"><span class="pill new">new data</span> A person, not a model. They need not have an account yet.</p><input type="url" id="trn" placeholder="Their name" aria-label="Name" style="margin-bottom:8px"><input type="url" placeholder="Email, optional" aria-label="Email"><p style="margin:14px 0 0;text-align:right"><button class="btn pri" data-tr="${l}">Save</button></p>`);
+});
+const Q=[
+ ["link","Linking an ad or poster once it is rendered","The files live on the laptop and are gitignored today.",["Upload the file into the app (Convex storage, about 14 MB an ad)","Paste a link to where it is hosted (YouTube, Drive)","Either, per item"]],
+ ["live","Laptop audio","The tab is live for everything in Convex. Recordings rendered but not pushed exist only on the laptop, like French's 55.",["Show only what is uploaded","Have the narrate script report its rendered counts to the app when it runs","Neither: rendered-not-uploaded is not worth showing"]],
+ ["who","Who sees this tab",null,["The course owner only","The owner and tenant admins","Those, plus each translator seeing their own language"]],
+ ["tr","What a Translator is","Today the closest record is an Editor share on one Edition, already counted on Dashboard.",["The Edition's editor, nothing new","A named person per language, account optional (the planned roster)","Skip translators for now"]],
+ ["var","Which layout",null,VARS.map(v=>v[0]+", "+v[1])]];
+let saved={};try{saved=JSON.parse(localStorage.getItem("mt-proto")||"{}")}catch(e){}
+el("qlist").innerHTML=Q.map(q=>`<div class="q"><p>${q[1]}</p>${q[2]?`<p class="why">${q[2]}</p>`:""}<div class="opts">${q[3].map((o,i)=>`<label class="opt"><input type="radio" name="${q[0]}" value="${i}" ${saved[q[0]]==i?"checked":""}>${esc(o)}</label>`).join("")}</div></div>`).join("");
+el("qlist").addEventListener("change",ev=>{saved[ev.target.name]=ev.target.value;try{localStorage.setItem("mt-proto",JSON.stringify(saved))}catch(e){}});
+el("copy").onclick=()=>{const txt="Manage translators prototype answers:\n"+Q.map(q=>`- ${q[1]}: ${saved[q[0]]!=null?q[3][saved[q[0]]]:"(no pick)"}`).join("\n")+(el("steal").value.trim()?"\n- Steal: "+el("steal").value.trim():"");const o=el("out");o.hidden=false;o.value=txt;o.select();navigator.clipboard?.writeText(txt).then(()=>{el("copy").textContent="Copied"},()=>{el("copy").textContent="Select the text below and copy it"})};
+draw();
+}
+</script>
