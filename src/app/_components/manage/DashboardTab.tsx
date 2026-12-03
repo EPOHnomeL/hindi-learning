@@ -51,7 +51,7 @@ export function DashboardTab({
     <div className="flex flex-col gap-7">
       <p className="text-xs text-soft">{t("intro")}</p>
 
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         <Stat
           label={t("statPublished")}
           value={t("publishedOf", { published, total: editions.length })}
@@ -101,28 +101,32 @@ export function DashboardTab({
 
       {/* ticket 25's payout panel lands here. */}
 
-      <Panel title={t("reachTitle")} hint={t("reachHint")}>
-        {stats.perLanguage.length === 0 ? (
-          <p className="text-xs text-soft">{t("noPeopleYet")}</p>
-        ) : (
-          <BarList
-            rows={stats.perLanguage.map((r) => ({ key: r.lang, label: name(r.lang), count: r.people }))}
-          />
-        )}
-      </Panel>
+      {/* Reach and Progress side by side from lg (2026-12-03), so the wider
+          shell does not stretch two short bar charts across 1200px. */}
+      <div className="grid gap-7 lg:grid-cols-2 lg:gap-12">
+        <Panel title={t("reachTitle")} hint={t("reachHint")}>
+          {stats.perLanguage.length === 0 ? (
+            <p className="text-xs text-soft">{t("noPeopleYet")}</p>
+          ) : (
+            <BarList
+              rows={stats.perLanguage.map((r) => ({ key: r.lang, label: name(r.lang), count: r.people }))}
+            />
+          )}
+        </Panel>
 
-      <Panel
-        title={t("progressTitle")}
-        hint={t("progressHint", { learners: stats.learners, lessons: stats.lessonCount })}
-      >
-        {stats.truncated ? (
-          <p className="text-xs text-soft">{t("progressTooLarge")}</p>
-        ) : stats.learners === 0 ? (
-          <p className="text-xs text-soft">{t("noLearnersYet")}</p>
-        ) : (
-          <BarList rows={stats.buckets.map((b) => ({ key: b.key, label: t(`buckets.${b.key}`), count: b.count }))} />
-        )}
-      </Panel>
+        <Panel
+          title={t("progressTitle")}
+          hint={t("progressHint", { learners: stats.learners, lessons: stats.lessonCount })}
+        >
+          {stats.truncated ? (
+            <p className="text-xs text-soft">{t("progressTooLarge")}</p>
+          ) : stats.learners === 0 ? (
+            <p className="text-xs text-soft">{t("noLearnersYet")}</p>
+          ) : (
+            <BarList rows={stats.buckets.map((b) => ({ key: b.key, label: t(`buckets.${b.key}`), count: b.count }))} />
+          )}
+        </Panel>
+      </div>
 
       <Panel title={t("editorsTitle")} hint={t("editorsHint")}>
         <EditorTable
@@ -158,7 +162,7 @@ function EditorTable({
 }) {
   const t = useTranslations("ManageDashboard");
   return (
-    <div className="flex flex-col gap-4">
+    <div className="grid gap-4 lg:grid-cols-2 lg:gap-x-8 xl:grid-cols-3">
       {reviews.map((review) => (
         <section key={review.lang} className="flex flex-col gap-1.5">
           <h4 className="flex items-center gap-2 text-[12.5px] font-semibold text-ink">
@@ -328,7 +332,7 @@ function BarList({ rows }: { rows: { key: string; label: string; count: number }
 function DashboardSkeleton() {
   return (
     <div className="flex animate-pulse flex-col gap-4">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {[0, 1, 2, 3, 4].map((i) => (
           <div key={i} className="h-[62px] rounded-xl border border-line bg-soft/10" />
         ))}

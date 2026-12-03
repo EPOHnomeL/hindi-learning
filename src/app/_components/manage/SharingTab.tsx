@@ -281,6 +281,10 @@ export function SharingTab({
 
   return (
     <div className="flex flex-col pb-24 text-ink">
+      {/* Two columns from lg (2026-12-03): what the link does on the left, money
+          and reminders on the right, so a desktop is not one long 640px strip. */}
+      <div className="grid gap-x-12 lg:grid-cols-2 lg:items-start">
+      <div className="flex flex-col">
       {/* ── Top Hero Quick Actions Card (Exactly as in Image 1) ── */}
       <div className="my-2 flex items-center justify-center gap-4 rounded-3xl bg-card border border-line/70 p-5 shadow-xs">
         <button
@@ -394,8 +398,10 @@ export function SharingTab({
         </div>
       )}
 
+      </div>
+      <div className="flex flex-col">
       {/* ── Section 2: Monetization and licensing (Exactly as in Image 1) ── */}
-      <h3 className="px-1 pt-6 pb-1 text-[13px] font-normal text-soft">
+      <h3 className="px-1 pt-6 pb-1 text-[13px] font-normal text-soft lg:pt-2">
         Monetization and licensing
       </h3>
 
@@ -521,6 +527,9 @@ export function SharingTab({
           </button>
         </div>
       )}
+
+      </div>
+      </div>
 
       {/* ── Focused Modal Sheets for Email Invite, Pricing, and Vouchers ── */}
       {inviteSheetOpen && (

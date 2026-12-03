@@ -3,6 +3,7 @@
 import { useAction } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
 import { useTranslations } from "next-intl";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../../../../convex/_generated/api";
 import { CourseSettingsBody } from "../CourseSettings";
@@ -15,12 +16,16 @@ import { useExit } from "../ui";
 import { EditionBadges, EmptyPanel, Sheet, type Edition } from "./shared";
 import { AddLanguagePanel, SharingTab } from "./SharingTab";
 
-type Tab = "sharing" | "users" | "settings" | "dashboard" | "translators";
+const TABS = ["sharing", "users", "settings", "dashboard", "translators"] as const;
+type Tab = (typeof TABS)[number];
 
 // The manage route's shell (ui-overhaul 16, R1 phone + D1 desktop): a two-row
 // header (back, "Manage course", an edition button opening a sheet) over one
-// underlined row of five iconed peer tabs (Translators joined 2026-12-03), content in one centered column at
-// both widths. Sharing is per Edition and is the only tab the edition button
+// underlined row of five iconed peer tabs (Translators joined 2026-12-03).
+// Since 2026-12-03 the tab and the edition live in the URL (`?tab=`,
+// `?edition=`), so a tab can be linked, reloaded and reached with Back, and the
+// shell is as wide as the screen allows (each tab lays itself out in columns from
+// `lg`), replacing the one 640px column of R1/D1 at the owner's request. Sharing is per Edition and is the only tab the edition button
 // shows on; Users, Course settings and Dashboard are course-wide. Replaces the
 // EditionsDialog, which dissolved into this shell. Reuses every existing query
 // and mutation unchanged.
@@ -31,8 +36,30 @@ type Tab = "sharing" | "users" | "settings" | "dashboard" | "translators";
 export function ManageShell({ slug }: { slug: string }) {
   const t = useTranslations("Editions");
   const data = useQuery(api.translate.editions, { topicSlug: slug });
-  const [tab, setTab] = useState<Tab>("sharing");
-  const [lang, setLang] = useState("en");
+  const router = useRouter();
+  const pathname = usePathname();
+  const search = useSearchParams();
+  const tabParam = search.get("tab");
+  const tab: Tab = TABS.find((k) => k === tabParam) ?? "sharing";
+  const lang = search.get("edition") ?? "en";
+  // Defaults are left out of the URL, so the plain route is the Sharing tab on
+  // the source edition. A press pushes (Back returns to the previous tab); a
+  // fallback replaces.
+  const navigate = (patch: { tab?: Tab; edition?: string }, mode: "push" | "replace" = "push") => {
+    const next = new URLSearchParams(search.toString());
+    if (patch.tab !== undefined) {
+      if (patch.tab === "sharing") next.delete("tab");
+      else next.set("tab", patch.tab);
+    }
+    if (patch.edition !== undefined) {
+      if (patch.edition === "en") next.delete("edition");
+      else next.set("edition", patch.edition);
+    }
+    const qs = next.toString();
+    router[mode](qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
+  const setTab = (key: Tab) => navigate({ tab: key });
+  const setLang = (code: string, mode: "push" | "replace" = "push") => navigate({ edition: code }, mode);
   const [sheet, setSheet] = useState<null | "editions" | "add">(null);
   // A language we just kicked off translating, held until it appears in the
   // reactive query, then its edition opens (so the owner sees it start).
@@ -56,17 +83,19 @@ export function ManageShell({ slug }: { slug: string }) {
 
   useEffect(() => {
     if (pending && editions.some((e) => e.lang === pending)) {
-      setLang(pending);
+      setLang(pending, "replace");
       setPending(null);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- setLang is rebuilt every render
   }, [editions, pending]);
 
   // If the active edition was removed, fall back to the source. Skipped for a
   // pending add (that lang legitimately isn't in `editions` yet).
   useEffect(() => {
     if (lang !== pending && editions.length > 0 && !editions.some((e) => e.lang === lang)) {
-      setLang("en");
+      setLang("en", "replace");
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- setLang is rebuilt every render
   }, [editions, lang, pending]);
 
   const active = editions.find((e) => e.lang === lang) ?? null;
@@ -81,7 +110,7 @@ export function ManageShell({ slug }: { slug: string }) {
   ];
 
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-[640px] px-4 pb-24">
+    <div className="mx-auto min-h-dvh w-full max-w-[1200px] px-4 pb-24 md:px-6 xl:px-10">
       <header className="pt-4">
         {/* No back chevron here (2026-09-21). This route renders inside
             CourseShell, whose sidebar already carries "Courses" on desktop and
@@ -109,7 +138,7 @@ export function ManageShell({ slug }: { slug: string }) {
             </button>
           )}
         </div>
-        <nav className="mt-3 flex border-b border-line" role="tablist" aria-label={t("manageCourse")}>
+        <nav className="-mx-4 mt-3 flex overflow-x-auto border-b border-line px-4 [scrollbar-width:none] md:mx-0 md:px-0" role="tablist" aria-label={t("manageCourse")}>
           {tabs.map(({ key, icon, label }) => (
             <button
               key={key}
@@ -117,15 +146,14 @@ export function ManageShell({ slug }: { slug: string }) {
               role="tab"
               aria-selected={tab === key}
               onClick={() => setTab(key)}
-              className={`-mb-px inline-flex min-w-0 flex-auto items-center justify-center gap-1.5 border-b-2 px-1 py-2.5 text-[0.78rem] font-semibold transition-colors sm:flex-none sm:px-4 ${
+              className={`-mb-px inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-[0.8rem] font-semibold transition-colors sm:px-4 ${
                 tab === key ? "border-accent text-accent" : "border-transparent text-soft hover:text-ink"
               }`}
             >
-              {/* Icons from sm up only: at 360px four iconed labels cannot fit
-                  untruncated, and the phone row the operator approved (R1) was
-                  text-only. */}
+              {/* Icons from sm up only, and the row scrolls sideways on a phone
+                  rather than truncating five labels into unreadable stubs. */}
               <Icon name={icon} className="hidden h-4 w-4 shrink-0 sm:block" />
-              <span className="truncate">{label}</span>
+              <span>{label}</span>
             </button>
           ))}
         </nav>

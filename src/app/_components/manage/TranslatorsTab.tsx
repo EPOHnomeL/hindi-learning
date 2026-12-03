@@ -52,7 +52,58 @@ export function TranslatorsTab({ topicSlug, editions }: { topicSlug: string; edi
     <div className="flex flex-col gap-7">
       <p className="text-xs text-soft">{t("intro")}</p>
 
-      <div className="overflow-x-auto rounded-xl border border-line bg-card">
+      {/* Below md (2026-12-03) each Edition is a card: seven columns do not fit a
+          phone, and a sideways-scrolling table hid Ad, Poster and Status behind a
+          swipe nobody makes. From md the table has the room. */}
+      <ul className="flex flex-col gap-2 md:hidden">
+        {rows.map(({ edition, row, editors, price }) => {
+          const isOpen = open === edition.lang;
+          return (
+            <li key={edition.lang} className="rounded-xl border border-line bg-card">
+              <button
+                type="button"
+                onClick={() => setOpen(isOpen ? null : edition.lang)}
+                aria-expanded={isOpen}
+                className="flex w-full flex-col gap-2 px-3 py-2.5 text-start"
+              >
+                <span className="flex items-center gap-2">
+                  <Icon
+                    name="chevron"
+                    className={`h-3 w-3 shrink-0 text-soft transition-transform ${isOpen ? "rotate-180" : ""}`}
+                  />
+                  <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold text-ink">{edition.name}</span>
+                  <Status published={edition.published} price={price} />
+                </span>
+                <span className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-[12.5px]">
+                  <span className="text-soft">{t("colText")}</span>
+                  <TextCell lang={edition.lang} edited={row.edited} lessonCount={sheet.lessonCount} />
+                  <span className="text-soft">{t("colTranslator")}</span>
+                  <Translator editors={editors} />
+                  <span className="text-soft">{t("colAudio")}</span>
+                  <AudioCell voices={row.voices} lessonCount={sheet.lessonCount} />
+                </span>
+              </button>
+              <div className="flex gap-5 border-t border-line px-3 py-2 text-[12.5px]">
+                <span className="flex items-center gap-1.5">
+                  <span className="text-soft">{t("colAd")}</span>
+                  <LinkOut url={row.adUrl} />
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="text-soft">{t("colPoster")}</span>
+                  <LinkOut url={row.posterUrl} />
+                </span>
+              </div>
+              {isOpen && (
+                <div className="border-t border-line bg-paper/60 px-3 py-3">
+                  <Detail row={row} editors={editors} lessonCount={sheet.lessonCount} prices={price ? priceList(price) : []} />
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="hidden overflow-x-auto rounded-xl border border-line bg-card md:block">
         <table className="w-full border-collapse text-[12.5px]">
           <thead>
             <tr className="text-start text-[11px] font-semibold text-soft">
@@ -71,7 +122,6 @@ export function TranslatorsTab({ topicSlug, editions }: { topicSlug: string; edi
           <tbody>
             {rows.map(({ edition, row, editors, price }) => {
               const isOpen = open === edition.lang;
-              const uploaded = row.voices.reduce((n, v) => n + v.uploaded, 0);
               return (
                 <Fragment key={edition.lang}>
                   <tr
@@ -89,24 +139,13 @@ export function TranslatorsTab({ topicSlug, editions }: { topicSlug: string; edi
                       </span>
                     </td>
                     <td className="whitespace-nowrap border-b border-line px-2.5 py-2.5 tabular-nums">
-                      {edition.lang === "en" ? (
-                        <span className="text-soft">{t("source")}</span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5">
-                          {row.edited}/{sheet.lessonCount}
-                          <Meter value={row.edited} max={sheet.lessonCount} />
-                        </span>
-                      )}
+                      <TextCell lang={edition.lang} edited={row.edited} lessonCount={sheet.lessonCount} />
                     </td>
-                    <td className="max-w-[9rem] border-b border-line px-2.5 py-2.5">
+                    <td className="max-w-[12rem] border-b border-line px-2.5 py-2.5 xl:max-w-[20rem]">
                       <Translator editors={editors} />
                     </td>
                     <td className="whitespace-nowrap border-b border-line px-2.5 py-2.5 tabular-nums">
-                      {row.voices.length === 0 ? (
-                        <span className="text-soft">{t("notNarrated")}</span>
-                      ) : (
-                        `${uploaded}/${row.voices.length * sheet.lessonCount}`
-                      )}
+                      <AudioCell voices={row.voices} lessonCount={sheet.lessonCount} />
                     </td>
                     <td className="whitespace-nowrap border-b border-line px-2.5 py-2.5">
                       <LinkOut url={row.adUrl} />
@@ -115,19 +154,7 @@ export function TranslatorsTab({ topicSlug, editions }: { topicSlug: string; edi
                       <LinkOut url={row.posterUrl} />
                     </td>
                     <td className="whitespace-nowrap border-b border-line px-2.5 py-2.5">
-                      <span
-                        className={`rounded-full px-2 py-px text-[11px] font-semibold ${
-                          edition.published ? "bg-good text-good-b" : "bg-soft/15 text-soft"
-                        }`}
-                      >
-                        {edition.published ? t("live") : t("draft")}
-                      </span>
-                      {price && (
-                        <span className="ms-1.5 text-[11.5px] text-soft" title={priceList(price).join(", ")}>
-                          {priceList(price)[0]}
-                          {priceList(price).length > 1 && ` +${priceList(price).length - 1}`}
-                        </span>
-                      )}
+                      <Status published={edition.published} price={price} />
                     </td>
                   </tr>
                   {isOpen && (
@@ -149,7 +176,7 @@ export function TranslatorsTab({ topicSlug, editions }: { topicSlug: string; edi
           <h3 className="text-[11px] font-bold uppercase tracking-wider text-soft">{t("linksTitle")}</h3>
           <p className="text-xs text-soft">{t("linksHint")}</p>
         </div>
-        <ul className="flex flex-col gap-2">
+        <ul className="grid gap-2 lg:grid-cols-2 xl:grid-cols-3">
           {rows.map(({ edition, row }) => (
             <li key={edition.lang} className="flex flex-col gap-2 rounded-xl border border-line bg-card px-3 py-2.5">
               <span className="text-[13px] font-semibold text-ink">{edition.name}</span>
@@ -170,6 +197,47 @@ function priceList(p: Price): string[] {
     ...(p.usdAmount != null ? [formatPrice(p.usdAmount, "usd")] : []),
     ...(p.eurAmount != null ? [formatPrice(p.eurAmount, "eur")] : []),
   ];
+}
+
+// The cells the table and the phone cards share.
+function TextCell({ lang, edited, lessonCount }: { lang: string; edited: number; lessonCount: number }) {
+  const t = useTranslations("ManageTranslators");
+  if (lang === "en") return <span className="text-soft">{t("source")}</span>;
+  return (
+    <span className="inline-flex items-center gap-1.5 tabular-nums">
+      {edited}/{lessonCount}
+      <Meter value={edited} max={lessonCount} />
+    </span>
+  );
+}
+
+function AudioCell({ voices, lessonCount }: { voices: { uploaded: number }[]; lessonCount: number }) {
+  const t = useTranslations("ManageTranslators");
+  if (voices.length === 0) return <span className="text-soft">{t("notNarrated")}</span>;
+  const uploaded = voices.reduce((n, v) => n + v.uploaded, 0);
+  return <span className="tabular-nums">{`${uploaded}/${voices.length * lessonCount}`}</span>;
+}
+
+function Status({ published, price }: { published: boolean; price: Price | null }) {
+  const t = useTranslations("ManageTranslators");
+  const list = price ? priceList(price) : [];
+  return (
+    <span className="inline-flex shrink-0 items-center whitespace-nowrap">
+      <span
+        className={`rounded-full px-2 py-px text-[11px] font-semibold ${
+          published ? "bg-good text-good-b" : "bg-soft/15 text-soft"
+        }`}
+      >
+        {published ? t("live") : t("draft")}
+      </span>
+      {list.length > 0 && (
+        <span className="ms-1.5 text-[11.5px] text-soft" title={list.join(", ")}>
+          {list[0]}
+          {list.length > 1 && ` +${list.length - 1}`}
+        </span>
+      )}
+    </span>
+  );
 }
 
 function Meter({ value, max }: { value: number; max: number }) {

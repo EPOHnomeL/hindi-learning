@@ -41,7 +41,9 @@ function AccessRoster({ topicSlug, lang }: { topicSlug: string; lang: string }) 
   if (roster === undefined) return <p className="text-xs text-soft">{t("loadingAccess")}</p>;
   if (roster.length === 0) return <p className="text-xs text-soft">{t("noAccess")}</p>;
   return (
-    <ul className="flex flex-col gap-1.5">
+    // Two columns of rows from lg (2026-12-03): a 56-person roster read as one
+    // 640px column was a long scroll on a desktop with half the screen empty.
+    <ul className="grid gap-1.5 lg:grid-cols-2 lg:gap-x-3">
       {roster.map((entry) => (
         <AccessRow key={`${entry.status}:${entry.email}`} topicSlug={topicSlug} lang={lang} entry={entry} />
       ))}

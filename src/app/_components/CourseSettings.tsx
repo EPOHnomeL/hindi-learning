@@ -59,8 +59,13 @@ export function CourseSettingsBody({
       : null;
 
   return (
-    <div className="flex flex-col">
-      <div className={owner ? "pb-5" : ""}>
+    // From lg (2026-12-03) the title and mission editor take the wider left
+    // column and stay in view while the settings beside them scroll. An editor
+    // has no settings column, so their editor keeps the full width.
+    <div
+      className={`grid gap-x-12 ${owner ? "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start" : ""}`}
+    >
+      <div className={owner ? "pb-5 lg:sticky lg:top-0" : ""}>
         {translated ? (
           edition ? (
             <EditionDetailsSection topicSlug={topicSlug} edition={edition} />
@@ -72,8 +77,8 @@ export function CourseSettingsBody({
         )}
       </div>
       {owner && (
-        <>
-          <div className="border-t border-line py-5">
+        <div className="flex flex-col">
+          <div className="border-t border-line py-5 lg:border-t-0 lg:pt-0">
             <TeacherQaSection topicSlug={topicSlug} />
           </div>
           <div className="border-t border-line py-5">
@@ -94,7 +99,7 @@ export function CourseSettingsBody({
           <div className="border-t border-line pt-5">
             <DeleteSection topicSlug={topicSlug} />
           </div>
-        </>
+        </div>
       )}
     </div>
   );
@@ -285,8 +290,9 @@ function EditionDetailsSection({
                 setMission(e.target.value);
                 setSaved(false);
               }}
-              rows={4}
-              className="resize-y rounded-lg border border-line bg-card px-3 py-2 text-sm focus:border-gold focus:outline-none"
+              rows={14}
+              spellCheck
+              className="min-h-[16rem] resize-y rounded-lg border border-line bg-card px-3 py-2.5 font-mono text-[13px] leading-relaxed focus:border-gold focus:outline-none lg:min-h-[28rem]"
             />
           </div>
         )}
@@ -373,9 +379,10 @@ function DetailsSection({ topicSlug }: { topicSlug: string }) {
               setMission(e.target.value);
               setSaved(false);
             }}
-            rows={4}
+            rows={14}
+            spellCheck
             placeholder={t("missionPlaceholder")}
-            className="resize-y rounded-lg border border-line bg-card px-3 py-2 text-sm focus:border-gold focus:outline-none disabled:opacity-60"
+            className="min-h-[16rem] resize-y rounded-lg border border-line bg-card px-3 py-2.5 font-mono text-[13px] leading-relaxed focus:border-gold focus:outline-none disabled:opacity-60 lg:min-h-[28rem]"
           />
         </div>
         <div className="flex items-center gap-3">
