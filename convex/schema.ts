@@ -536,7 +536,11 @@ export default defineSchema({
     sourceHash: v.string(),
   })
     .index("by_topic_lang", ["topicId", "lang"])
-    .index("by_topic_lang_kind_key", ["topicId", "lang", "kind", "key"]),
+    .index("by_topic_lang_kind_key", ["topicId", "lang", "kind", "key"])
+    // The person-edited rows only (a blob body), for the Translators tab's
+    // count. Ranging past `undefined` skips the machine's inline-html rows,
+    // whose bodies blew the 16 MB read limit on prod (2026-12-03).
+    .index("by_topic_lang_kind_htmlStorageId", ["topicId", "lang", "kind", "htmlStorageId"]),
 
   // One translation job per (Topic, language) — the Editions panel's live status
   // AND the single-flight lock for the translate run (mirrors `generation`).

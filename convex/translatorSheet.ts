@@ -75,10 +75,16 @@ export const sheet = query({
       if (lang === SOURCE_LANG) {
         for (const l of lessons) if (l.htmlStorageId) body.set(l.key, l.htmlStorageId);
       } else {
+        // Only rows with a blob body. Never read the others: a machine
+        // translation keeps its whole lesson inline, and reading every one of
+        // them across seven Editions exceeded the 16 MB per-query read limit on
+        // prod (2026-12-03). Edited rows clear their inline html, so these are small.
         const rows = await ctx.db
           .query("translations")
-          .withIndex("by_topic_lang_kind_key", (q) => q.eq("topicId", topic._id).eq("lang", lang).eq("kind", "lesson"))
-          .collect();
+          .withIndex("by_topic_lang_kind_htmlStorageId", (q) =>
+            q.eq("topicId", topic._id).eq("lang", lang).eq("kind", "lesson").gt("htmlStorageId", undefined),
+          )
+          .take(2000);
         const live = new Set(lessons.map((l) => l.key));
         for (const r of rows) if (r.htmlStorageId && live.has(r.key)) body.set(r.key, r.htmlStorageId);
       }
