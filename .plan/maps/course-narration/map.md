@@ -113,6 +113,24 @@ as Progress.
   `.narration/autopush.ps1 -Lang fr -Voices 1`. Evidence: 6 tests in
   `narrationText.test.ts`, typechecked; NOT walked in a browser, and no French
   upload had reached production when this was written.
+- **Afrikaans is narrated, 2026-12-03** (the owner's instruction), on the same
+  rule. One voice, Microsoft Edge's neural `af-ZA-WillemNeural` (male), the
+  first voice that is not Kokoro (Kokoro has no Afrikaans); the owner chose it
+  after hearing it in the Afrikaans ad's voice-over, knowing edge-tts sends the
+  course text to Microsoft. A recording's model now follows its voice:
+  `narrationModel()` gives `edge-tts` for an Edge `...Neural` id and
+  `kokoro-v1.0` for the rest, so every Kokoro recording stays current.
+  `speakable(text, "af")` says references in Afrikaans and spells out the
+  abbreviated book names; a sample showed Edge needs it (it read "16:13" as
+  "16 13", dropped the section sign, "&", "=", "+", "~" and the arrow silently,
+  and spelled "hfst" and "ens" letter by letter). On 2026-12-03 all 56 lessons
+  were edited (568,416 characters). Render: `read_aloud.py` in `.venv-edge`
+  (see the `scripts/narrate.ts` header), 10.05 h of audio in 37 minutes, 0
+  failed. Production accepted all 56 uploads that day, none refused (commit
+  `f41c999`). Evidence: tests in `lessonAudio.test.ts`, `narrationText.test.ts`
+  and `narrationDock.test.ts`, typechecked, and the first line of lesson 1
+  confirmed spoken by Edge's word boundaries; NOT listened to by a person and
+  NOT walked in a browser.
 - **George's recordings were purged from production on 2026-11-25** (3 rows, on
   the owner's yes). The rule below still holds for anything retired later.
 - **Retired recordings stay in storage until purged.** `npx convex run
