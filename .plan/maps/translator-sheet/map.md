@@ -27,6 +27,8 @@ so this is a pipeline effort: `spec.md` beside this file is the scope.
 - [01](tickets/01-prototype-the-manage-translators-tab.md): layout A (the data
   sheet table) plus the per-asset linking list from C; pasted links, not
   uploads; uploaded audio only; owner only; translator is the Edition's editor.
+- [02](tickets/02-build-the-translators-tab.md): built in `33b0fdd`, tested at
+  the Convex seam, not yet walked in a browser.
 
 ## Not yet specified
 
