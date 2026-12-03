@@ -102,7 +102,10 @@ the [reader-experience](../reader-experience/map.md) effort resumes.
   back plus an edition button that opens a sheet, over one underlined tab row of four
   iconed peers: Sharing (per edition), Users, Course settings, and a read-only
   Dashboard stats tab the operator added from prototype D3's rail. Desktop is the same
-  header over one centered column, no grid, no sidebar. The operator walked the
+  header over one centered column, no grid, no sidebar (widened on 2026-12-03 to a
+  1200px shell with per-tab desktop grids, tab and edition in the URL:
+  [translator-sheet 03](../translator-sheet/tickets/03-manage-route-uses-the-screen.md)).
+  The operator walked the
   interactive artifact through seven rounds; record and prototype in
   `assets/manage-shell.md`. The Answer names the `Editions.tsx` seams ticket 19 was
   waiting on; tickets 23 (Dashboard tab) and 24 (dashboard card) came out of it.

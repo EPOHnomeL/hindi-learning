@@ -29,6 +29,9 @@ so this is a pipeline effort: `spec.md` beside this file is the scope.
   uploads; uploaded audio only; owner only; translator is the Edition's editor.
 - [02](tickets/02-build-the-translators-tab.md): built in `33b0fdd`, tested at
   the Convex seam, not yet walked in a browser.
+- [03](tickets/03-manage-route-uses-the-screen.md): the whole Manage route
+  widened to a 1200px shell with desktop grids per tab, phone cards for the
+  sheet, a 14-row mission editor, and the tab and Edition in the URL.
 
 ## Not yet specified
 
