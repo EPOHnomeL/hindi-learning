@@ -3,7 +3,7 @@ import { convexTest } from "convex-test";
 import { expect, test } from "vitest";
 import { api, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
-import { NARRATION_MODEL, NARRATION_VOICES } from "./narrationVoices";
+import { NARRATION_MODEL, NARRATION_VOICES, narrationModel } from "./narrationVoices";
 import schema from "./schema";
 
 // **Who hears a narration, and what an upload may do to storage.**
@@ -741,4 +741,56 @@ test("an English holder never hears the Hindi recording, and the uploader lists 
   const en = await withSecret(() => t.query(api.lessonAudio.uploaded, { secret: SECRET, topicSlug: SLUG }));
   expect(hi).toEqual([{ lessonKey: "l1", voiceId: OMEGA, sourceStorageId: hiBody, chars: 500 }]);
   expect(en).toEqual([]);
+});
+
+// ---- Afrikaans, a Microsoft Edge voice (2026-12-03) ---------------------------
+//
+// The first voice that is not Kokoro. Its recordings carry Edge's model id, not
+// Kokoro's, and every Kokoro recording already made stays current.
+
+const WILLEM = "af-ZA-WillemNeural";
+
+async function afrikaansLearner(t: T) {
+  const owner = await user(t, "owner@example.com");
+  const topicId = await seedCourse(t, owner);
+  const afBody = await t.run(async (ctx) => {
+    const html = await ctx.storage.store(new Blob(["<p>Les een.</p>"], { type: "text/html" }));
+    await ctx.db.insert("translations", { topicId, lang: "af", kind: "lesson", key: "l1", htmlStorageId: html, sourceHash: "a1" });
+    return html;
+  });
+  const learner = await user(t, "afrikaans@example.com");
+  await t.run((ctx) => ctx.db.insert("shares", { topicId, viewerId: learner, lang: "af" }));
+  return { topicId, afBody, learner };
+}
+
+const uploadAf = (t: T, sourceStorageId: Id<"_storage">, storageId: Id<"_storage">) =>
+  withSecret(() =>
+    t.mutation(api.lessonAudio.saveUpload, {
+      secret: SECRET, topicSlug: SLUG, lessonKey: "l1", lang: "af", voiceId: WILLEM, sourceStorageId, storageId, chars: 300,
+    }),
+  );
+
+test("an Afrikaans holder hears the Edge recording, which carries Edge's model, not Kokoro's", async () => {
+  const t = convexTest(schema, modules);
+  const { afBody, learner } = await afrikaansLearner(t);
+  expect(await uploadAf(t, afBody, await mp3(t))).toEqual({ ok: true });
+  expect(await ask(asUser(t, learner))).toMatchObject({ eligible: true, voice: WILLEM, voices: [WILLEM] });
+  const row = await t.run((ctx) => ctx.db.query("lessonAudio").first());
+  expect(row).toMatchObject({ lang: "af", voiceId: WILLEM, modelId: narrationModel(WILLEM) });
+  expect(narrationModel(WILLEM)).not.toBe(NARRATION_MODEL);
+  expect(narrationModel(MICHAEL)).toBe(NARRATION_MODEL);
+});
+
+test("purgeRetired keeps the Edge and the Kokoro recordings, and retires the Edge voice under Kokoro's model", async () => {
+  const t = convexTest(schema, modules);
+  const { topicId, afBody } = await afrikaansLearner(t);
+  await seedRecording(t, topicId, "l1", MICHAEL);
+  expect(await uploadAf(t, afBody, await mp3(t, "willem"))).toEqual({ ok: true });
+  await t.run(async (ctx) => {
+    const storageId = await ctx.storage.store(new Blob(["wrong model"], { type: "audio/mpeg" }));
+    await ctx.db.insert("lessonAudio", {
+      topicId, lessonKey: "l1", lang: "af", voiceId: WILLEM, modelId: NARRATION_MODEL, sampleChars: 0, sourceStorageId: afBody, storageId, chars: 1,
+    });
+  });
+  expect(await t.mutation(internal.lessonAudio.purgeRetired, {})).toMatchObject({ retired: 1 });
 });

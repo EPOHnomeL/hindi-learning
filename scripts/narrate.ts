@@ -34,6 +34,13 @@
 //
 // once per voice in `narrationVoices(lang)` (convex/narrationVoices.ts). About one
 // minute of laptop time per minute of audio, and it skips files that exist.
+//
+// Afrikaans is not Kokoro (it has no Afrikaans) but a Microsoft Edge neural
+// voice, rendered over the internet by edge-tts, about 11x real time:
+//
+//   <read-aloud>\.venv-edge\Scripts\python.exe <read-aloud>\read_aloud.py ^
+//     .narration\prophetic-school.af\text ^
+//     --out .narration\prophetic-school.af\audio\af-ZA-WillemNeural --voice af-ZA-WillemNeural
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

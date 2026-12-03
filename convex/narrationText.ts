@@ -157,6 +157,7 @@ export function speakable(text: string, lang = "en"): string {
   if (lang === "hi") return speakableHindi(text);
   if (lang === "es") return speakableSpanish(text);
   if (lang === "fr") return speakableFrench(text);
+  if (lang === "af") return speakableAfrikaans(text);
   return tidyLines(
     text
       // The authored cross-reference shorthand, in its paired forms, before the
@@ -302,6 +303,61 @@ function speakableFrench(text: string): string {
       .replace(/([?!.]), puis /g, "$1 Puis ")
       .replace(new RegExp(EN_DASH, "g"), "-")
       .replace(/‑/g, "-"),
+  );
+}
+
+// The Afrikaans Edition, for the patterns counted in prophetic-school's 56 edited
+// Afrikaans lessons on 2026-12-03 (421 chapter-and-verse references, 692 middle
+// dots, 604 "bl." page marks, 588 "L7" lesson marks, 82 arrows, 57 tildes). Read
+// by Microsoft Edge's af-ZA-WillemNeural, not Kokoro, which does some reading of
+// its own but not enough: sampled that day, it said "16:13" as "16 13", dropped
+// the section sign, "&", "=", "+", "~" and the arrow without a sound, said "L 7",
+// spelled "hfst" and "ens" letter by letter, and gave no audio for "______".
+// Same ponytail as the Spanish: a hyphen between digits is a range.
+const AF_BOOKS: Readonly<Record<string, string>> = {
+  Ef: "Efesiërs", Fil: "Filippense", Gal: "Galasiërs", Gen: "Genesis", Hand: "Handelinge", Heb: "Hebreërs",
+  Jak: "Jakobus", Jes: "Jesaja", Joh: "Johannes", Jos: "Josua", Kor: "Korintiërs", Matt: "Matteus", Mk: "Markus",
+  Num: "Numeri", Pet: "Petrus", Rom: "Romeine", Sam: "Samuel", Tess: "Tessalonisense", Tim: "Timoteus",
+};
+
+function speakableAfrikaans(text: string): string {
+  return tidyLines(
+    text
+      .replace(/\*+/g, "")
+      .replace(/\[([^\]\n]*)\]/g, "$1")
+      // Abbreviated book names before a chapter, "1 Kor 14:13", "Hand. 2:13".
+      .replace(new RegExp(`\\b(${Object.keys(AF_BOOKS).join("|")})\\b\\.?\\s*(?=\\d)`, "g"), (_, b: string) => `${AF_BOOKS[b]} `)
+      .replace(/\bvgl\.\s*/g, "vergelyk ")
+      .replace(/\bens\.(?=\s+\p{Ll})/gu, "ensovoorts")
+      .replace(/\bens\./g, "ensovoorts.")
+      .replace(/\bhfst\.\s*/g, "hoofstuk ")
+      .replace(/\bvs\b\.?/g, "teenoor")
+      .replace(new RegExp(`\\bL(\\d+)\\s*${RANGE}\\s*L?(\\d+)\\b`, "g"), "Lesse $1 tot $2")
+      .replace(/\bL(\d+)\/L?(\d+)\b/g, "Les $1 of $2")
+      .replace(new RegExp(`§\\s*(\\d+)\\s*${RANGE}\\s*§?\\s*(\\d+)`, "g"), "afdelings $1 tot $2")
+      .replace(new RegExp(`(\\d+):(\\d+)\\s*${RANGE}\\s*(\\d+)`, "g"), "$1, verse $2 tot $3")
+      .replace(/(\d+):(\d+)/g, "$1, vers $2")
+      // "bl." is bladsy, "ble." bladsye; a single "bl." before a range is plural too.
+      .replace(new RegExp(`\\b(?:bl|p)\\.\\s*(?=\\d+\\s*${RANGE}\\s*\\d)`, "g"), "bladsye ")
+      .replace(/\b(?:ble|pp)\.\s*/g, "bladsye ")
+      .replace(/\b(?:bl|p)\.\s*(?=\d)/g, "bladsy ")
+      .replace(new RegExp(`(\\d)\\s*${RANGE}\\s*(\\d)`, "g"), "$1 tot $2")
+      .replace(/[^\S\n]*~\s*(\d+)\s*min\b/g, " ongeveer $1 minute")
+      .replace(/[^\S\n]*~[^\S\n]*/g, " ongeveer ")
+      .replace(/_{3,}/g, "leë spasie")
+      .replace(/ = /g, " is gelyk aan ")
+      .replace(/ \+ /g, " plus ")
+      .replace(/[^\S\n]*&[^\S\n]*/g, " en ")
+      // A quoted English title's "and/or".
+      .replace(/\band\/or\b/g, "and or")
+      .replace(/ \/ /g, ", ")
+      .replace(/([\p{L}\d])\/(?=[\p{L}\d])/gu, "$1 of ")
+      .replace(/\bL(\d+)\b/g, "Les $1")
+      .replace(/§\s*/g, "afdeling ")
+      .replace(/[^\S\n]*·[^\S\n]*/g, ". ")
+      .replace(/[^\S\n]*→[^\S\n]*/g, ", dan ")
+      .replace(/([?!.]), dan /g, "$1 Dan ")
+      .replace(new RegExp(EN_DASH, "g"), "-"),
   );
 }
 

@@ -41,7 +41,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
 import { assertAdmin } from "./adminSecret";
 import { lessonLocked, liveLesson, type EditionAccess } from "./edition";
-import { NARRATION_MODEL, isNarrationVoice, narrationVoices } from "./narrationVoices";
+import { isNarrationVoice, narrationModel, narrationVoices } from "./narrationVoices";
 import { SOURCE_LANG } from "./sourceLang";
 import { resolveReaderEdition, topicBySlug } from "./topicAccess";
 
@@ -50,7 +50,7 @@ import { resolveReaderEdition, topicBySlug } from "./topicAccess";
 // on voice and model both, which is how they stop being served the moment this
 // deploys and how `purgeRetired` finds them.
 export function isCurrent(row: Doc<"lessonAudio">): boolean {
-  return isNarrationVoice(row.voiceId, row.lang) && row.modelId === NARRATION_MODEL && row.sampleChars === 0;
+  return isNarrationVoice(row.voiceId, row.lang) && row.modelId === narrationModel(row.voiceId) && row.sampleChars === 0;
 }
 
 // Every row for one lesson in one Edition, whatever made it. A lesson has
@@ -312,7 +312,7 @@ export const saveUpload = mutation({
           .eq("lessonKey", lessonKey)
           .eq("lang", edition)
           .eq("voiceId", voiceId)
-          .eq("modelId", NARRATION_MODEL)
+          .eq("modelId", narrationModel(voiceId))
           .eq("sampleChars", 0),
       )
       .take(10);
@@ -327,7 +327,7 @@ export const saveUpload = mutation({
       lessonKey,
       lang: edition,
       voiceId,
-      modelId: NARRATION_MODEL,
+      modelId: narrationModel(voiceId),
       sampleChars: 0,
       sourceStorageId,
       storageId,

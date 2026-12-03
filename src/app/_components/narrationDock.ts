@@ -141,8 +141,10 @@ export function voiceLabel(
 ): string {
   const region = NARRATION_VOICE_REGION[voice];
   if (region) return t(region);
-  if (voice[1] === "m") return t("narrationVoiceMale");
-  if (voice[1] === "f") return t("narrationVoiceFemale");
+  // Only a Kokoro id ("am_michael") carries the sex letter; an Edge id does not.
+  const kokoro = /^[a-z]([mf])_/.exec(voice);
+  if (kokoro?.[1] === "m") return t("narrationVoiceMale");
+  if (kokoro?.[1] === "f") return t("narrationVoiceFemale");
   return voice;
 }
 

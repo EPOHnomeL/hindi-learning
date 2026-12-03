@@ -355,6 +355,69 @@ describe("speakable in French", () => {
   });
 });
 
+describe("speakable in Afrikaans", () => {
+  // Every case is a pattern counted in the edited prophetic-school Afrikaans
+  // Edition on 2026-12-03. Edge's af-ZA-WillemNeural reads "16:13" as "16 13",
+  // silently drops the section sign, "&", "=", "+", "~" and the arrow, says "L 7",
+  // spells "hfst" and "ens" letter by letter, and returns no audio for "______".
+  const EN = String.fromCharCode(0x2013);
+  const DOT = String.fromCharCode(0x00b7);
+  const ARROW = String.fromCharCode(0x2192);
+  const SECTION = String.fromCharCode(0x00a7);
+
+  it("says chapter and verse in Afrikaans, and the abbreviated book names in full", () => {
+    expect(speakable("Johannes 16:13", "af")).toBe("Johannes 16, vers 13");
+    expect(speakable(`Markus 16:15${EN}20 en Johannes 3:1-21`, "af")).toBe(
+      "Markus 16, verse 15 tot 20 en Johannes 3, verse 1 tot 21",
+    );
+    expect(speakable("(1 Kor 14:13, Hand. 2:13, Rom 8)", "af")).toBe(
+      "(1 Korintiërs 14, vers 13, Handelinge 2, vers 13, Romeine 8)",
+    );
+  });
+
+  it("says lessons, pages, chapters and sections in Afrikaans", () => {
+    expect(speakable(`(L5${EN}13) en (L30${EN}L33) en Lesse 1${EN}4`, "af")).toBe(
+      "(Lesse 5 tot 13) en (Lesse 30 tot 33) en Lesse 1 tot 4",
+    );
+    expect(speakable("(L7/L1) en Les 35/36 en (L7)", "af")).toBe("(Les 7 of 1) en Les 35 of 36 en (Les 7)");
+    expect(speakable(`(bl. 22), ble. 41${EN}42, bl. 45${EN}49, p. 70, pp. 91${EN}93`, "af")).toBe(
+      "(bladsy 22), bladsye 41 tot 42, bladsye 45 tot 49, bladsy 70, bladsye 91 tot 93",
+    );
+    expect(speakable("Prophetic Ministry, hfst. 8", "af")).toBe("Prophetic Ministry, hoofstuk 8");
+    expect(speakable(`(sien ${SECTION}3) en ${SECTION}1${EN}${SECTION}6`, "af")).toBe("(sien afdeling 3) en afdelings 1 tot 6");
+  });
+
+  it("says approximations, blanks, sums, ampersands, slashes and abbreviations in Afrikaans", () => {
+    expect(speakable("'n daaglikse luisterpraktyk ~10 min", "af")).toBe("'n daaglikse luisterpraktyk ongeveer 10 minute");
+    expect(speakable(`Gee jouself ~60${EN}90 sekondes`, "af")).toBe("Gee jouself ongeveer 60 tot 90 sekondes");
+    expect(speakable("\"______\" en ___", "af")).toBe("\"leë spasie\" en leë spasie");
+    expect(speakable("Gesag = Toerekenbaarheid + Verantwoordelikheid", "af")).toBe(
+      "Gesag is gelyk aan Toerekenbaarheid plus Verantwoordelikheid",
+    );
+    expect(speakable("ontvang & toets, Negative and/or Judgmental, L5 grens, Siba/Berseba, Gees / profetiese", "af")).toBe(
+      "ontvang en toets, Negative and or Judgmental, Les 5 grens, Siba of Berseba, Gees, profetiese",
+    );
+    expect(speakable("logos vs. rhema, geloof ens. as (vgl. Hand. 2:13)", "af")).toBe(
+      "logos teenoor rhema, geloof ensovoorts as (vergelyk Handelinge 2, vers 13)",
+    );
+  });
+
+  it("drops Markdown emphasis marks and editorial brackets", () => {
+    expect(speakable("vra *hoe* om judge[s] en \"lei [Hy] jou\"", "af")).toBe("vra hoe om judges en \"lei Hy jou\"");
+  });
+
+  it("turns dots and arrows into Afrikaans pauses", () => {
+    expect(speakable(`Kursus ${DOT} bl. 29 ${DOT} Ou-Testament`, "af")).toBe("Kursus. bladsy 29. Ou-Testament");
+    expect(speakable(`vrede teenoor Sy wil ${ARROW} Bring dit`, "af")).toBe("vrede teenoor Sy wil, dan Bring dit");
+    expect(speakable(`Waar is self? ${ARROW} L2`, "af")).toBe("Waar is self? Dan Les 2");
+  });
+
+  it("never puts an English word into an Afrikaans script", () => {
+    const out = speakable(`Johannes 3:16 ${DOT} L5 ${DOT} bl. 2 ${DOT} ~10 min ${DOT} a/b ${DOT} ___ ${ARROW} x`, "af");
+    expect(out).not.toMatch(/\b(verse 16|Lesson|page|about|minutes|or|blank|then|Then|to)\b/);
+  });
+});
+
 describe("narrationFromHtml with browser whitespace", () => {
   it("reads a line break inside a paragraph as a space, and keeps paragraphs apart", () => {
     const html = "<p>हर एक\nसच्चे मसीही का।</p><p>दूसरा</p>";

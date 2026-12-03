@@ -2,7 +2,8 @@
 // module, no Convex functions registered here, so the reader, the server and the
 // operator CLI can all import the one list.)
 //
-// All are Kokoro voices (Kokoro-82M, Apache 2.0), rendered on the operator's own
+// Kokoro voices (Kokoro-82M, Apache 2.0) unless their language note says
+// otherwise, rendered on the operator's own
 // machine by `scripts/narrate.ts` and uploaded, never synthesized on demand. The
 // ids are Kokoro's own, because that is what the render tool is asked for by name.
 // Kokoro's second letter is the voice's sex (`m` or `f`), which is how the reader
@@ -16,13 +17,17 @@
 // Argentina (blind test of the same samples). Latin America is first, so it is the
 // default. French chosen by the owner on 2026-12-02: Kokoro ff_siwis, female, the
 // only French voice Kokoro has, so a French learner gets no voice choice (the
-// reader hides the picker for a one-voice cast). A language with no entry is not
+// reader hides the picker for a one-voice cast). Afrikaans chosen by the owner on
+// 2026-12-03 after hearing it in the Afrikaans ad: Microsoft Edge's neural
+// af-ZA-WillemNeural (male), the first voice that is not Kokoro, which has no
+// Afrikaans. Its id is Edge's own, rendered by edge-tts (`read_aloud.py`). A language with no entry is not
 // narrated. The FIRST entry is what a learner hears before they have picked.
 export const NARRATION_VOICES_BY_LANG: Readonly<Record<string, readonly string[]>> = {
   en: ["am_michael", "bf_emma"],
   hi: ["hm_omega", "hf_alpha"],
   es: ["em_alex", "em_santa"],
   fr: ["ff_siwis"],
+  af: ["af-ZA-WillemNeural"],
 };
 
 // A cast whose voices differ by accent, not sex, is labelled by region. The value
@@ -43,6 +48,15 @@ export function narrationVoices(lang: string): readonly string[] {
 // Part of every recording's identity in `lessonAudio`, beside the voice: a later
 // model would be a different recording of the same lesson, not the same one.
 export const NARRATION_MODEL = "kokoro-v1.0";
+
+// The model a voice is rendered by. An Edge neural voice ("...Neural") is Edge's;
+// every other voice is Kokoro's, so every Kokoro recording already made keeps
+// its model and stays current.
+export const EDGE_MODEL = "edge-tts";
+
+export function narrationModel(voiceId: string): string {
+  return voiceId.endsWith("Neural") ? EDGE_MODEL : NARRATION_MODEL;
+}
 
 export function isNarrationVoice(v: string | undefined | null, lang = "en"): v is string {
   return narrationVoices(lang).includes(v ?? "");
