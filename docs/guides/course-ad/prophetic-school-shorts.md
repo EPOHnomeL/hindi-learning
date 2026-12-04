@@ -27,8 +27,23 @@ Build: `brag-output/prophetic-school-shorts/work/`.
   teacher Q&A off) with the YWAM Potch palette read from prod (`tenantTheme.getTheme`).
   Then it plays in an iframe that is scrolled and tapped frame by frame. The quiz tap
   clicks the real option, and the lesson's own script shows the real feedback.
+- Motion (second cut, 2026-12-04, the owner asked for more): each headline arrives word
+  by word, and the phone slides up and settles in. The camera pushes in on whatever is
+  tapped (play, the cog, the speed chip, the quiz answer) and then drifts slowly. A gold
+  progress line runs along the top. On the closing card, the logo spins in, "First
+  lesson free" pops and pulses, and the URL's underline draws itself.
+- **Spoken captions:** the narrator's words show under the phone, a few at a time, with
+  the word being spoken lit in gold, so a Short works with the sound off. A word's
+  timing is its share of the line (letters, plus a pause at a comma or full stop)
+  spread over the line's real length. The words come from `work/vo-text/`. The
+  lesson's own recordings get no captions, because their words are already in the
+  phone.
 - The voice-over is Kokoro `am_michael`, the course's own English narrator. It's local
-  and free, with no paid TTS. Every Short but "free" ends on "Your first lesson is free."
+  and free, with no paid TTS. **Anyone can record a line instead:** the script is
+  [prophetic-school-shorts-voiceover.md](prophetic-school-shorts-voiceover.md), and a
+  take saved as `work/vo-human/<name>.<any audio type>` replaces that one line. Its
+  silence at each end is trimmed, and the Short is re-timed to its length. The build
+  prints which lines are recorded and which are Kokoro. Every Short but "free" ends on "Your first lesson is free."
   The three lesson previews have no narrator line before the lesson; the lesson's own
   recording speaks.
 - No dashes on screen or in the VO. In the lesson, a dash between two numbers (a verse
@@ -38,16 +53,16 @@ Build: `brag-output/prophetic-school-shorts/work/`.
 
 | # | id | Title for YouTube | Length | What it shows |
 |---|---|---|---|---|
-| 1 | voice | Choose the narrator voice | 31.0 s | Play pressed in lesson 1, the dock rises, the male recording plays, the cog, Female picked, the female recording carries on |
-| 2 | speed | Listen at your own speed | 25.2 s | The speed chip stepped 1x, 1.1x, 1.25x, 1.33x, 1.5x (all in `SPEEDS`); the recording speeds up to 1.5x |
-| 3 | quiz | Four questions in every lesson | 14.9 s | Lesson 1's first quiz: the right answer tapped, its feedback, then a scroll to question 4 |
-| 4 | scripture | Scripture in every lesson | 15.7 s | John 16:13 with its highlighted words, section 1, Luke 11:13 |
-| 5 | practice | One practice in every lesson | 14.3 s | Section 6 "Your win" and the "Do this once before your next lesson" box |
-| 6 | lessons | 56 lessons, about 10 minutes each | 14.5 s | The 56 real lesson titles drifting by, a mark for each of the two voices |
-| 7 | free | Your first lesson is free | 14.1 s | Lesson 1 in the phone; R100, pay once, keep it forever |
-| 8 | langs | Now in five languages | 15.6 s | The course title in each published Edition: English, Afrikaans, Malagasy, Nederlands, Español |
-| 9 | peek1 | Lesson 1: You were made to hear | 38.4 s | Recording 100.3 to 132.5 s: section 1 and Luke 11:13 |
-| 10 | peek2 | Lesson 1: How to hear the Holy Spirit | 44.2 s | Recording 235.2 to 273.2 s: the seven steps and "The key is step 5" |
+| 1 | voice | Choose the narrator voice | 30.8 s | Play pressed in lesson 1, the dock rises, the male recording plays, the cog, Female picked, the female recording carries on |
+| 2 | speed | Listen at your own speed | 25.1 s | The speed chip stepped 1x, 1.1x, 1.25x, 1.33x, 1.5x (all in `SPEEDS`); the recording speeds up to 1.5x |
+| 3 | quiz | Four questions in every lesson | 14.8 s | Lesson 1's first quiz: the right answer tapped, its feedback, then a scroll to question 4 |
+| 4 | scripture | Scripture in every lesson | 15.6 s | John 16:13 with its highlighted words, section 1, Luke 11:13 |
+| 5 | practice | One practice in every lesson | 14.1 s | Section 6 "Your win" and the "Do this once before your next lesson" box |
+| 6 | lessons | 56 lessons, about 10 minutes each | 14.3 s | The 56 real lesson titles drifting by, a mark for each of the two voices |
+| 7 | free | Your first lesson is free | 14.0 s | Lesson 1 in the phone; R100, pay once, keep it forever |
+| 8 | langs | Now in five languages | 15.4 s | The course title in each published Edition: English, Afrikaans, Malagasy, Nederlands, Español |
+| 9 | peek1 | Lesson 1: You were made to hear | 38.3 s | Recording 100.3 to 132.5 s: section 1 and Luke 11:13 |
+| 10 | peek2 | Lesson 1: How to hear the Holy Spirit | 44.1 s | Recording 235.2 to 273.2 s: the seven steps and "The key is step 5" |
 | 11 | peek3 | Lesson 1: Three checks | 31.7 s | Recording 347.4 to 372.95 s: the three checks and "speaks in peace" |
 
 Previews cut at the recording's own pauses (`silencedetect`), checked against a word-timed
@@ -81,8 +96,9 @@ transcript (faster-whisper `small.en`, `work/l1-words.json`).
 
 1. From the repo root, refresh lesson 1 and prices: `pnpm tsx brag-output/prophetic-school-standard/work/fetch-edition.ts en`.
 2. Rebuild the phone's lesson with today's palette: `pnpm tsx brag-output/prophetic-school-shorts/work/srcdoc.ts`.
-3. Narrator lines are `work/vo-text/<id>-<n>.txt` and `end.txt`; render them with Kokoro `read_aloud_kokoro.py <vo-text> --out <vo> --voice am_michael`.
-4. From `work/`: `node render.cjs <id> [<id> ...]` builds, renders and mixes each one into `../en/`, about 5 minutes each.
+3. Narrator lines are `work/vo-text/<id>-<n>.txt` and `end.txt`; render them with Kokoro `read_aloud_kokoro.py <vo-text> --out <vo> --voice am_michael`, or drop recordings into `work/vo-human/`.
+4. After changing a line, run `node script-md.cjs` in `work/` to regenerate the voice-over script.
+5. From `work/`: `node render.cjs <id> [<id> ...]` builds, renders and mixes each one into `../en/`, about 5 minutes each.
 
 `build.cjs` stops when a fact drifts: 56 lessons, all narrated, the English price
 R100, the voice labels, the speed range, and every quoted lesson sentence.
