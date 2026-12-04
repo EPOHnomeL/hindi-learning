@@ -9,7 +9,8 @@ Malagasy (every published Edition, plus French and Hindi, which are not publishe
 The Spanish ad of 2026-12-02 is replaced by the Spanish ad built here.
 
 Build: `brag-output/prophetic-school-standard/work/` (gitignored), one config per
-language. See **Rebuild** at the end.
+language. See **Rebuild** at the end. The vertical YouTube Shorts made from this standard
+are in [prophetic-school-shorts.md](prophetic-school-shorts.md).
 
 ## Format
 
