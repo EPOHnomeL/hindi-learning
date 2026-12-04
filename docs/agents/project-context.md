@@ -347,6 +347,13 @@ this section is the current state.
     CONVEX_DEPLOY_KEY"* and answers for **dev**, which reads exactly like a prod
     answer.
 
+    **Superseded, verified 2026-12-04:** the key in `.env.local` is now a **prod**
+    key (see the 2026-09-14 correction near the top of this file), so a bare
+    `pnpm exec convex run ...` in the main checkout reaches **prod**
+    (`capable-barracuda-769`); `pnpm exec convex dashboard --no-open` printed that
+    deployment, and `lessonMinutesBackfill:run` was applied to prod that way. Check
+    with `dashboard --no-open` before any run; the paragraphs below predate the change.
+
     **Correction, 2026-09-07: `.env.local` does NOT hold `PROD_CONVEX_DEPLOY_KEY`.**
     This paragraph used to give this recipe:
 
