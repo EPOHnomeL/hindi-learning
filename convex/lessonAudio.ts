@@ -63,6 +63,15 @@ async function rowsFor(ctx: QueryCtx, topicId: Id<"topics">, lessonKey: string, 
     .take(50);
 }
 
+// The lessons of one Edition that have a recording a learner can play, for the
+// table of contents to mark with an audio icon. One indexed read for the whole
+// course (bounded like `held` below), not one per lesson. Only today's
+// recordings count (`isCurrent`), so a retired pilot sample never lights an icon.
+export async function narratedLessonKeys(ctx: QueryCtx, topicId: Id<"topics">, lang: string): Promise<Set<string>> {
+  const rows = await ctx.db.query("lessonAudio").withIndex("by_lesson", (q) => q.eq("topicId", topicId)).take(2000);
+  return new Set(rows.filter((r) => r.lang === lang && isCurrent(r)).map((r) => r.lessonKey));
+}
+
 /**
  * The body a recording of this lesson in `lang` must have been made from, or
  * null when that Edition's lesson is not narrated. The source Edition reads the

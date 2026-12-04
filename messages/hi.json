@@ -156,7 +156,13 @@
     "lessonCount": "{count, plural, one {# पाठ} other {# पाठ}}",
     "start": "पाठ {seq} शुरू करें",
     "home": "{brand} से और",
-    "dismiss": "बंद करें"
+    "dismiss": "बंद करें",
+    "seeInside": "अंदर क्या है देखें",
+    "inside": "आप क्या सीखेंगे",
+    "back": "वापस",
+    "lessonsAndTime": "{count, plural, one {# पाठ} other {# पाठ}} · लगभग {minutes} मिनट",
+    "minutes": "{count} मिनट",
+    "audioVersion": "ऑडियो संस्करण"
   },
   "Resource": {
     "openRawFile": "रॉ फ़ाइल खोलें",

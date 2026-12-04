@@ -1328,7 +1328,7 @@ export function NarrationDock({
         // `motion-reduce:transition-none` (fluid-interface 05): the dock never
         // hides, it only rides above or below the tab bar's 4.75rem, so reduced
         // motion gets a jump rather than a cross-fade that would blink it away.
-        className={`chrome chrome--card fixed inset-x-0 bottom-0 z-20 shadow-lg transition-transform duration-300 motion-reduce:transition-none md:sticky md:z-auto md:mt-2 md:translate-y-0 md:rounded-t-xl md:border-x md:border-line ${
+        className={`chrome chrome--card chrome--solid fixed inset-x-0 bottom-0 z-20 shadow-lg transition-transform duration-300 motion-reduce:transition-none md:sticky md:z-auto md:mt-2 md:translate-y-0 md:rounded-t-xl md:border-x md:border-line ${
           navHidden || !tabBar ? "translate-y-0" : "-translate-y-[4.75rem]"
         }`}
       >
@@ -1422,7 +1422,7 @@ export function NarrationDock({
                   picking ? "bg-hi text-accent" : "text-soft"
                 }`}
               >
-                <Icon name="settings" className="h-5 w-5" />
+                <Icon name="voices" className="h-5 w-5" />
               </button>
               {picking && (
                 // Opens upward: the dock sits at the foot of the screen. `end-0`

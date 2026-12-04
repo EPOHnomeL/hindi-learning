@@ -214,7 +214,13 @@
     "lessonCount": "{count, plural, one {# lesson} other {# lessons}}",
     "start": "Start Lesson {seq}",
     "home": "More from {brand}",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "seeInside": "See what’s inside",
+    "inside": "What you will cover",
+    "back": "Back",
+    "lessonsAndTime": "{count, plural, one {# lesson} other {# lessons}} · about {minutes} min",
+    "minutes": "{count} min",
+    "audioVersion": "Audio version"
   },
   "Resource": {
     "openRawFile": "Open the raw file",

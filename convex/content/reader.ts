@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { query, type QueryCtx } from "../_generated/server";
 import type { Doc, Id } from "../_generated/dataModel";
+import { narratedLessonKeys } from "../lessonAudio";
 import { buildPaywall, paywallValidator, heldLangs, lessonsToc, loadEdition, readLesson, readReference, referencesToc } from "../edition";
 import { getEditableTopic, resolveReaderEdition, topicBySlug } from "../topicAccess";
 import { SOURCE_LANG } from "../sourceLang";
@@ -229,7 +230,13 @@ export const listLessons = query({
     const served = await resolveReaderEdition(ctx, topicSlug, lang);
     if (!served) return [];
     const { topic, lang: effLang, level } = served;
-    return await lessonsToc(ctx, topic, await loadEdition(ctx, topic, effLang).map(["lesson"]), level);
+    return await lessonsToc(
+      ctx,
+      topic,
+      await loadEdition(ctx, topic, effLang).map(["lesson"]),
+      level,
+      await narratedLessonKeys(ctx, topic._id, effLang),
+    );
   },
 });
 

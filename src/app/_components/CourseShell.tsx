@@ -180,7 +180,7 @@ export function CourseShell({ slug, children }: { slug: string; children: React.
             one row at 360px (two 34px icon buttons, a 200px-capped title). */}
         <header
           // Reduced motion (fluid-interface 05): a cross-fade rather than a slide.
-          className={`chrome chrome--top sticky top-0 z-30 flex h-12 shrink-0 items-center gap-3 px-3 transition-transform duration-300 motion-reduce:translate-y-0 motion-reduce:transition-opacity md:hidden ${
+          className={`chrome chrome--top chrome--solid sticky top-0 z-30 flex h-12 shrink-0 items-center gap-3 px-3 transition-transform duration-300 motion-reduce:translate-y-0 motion-reduce:transition-opacity md:hidden ${
             navHidden ? "-translate-y-full motion-reduce:pointer-events-none motion-reduce:opacity-0" : "translate-y-0"
           }`}
         >
@@ -376,6 +376,7 @@ export function CourseShell({ slug, children }: { slug: string; children: React.
               course={header.title}
               lessonCount={lessons?.length ?? 0}
               mission={header.mission}
+              lessons={lessons?.map((l) => ({ seq: l.seq, title: l.title, minutes: l.minutes, hasAudio: l.hasAudio }))}
               next={startLesson && { seq: startLesson.seq, title: startLesson.title, href: withLang(`/courses/${slug}/lessons/${startLesson.key}`, lang) }}
               homeHref="/"
               onDismiss={dismiss}

@@ -289,7 +289,11 @@ export async function lessonsToc(
   topic: Doc<"topics">,
   snap: EditionSnapshot,
   level: EditionAccess,
-): Promise<Array<{ key: string; seq: number; title: string; locked: boolean }>> {
+  // The lesson keys that have a playable recording in this Edition's language
+  // (`narratedLessonKeys`, passed in because lessonAudio.ts imports this file).
+  // Omitted by a caller that does not show the audio mark: every `hasAudio` is false.
+  narrated?: ReadonlySet<string>,
+): Promise<Array<{ key: string; seq: number; title: string; locked: boolean; minutes: number | null; hasAudio: boolean }>> {
   const lessons = await ctx.db
     .query("lessons")
     .withIndex("by_topic_seq", (q) => q.eq("topicId", topic._id))
@@ -302,6 +306,9 @@ export async function lessonsToc(
         seq: l.seq,
         title: snap.lessonTitle(l),
         locked: await lessonLocked(ctx, topic._id, level, l.key),
+        // Estimated reading time (`readingMinutes`), null until counted.
+        minutes: l.minutes ?? null,
+        hasAudio: narrated?.has(l.key) ?? false,
       })),
   );
 }

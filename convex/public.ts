@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { query, type QueryCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
+import { narratedLessonKeys } from "./lessonAudio";
 import { buildPaywall, editionAccessLevel, editionPrice, lessonsToc, paywallValidator, loadEdition, readLesson, readReference, referencesToc, type EditionAccess } from "./edition";
 import { freePublishedLangs, publishedLangs } from "./publishedEditions";
 import { fullCourseOffer, fullCourseValidator } from "./fullCourse";
@@ -186,7 +187,18 @@ export const publicCourse = query({
       tenantSlug: v.union(v.string(), v.null()),
       // `locked` is the server's paygate verdict per item (architecture-deepening
       // /03) — the Guest's nav reads it rather than re-deriving it from `paywall`.
-      lessons: v.array(v.object({ key: v.string(), seq: v.number(), title: v.string(), locked: v.boolean() })),
+      lessons: v.array(
+        v.object({
+          key: v.string(),
+          seq: v.number(),
+          title: v.string(),
+          locked: v.boolean(),
+          // Estimated reading minutes (null until counted) and whether a playable
+          // recording exists in this Edition: the welcome preview shows both.
+          minutes: v.union(v.number(), v.null()),
+          hasAudio: v.boolean(),
+        }),
+      ),
       references: v.array(v.object({ key: v.string(), title: v.string(), locked: v.boolean() })),
       resources: v.array(
         v.object({
@@ -259,7 +271,7 @@ export const publicCourse = query({
     // The table of contents uses the shared TOC projections (edition-deepening/04);
     // the resources/progress/questions full-mirror below stays Guest-only, behind
     // the explicit output allowlist (anonymous, public-internet-facing).
-    const lessons = await lessonsToc(ctx, topic, m, level);
+    const lessons = await lessonsToc(ctx, topic, m, level, await narratedLessonKeys(ctx, topic._id, lang));
     const references = await referencesToc(ctx, topic, m, level);
 
     const resources = await Promise.all(

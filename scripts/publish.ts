@@ -15,6 +15,7 @@ import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { shuffleQuizOptions } from "../convex/quizShuffle";
 import { unresolvableAnswerKeys } from "../convex/quizGate";
+import { readingMinutes } from "../convex/readingMinutes";
 import { convexUrl, ownerEmail, publishSecret, topicArg } from "./_env";
 
 const PROD = process.argv.includes("--prod");
@@ -132,6 +133,7 @@ for (const f of filesIn(`${base}/lessons`, ".html")) {
     title: titleFrom(html),
     storageId,
     supersedes: supersedesFrom(html),
+    minutes: readingMinutes(html) ?? undefined,
   });
   console.log(`lesson     ${key} — ${result.status}`);
 }

@@ -154,7 +154,7 @@ export function PublicCourseShell({
       <div className="flex min-h-dvh flex-col md:h-screen md:flex-row md:overflow-hidden">
         <header
           // Reduced motion (fluid-interface 05): a cross-fade rather than a slide.
-          className={`chrome chrome--top sticky top-0 z-30 flex h-12 shrink-0 items-center gap-3 px-3 transition-transform duration-300 motion-reduce:translate-y-0 motion-reduce:transition-opacity md:hidden ${
+          className={`chrome chrome--top chrome--solid sticky top-0 z-30 flex h-12 shrink-0 items-center gap-3 px-3 transition-transform duration-300 motion-reduce:translate-y-0 motion-reduce:transition-opacity md:hidden ${
             navHidden ? "-translate-y-full motion-reduce:pointer-events-none motion-reduce:opacity-0" : "translate-y-0"
           }`}
         >
@@ -295,6 +295,7 @@ export function PublicCourseShell({
               course={course.title}
               lessonCount={course.lessons.length}
               mission={course.mission}
+              lessons={course.lessons.map((l) => ({ seq: l.seq, title: l.title, minutes: l.minutes, hasAudio: l.hasAudio }))}
               next={startLesson && { seq: startLesson.seq, title: startLesson.title, href: guestHref(src, `/lessons/${startLesson.key}`) }}
               homeHref={homeHref}
               onDismiss={dismiss}
