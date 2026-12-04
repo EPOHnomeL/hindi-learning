@@ -305,6 +305,27 @@ so the build shrinks any title over 48 characters to fit (60px here).
 Published is prod `publishedEditions` (fi is unpublished and has no ad). Prod prices are
 `market.editionPricing`; the ad price is `priceRule` in `cfg.cjs`. Recordings are prod `lessonAudio` rows for the topic.
 
+## On YouTube (2026-12-04)
+
+The owner uploaded all seven ads to the existing YWAM Potch channel (ywampotch@gmail.com)
+and sent these links on 2026-12-04. The plan was Public for en, es, nl, af and mg and
+Unlisted for fr and hi, because those two Editions are unpublished. The visibility was
+not checked on YouTube itself. Each link is also the Edition's Ad link on the Manage
+route's Translators tab (`editionLinks.adUrl`).
+
+| | YouTube | Planned visibility |
+|---|---|---|
+| English | https://youtu.be/u6Xu-5lD5Vo | Public |
+| Spanish | https://youtu.be/-T2It9W8USs | Public |
+| Dutch | https://youtu.be/EC9ODu-aVlA | Public |
+| Afrikaans | https://youtu.be/mNok_DQRYiA | Public |
+| Malagasy | https://youtu.be/SzofeAHoghk | Public |
+| French | https://youtu.be/FN4vOK4mYRs | Unlisted |
+| Hindi | https://youtu.be/15BB1BJE62I | Unlisted |
+
+On 2026-12-04 the channel could not put links in video descriptions, so a viewer gets the
+course URL from the ad itself (none for fr and hi).
+
 ## Honesty rules
 
 - Every number on screen is read from prod or the code by the build, which refuses to
