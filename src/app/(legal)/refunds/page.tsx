@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Refund & Cancellation Policy — My Course" };
+export const metadata: Metadata = {
+  title: "Refund & Cancellation Policy — My Course",
+  // Its own description and canonical (lighthouse 05). The host comes from the
+  // root layout's metadataBase, so a tenant's copy is canonical on the tenant.
+  description: "How refunds and cancellations work on My Course: once-off course purchases, the free first lesson, and when a refund applies.",
+  alternates: { canonical: "/refunds" },
+};
 
 // Refund & cancellation policy (PayFast compliance). Honest to the rail: digital
 // content, delivered instantly, once-off — all sales final; support owns problems.

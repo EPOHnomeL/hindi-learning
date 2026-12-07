@@ -12,6 +12,7 @@ import { RegisterServiceWorker } from "./_components/RegisterServiceWorker";
 import { PwaSplash } from "./_components/PwaSplash";
 import { headers } from "next/headers";
 import { getTenantSlug, getTenantView } from "~/lib/tenant-server";
+import { publicOrigin } from "~/lib/seo";
 import { buildTenantThemeCss } from "~/design/tokens";
 import { pwaThemeColor } from "~/lib/pwa";
 import { isDevanagari, isRtl, langDir } from "../../convex/languages";
@@ -21,9 +22,26 @@ import { isDevanagari, isRtl, langDir } from "../../convex/languages";
 // back to the shipped defaults on the bare domain / an unseeded host.
 export async function generateMetadata(): Promise<Metadata> {
   const tenant = await getTenantView();
+  const name = tenant?.displayName ?? "My Course";
+  const description = "Your courses — lessons grounded in reading.";
   return {
-    title: tenant?.displayName ?? "My Course",
-    description: "Your courses — lessons grounded in reading.",
+    title: name,
+    description,
+    // Lighthouse 05: relative canonicals and OG URLs resolve against the host the
+    // request came in on, so a tenant is its own canonical origin. No canonical is
+    // set here: it would be inherited by every app route. The four public pages
+    // each set their own.
+    metadataBase: new URL(publicOrigin((await headers()).get("host"))),
+    // A shared link unfurls with the tenant's name and its own app icon, which
+    // /app-icon already renders per host (and never from a webp, see pwa.ts).
+    openGraph: {
+      type: "website",
+      siteName: name,
+      title: name,
+      description,
+      images: [{ url: "/app-icon?size=512", width: 512, height: 512, alt: name }],
+    },
+    twitter: { card: "summary" },
     // The installable-app surface (ticket 01): the per-tenant manifest route and
     // the derived apple-touch-icon (iOS ignores manifest icons).
     manifest: "/manifest.webmanifest",

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import HomePage from "./HomePage";
 
@@ -9,6 +10,10 @@ import HomePage from "./HomePage";
 // old skeleton-then-Landing path, which is what every visitor got before.
 // The names are Convex Auth's: `__Host-` prefixed except on localhost.
 const SESSION_COOKIES = ["__convexAuthJWT", "__convexAuthRefreshToken"];
+
+// The landing page's canonical (lighthouse 05), resolved against the request's host
+// by the root layout's metadataBase. Only the public pages set one.
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function Page() {
   const jar = await cookies();

@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Privacy Policy — My Course" };
+export const metadata: Metadata = {
+  title: "Privacy Policy — My Course",
+  // Its own description and canonical (lighthouse 05). The host comes from the
+  // root layout's metadataBase, so a tenant's copy is canonical on the tenant.
+  description: "What My Course collects about you, what it is used for, who it is shared with, and your rights over it.",
+  alternates: { canonical: "/privacy" },
+};
 
 // Privacy policy (PayFast compliance / POPIA). Describes what the app actually
 // stores and the categories of processors that touch it — keep it truthful as

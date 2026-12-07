@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Terms & Conditions — My Course" };
+export const metadata: Metadata = {
+  title: "Terms & Conditions — My Course",
+  // Its own description and canonical (lighthouse 05). The host comes from the
+  // root layout's metadataBase, so a tenant's copy is canonical on the tenant.
+  description: "The terms for using My Course: accounts, courses, paid access, sellers and what happens when something goes wrong.",
+  alternates: { canonical: "/terms" },
+};
 
 // Terms & conditions (PayFast compliance). Plain-language and honest to how the
 // product actually works; the refund and privacy policies are separate pages.
