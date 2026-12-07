@@ -14,6 +14,13 @@ const config = {
   // Pin the workspace root — there is another pnpm-lock.yaml in the home dir,
   // and Next otherwise infers the wrong root for output file tracing.
   outputFileTracingRoot: import.meta.dirname,
+  // Resolve metadata before the <head> ships, for every user agent (lighthouse
+  // ticket 05, 2026-12-07). Next 15 otherwise streams an async generateMetadata
+  // into <body> for any UA not on its bot list, so the title and description sat
+  // at char ~11,700 of /terms, after </head>, and Lighthouse scored "no meta
+  // description" on all four public URLs. The root generateMetadata only awaits
+  // the tenant lookup the layout already awaits, so this costs no extra trip.
+  htmlLimitedBots: /.*/,
   experimental: {
     // Reuse a visited page's RSC payload for five minutes (2026-09-21). Every
     // route here is dynamic (the root layout reads headers() for the tenant), and
