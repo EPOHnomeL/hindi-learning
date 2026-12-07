@@ -9,3 +9,6 @@ Carried over from the fs2 chief-of-staff session of 2026-12-07 (`C:\Code\Fuelswi
 - 2026-12-07: He signs off every push to `main` (it deploys production) and every merge.
 
 Related: [goal.md](goal.md), [threads.md](threads.md).
+
+- 2026-12-07 (12:00, relayed from Jonathan's "Work Queue Serial Execution Update" thread `811412a1-050d-4f8b-81f0-689fd419360e`; the `/work-queue` skill changed to match): **attention budget shared across projects.** Two live projects, one "Do this now" per project, three sidebar threads per project. Chiefs of staff coordinate through `C:\Users\lemon\Desktop\Admin\Obsidian Vault\Work\09-Command-Center\Work-Queue-Board.md`; this thread rewrites only the hindi-learning row, on every queue change.
+- 2026-12-07 (same source): the flow page has two rows only, the queue and the every-step loop; step detail lives in [threads.md](threads.md). A thread's number equals its queue position; a parked thread is renamed "Parked: <topic>". Threads open one step at a time (current or next). When the current step is agent-busy, "Do this now" is the next actionable step here, else the other live project's from the board. Supersedes the 2026-12-07 line above about numbering only.

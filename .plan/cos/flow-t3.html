@@ -18,20 +18,10 @@
   .wait { fill: var(--secondary); stroke: var(--muted-foreground); stroke-width: 1.2; stroke-dasharray: 5 4; }
   .ln { stroke: var(--muted-foreground); stroke-width: 1.6; fill: none; }
   .lnP { stroke: var(--primary); stroke-width: 1.6; fill: none; }
-  .cards { display: grid; gap: 10px; margin-top: 14px; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
-  .card.cur { border-color: var(--primary); }
-  .head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; font-weight: 600; }
-  .n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--secondary); font-size: 13px; }
-  .cur .n { background: var(--primary); color: var(--primary-foreground); }
-  .mins { margin-left: auto; font-weight: 400; font-size: 13px; color: var(--muted-foreground); }
-  .card p { margin: 6px 0 0; font-size: 14px; }
-  .card p b { font-weight: 600; }
-  .legend { font-size: 12px; color: var(--muted-foreground); margin-top: 8px; }
 </style>
 <div class="title">How the work flows</div>
 <div class="diagram">
-<svg viewBox="0 0 700 430" role="img" aria-label="Queue: 1 deploy, 2 Lighthouse on production, 3 English voices. Every step loops: agent works, you decide, agent continues, settle.">
+<svg viewBox="0 0 700 290" role="img" aria-label="Queue: 1 deploy done, 2 Lighthouse now, 3 English voices waiting on Andrew's render. Every step loops: agent works, you decide, settle.">
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted-foreground)"/></marker>
     <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--primary)"/></marker>
@@ -44,11 +34,11 @@
 
   <rect class="now" x="245" y="26" width="210" height="62" rx="8"/>
   <text class="lbl on" x="350" y="52" text-anchor="middle">2. Lighthouse</text>
-  <text class="sub on" x="350" y="71" text-anchor="middle">sign in once, score production</text>
+  <text class="sub on" x="350" y="71" text-anchor="middle">sign in, walk /, PostHog call</text>
 
   <rect class="wait" x="490" y="26" width="210" height="62" rx="8"/>
   <text class="lbl" x="595" y="52" text-anchor="middle">3. English voices</text>
-  <text class="sub" x="595" y="71" text-anchor="middle">Andrew 23/56, about 2h left</text>
+  <text class="sub" x="595" y="71" text-anchor="middle">push yes when Andrew is done</text>
 
   <line class="ln" x1="210" y1="57" x2="243" y2="57" marker-end="url(#a)"/>
   <line class="ln" x1="455" y1="57" x2="488" y2="57" marker-end="url(#a)"/>
@@ -76,44 +66,7 @@
   <path class="lnP" d="M420,212 L420,240 L75,240 L75,210" marker-end="url(#ap)"/>
   <text class="gate" x="248" y="234" text-anchor="middle">no: agent carries on with your answer</text>
 
-  <text class="sec" x="0" y="282">THE DEPLOY GATE (EVERY PUSH TO MAIN SHIPS PRODUCTION)</text>
-  <rect class="agent" x="0" y="298" width="150" height="62" rx="8"/>
-  <text class="lbl" x="75" y="324" text-anchor="middle">Your push yes</text>
-  <text class="sub" x="75" y="342" text-anchor="middle">done, 82d3149 live</text>
-
-  <rect class="agent" x="185" y="298" width="150" height="62" rx="8"/>
-  <text class="lbl" x="260" y="324" text-anchor="middle">Vercel builds</text>
-  <text class="sub" x="260" y="342" text-anchor="middle">done, 57 chunks mapped</text>
-
-  <rect class="need" x="370" y="298" width="150" height="62" rx="8"/>
-  <text class="lbl" x="445" y="324" text-anchor="middle">You sign in once</text>
-  <text class="sub" x="445" y="342" text-anchor="middle">check / as a learner</text>
-
-  <rect class="agent" x="555" y="298" width="145" height="62" rx="8"/>
-  <text class="lbl" x="627" y="324" text-anchor="middle">Agent measures</text>
-  <text class="sub" x="627" y="342" text-anchor="middle">Lighthouse on prod</text>
-
-  <line class="ln" x1="150" y1="329" x2="183" y2="329" marker-end="url(#a)"/>
-  <line class="ln" x1="335" y1="329" x2="368" y2="329" marker-end="url(#a)"/>
-  <line class="ln" x1="520" y1="329" x2="553" y2="329" marker-end="url(#a)"/>
-  <text class="sub" x="0" y="392">Step 3 passes this gate a second time: commit the voice switch, your push yes, then upload 144 recordings.</text>
-  <text class="sub" x="0" y="414">Filled = do this now. Outlined in the main colour = needs you. Green outline = agent work. Dashed = waiting, nothing for you yet.</text>
+  <text class="sub" x="0" y="280">Filled = do this now. Main-colour outline = needs you. Green outline = agent work or done. Dashed = waiting.</text>
 </svg>
-</div>
-<div class="cards">
-  <div class="card">
-    <div class="head"><span class="n">1</span>Deploy: done and settled<span class="mins">0 min</span></div>
-    <p>Pushed and live (82d3149). Source maps upload on every build. Skew Protection dropped: it needs Vercel Pro; the 5-minute reload cooldown covers old tabs.</p>
-  </div>
-  <div class="card cur">
-    <div class="head"><span class="n">2</span>Lighthouse: measure production<span class="mins">about 10 min</span></div>
-    <p><b>Waiting on:</b> after the deploy, sign in on production and open <code>/</code>; you should see the skeleton, then the Dashboard. Then one call: if <code>/</code> scores under 90, delay PostHog replay, surveys and chat on public pages until idle?</p>
-    <p><b>Done when:</b> production is scored and tickets 02 and 05 get their Answer.</p>
-  </div>
-  <div class="card">
-    <div class="head"><span class="n">3</span>English voices: Andrew render, then upload<span class="mins">about 5 min, in about 2h</span></div>
-    <p><b>Waiting on:</b> nothing yet. When Andrew finishes, a second push yes for the voice switch. If he is still crawling, choose: wait, or try <code>en-US-AndrewNeural</code> from a sample.</p>
-    <p><b>Done when:</b> all 144 recordings are uploaded and the English videos are rebuilt.</p>
-  </div>
 </div>
 </body></html>
