@@ -290,9 +290,13 @@ this section is the current state.
   Week 1 retention was 6 of 27, in line with the prior cohort. Check the entry path
   and host mix of the cohort before reading a rate as product behaviour.
 - **Session Replay is on and recording** (enabled PostHog-side, not in code).
-  Learner sessions are being recorded. `/privacy` does say so (checked
-  2026-12-07): its "When something breaks" item describes a record of what the
-  page was doing, with typed input masked. Keep the two in step.
+  Every visit on every page is recorded (project 264778, verified 2026-12-07):
+  no sampling, no URL blocklist, so /admin and checkout are recorded too;
+  `maskAllInputs` only, so page text is NOT masked; console logs on; 30-day
+  retention. Until 2026-12-07 `/privacy` understated this as a record kept "when
+  something breaks"; `45a43ab` rewrote it as "Recordings of your visits" with an
+  email objection route and an honest "no in-app opt-out yet". Change a replay
+  setting in PostHog and the page changes with it.
 - **Self-driving was switched on 2026-09-03**: four scouts, error/health/support
   signal sources, inbox at
   <https://eu.posthog.com/project/264778/inbox>. It can open PRs at $15 flat each,
