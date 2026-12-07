@@ -88,3 +88,25 @@ ticket only after his reaction, never on a description of the code.
 
 The owner has looked at the variants and picked one, the picker is built to match,
 and he has pressed it on a lesson recorded in both voices.
+
+## Answer
+
+Walked in a browser on 2026-12-07, in the owner's own signed-in session on
+production (`ywampotch.my-course.app`), at the owner's request and with the owner at the
+screen. Lesson 1 of `prophetic-school`, "Learning to Listen", English Edition:
+
+- Play started the narration dock (0:00 / 9:12). The voice button in the dock
+  opened a "Narrator voice" menu with two entries, **Male** (ticked) and
+  **Female**.
+- Picking Female swapped the recording while playing: the track length changed
+  from 9:12 to 7:51 (a different mp3 fetched from Convex storage), playback
+  continued from the same share of the lesson rather than restarting, and
+  `localStorage` `hindi:narrationVoice` became `bf_emma`.
+
+So the picker shipped as built (`e74ad29`, icon `b7a0931`, speed chip
+`df29691`) and works end to end on a two-voice lesson. The variant step was
+never run as a separate prototype: the owner accepted the built picker by using
+it rather than by choosing between variants, and asked for this to be closed on
+that walk. One follow-up worth a look, not a blocker: the labels read "Male" and
+"Female" rather than the voice names (Michael, Emma) the original instruction
+used.
