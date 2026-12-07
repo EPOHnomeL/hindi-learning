@@ -31,6 +31,10 @@ _Avoid_: Course, subject, workspace (in user-facing language)
 A single **language rendering** of a Topic — the pair (Topic × language) and the **unit of access**. English is the implicit *source* Edition (no stored translation rows); every other language is a projection held in the `translations` table, produced by the translate [[Routine]] once a course is **completed**, and served with a per-item fallback to the English source when a translation is missing. A [[Share]] and a [[Public link]] each grant one Edition; the owner holds English plus every *ready* Edition. [[Progress]] and [[Certificate]]s stay per-Topic, not per-Edition. Only offered for languages in the picker (`convex/languages.ts`).
 _Avoid_: Translation (that is one item's rendering, not the whole language), version, variant, locale (as a separate term)
 
+**Live (Edition)**:
+An [[Edition]] that is listed (published in the site catalogue), has its **Public link** on, or is priced. Any one of the three is enough: a priced Edition is buyable by its address even when unlisted, because checkout ignores the publish row. The manage header shows **Live** for a live Edition and **Publish** otherwise, and both open the guided Publish dialog, which sets all of it for one Edition in one atomic write (`catalogue.publishEdition`, [ADR 0038](docs/adr/0038-guided-publish-is-one-atomic-mutation.md); added 2026-12-07).
+_Avoid_: Published (that is the listed half only), public (that is the link half only)
+
 **Reference**:
 A durable, compressed cheat-sheet (glossary, syntax, key facts) the learner returns to repeatedly. Unlike a Lesson it is mutable — Claude Code revises it in place as understanding deepens; the current version always wins. Captures nothing.
 _Avoid_: Cheat-sheet, doc, note (in schema/user-facing language)
