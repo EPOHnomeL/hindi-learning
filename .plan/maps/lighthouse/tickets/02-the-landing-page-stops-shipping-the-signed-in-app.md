@@ -64,9 +64,15 @@ on a quiet host scored 80 and 81. Signed-in path walked 2026-12-07 in the human'
 existing session, production `e35c7d9`): with the session cookie the server sent
 skeleton HTML and no Landing, and a reload ended on the Dashboard with all 35 course
 cards and no Landing in the page. The 8 console entries of that load were not read.
-Still owed: a bespoke tenant landing walked, the offline swap walked, and the call on
-deferring PostHog's replay, surveys and chat on public pages, which is the likely
-remaining step to 90.
+PostHog deferral decided by the agent on the human's delegation and built 2026-12-07
+(`3170958`): on the four public paths PostHog starts at the first interaction or 5 s
+after load. Checked on production: no PostHog request in the first 3 s, PostHog loads on
+a scroll, and untouched it starts 5.1 s after load; none of 20 Lighthouse runs fetched it.
+Mobile on production `3170958` (`../assets/2026-12-07-posthog/`): `/` 67 median (50 to
+85), `/terms` 82, `/privacy` 89, `/refunds` 83, on a host whose CPU benchmark sat mostly
+under 1,200; the quiet runs scored 85 on `/` and 99 on `/privacy`. `/` LCP holds at 3.5
+to 3.6 s in Lantern's simulation, so `/` is not shown at 90 on this machine. Still owed:
+a bespoke tenant landing walked, the offline swap walked, and a quiet-hardware reading.
 
 ## Done when
 
