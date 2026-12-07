@@ -1,6 +1,8 @@
 ---
 type: task
 blocked_by: [01]
+claimed_by: claude-lighthouse-04-step5
+claimed_at: 2026-12-07T12:53:46+02:00
 ---
 # Accessibility to 100 on the four public routes
 
