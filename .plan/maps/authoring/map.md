@@ -51,8 +51,11 @@ how it is *translated* is `translation-and-locales`.
   Ticket [01](tickets/01-direct-course-editing.md) must be re-read against what
   shipped before it is grilled, or it will re-decide settled things.
 - **The video rail is already decided, elsewhere.** Mux is the product-wide video
-  rail, and recording that ADR is
-  [technical-foundation/15](../technical-foundation/tickets/15-adr-mux-as-the-video-rail.md).
+  rail, and recording that ADR was
+  [technical-foundation/15](../technical-foundation/tickets/15-adr-mux-as-the-video-rail.md),
+  resolved 2026-09-03 as
+  [ADR 0033](../../../docs/adr/0033-mux-is-the-product-wide-video-rail.md). Mux was
+  still not provisioned on 2026-12-07 (no `mux` dependency).
   Ticket [06](tickets/06-video-and-audio-integration.md) is the merged product scope
   above it, not the rail choice; do not reopen the rail here.
 - **Deletion's consumer is unblocked (2026-09-21).**
@@ -99,11 +102,13 @@ One edge.
 
 ```
 04 reader-visibility gate  ->  05 share with the company
-
-frontier (6):  01 02 04 06 07 08
-blocked   (1):  05
-resolved  (1):  03
 ```
+
+<!-- The frontier/blocked/resolved counts that stood here were removed 2026-12-07:
+     status is derived by chartr, never written into the map. -->
+
+- **08 overlaps ui-overhaul 20** (noted 2026-12-07): that ticket's Todo also
+  restores the Editor's Details door. Cross-map, so prose and not an edge.
 
 - **04 to 05**: 05 is the share entry point *plus* the refusal to distribute a draft.
   There is nothing to refuse until draft exists, and 04 is what mints it.
@@ -155,6 +160,9 @@ before it is grilled.
   intent, and both sit downstream of 06's media policy. Bodies:
   [assets/deferred/course-trailer.md](assets/deferred/course-trailer.md),
   [assets/deferred/course-audio.md](assets/deferred/course-audio.md).
+  (2026-12-07: narration of the lesson text, a different thing from the podcast,
+  shipped under [course-narration](../course-narration/map.md), which also reads
+  `course-audio.md` for its own open questions.)
   `clears-with: 06`
 - **Book screenshots and direct references as lesson media.** The ticket's own
   question was whether 06 already covers it. Body:

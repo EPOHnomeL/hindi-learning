@@ -9,6 +9,23 @@ blocked_by: []
 
 **Where it stands:** partial — AUTHORING contract + CAPTURE.json + deterministic setup shipped (df62360, a6c8c75); lean materialiseTopic digest, source-cache reuse, and curriculum outline remain
 
+**Updated 2026-12-07** (verified by reading the code). The three remaining items
+are still outstanding, and the measurement this ticket waits on now exists:
+
+- **Measurement is available.** A Routine run records the tokens it reports
+  spending (commit `e6d8657`, 2026-09-04) with a per-Topic aggregate for the
+  operator (`acb431d`), built by
+  [Cost instrumentation](../../technical-foundation/tickets/12-cost-instrumentation.md),
+  resolved 2026-09-04. A before/after can be taken from it.
+- **Lean digest: not built.** Since the blob migration `materialiseTopic`
+  (`convex/routine.ts`, `collectTopicContext`) returns a signed `htmlUrl` per
+  non-superseded lesson instead of the HTML, and `scripts/materialise.ts` fetches
+  every one of them (the `for (const l of ctx.lessons)` loop), so per-run context
+  still grows with course length. The line numbers in the 2026-07-10 comment
+  below have moved.
+- **No curriculum field** on `topics` in `convex/schema.ts`, and **no cross-run
+  source cache** (Resources are still added only by users or the operator).
+
 Priority: **high** — sits **above** the remaining `topic-sharing` / backlog
 `ready-for-agent` items. Every run pays this tax; it compounds as Topics and
 lessons grow, and it directly bounds Claude spend (issue 08's concern).
@@ -114,12 +131,14 @@ later run is cheap and consistent:
 - [ ] `materialiseTopic` returns a lean digest by default (latest lesson HTML
   only; older bodies on demand); prior-lesson context no longer scales O(all
   lessons) in tokens.
-- [ ] The routine reads a single authoring contract instead of rediscovering
-  conventions across ≥6 files each run.
+- [x] The routine reads a single authoring contract instead of rediscovering
+  conventions across ≥6 files each run. (`.agents/skills/teach/AUTHORING.md`,
+  commit `df62360`; `docs/routine-prompt.md` step 6 points at it.)
 - [ ] Verified primary sources discovered during a run are persisted as Topic
   Resources and reused (not re-fetched) on the next run.
-- [ ] The routine no longer runs `review:prod` as a separate step, and skips the
-  reply phase when there are no open questions.
+- [x] The routine no longer runs `review:prod` as a separate step, and skips the
+  reply phase when there are no open questions. (`docs/routine-prompt.md` step 5,
+  commit `a6c8c75`.)
 - [ ] Deps are pre-installed by setup; no run performs a manual install.
 - [ ] No regression in grounding/quality: lessons still cite verified sources and
   follow the captured-quiz markup; `pnpm run typecheck` + `pnpm test` green.

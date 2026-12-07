@@ -17,6 +17,23 @@ documents, not video/audio playback — left un-merged.)
 
 ---
 
+**Updated 2026-12-07** (verified by reading the code; this note covers the whole merged
+body below):
+
+- **The Mux ADR is written.** [ADR 0033](../../../../docs/adr/0033-mux-is-the-product-wide-video-rail.md)
+  (commit `31c8520`, 2026-09-03) records Mux as the rail, so the "ADR is owed by
+  media-generation/04" wording further down is done. Mux is still **not provisioned**:
+  no `mux` in `package.json`, and the ADR itself says so.
+- **Upload inputs still take PDF and Markdown only**, at moved lines
+  (`CourseShell.tsx:491`, `Dashboard.tsx:994`). Images are accepted only by the emblem
+  uploads (`Certificate.tsx`, `AdminPanel.tsx`), as `png/jpeg/webp`.
+- **Nothing YouTube-aware exists** in `convex/` or `src/` beyond a schema mention.
+- **Audio of the lesson text itself shipped elsewhere.** Lesson narration (recorded
+  mp3s per lesson, voice and Edition) is the
+  [course-narration](../../course-narration/map.md) map, built 2026-09-18 to
+  2026-12-03. It answers none of the video facets here and is not to be re-decided in
+  this ticket.
+
 ## Why
 
 The Resource pipeline is already media-agnostic — blob + sha256 dedupe

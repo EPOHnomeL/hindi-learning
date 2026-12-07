@@ -9,6 +9,33 @@ blocked_by: []
 
 **Where it stands:** needs-triage (to-scope — captured 2026-07-08; not built)
 
+**Updated 2026-12-07** (verified by reading the code; the "not built" above and
+parts of the 2026-07-10 comment are stale). Read this before grilling, so the
+session does not re-decide shipped things:
+
+- **Already shipped:** in-place prose editing of source Lessons (`editLesson`) and
+  References (`editReference`); a translated Edition's title and mission in place
+  (`translate.editEditionText`, commit `a2cb844`, 2026-07-13), its Lessons
+  (`editTranslatedLesson`) and its References (`editTranslatedReference`, commit
+  `f3ab514`, 2026-08-31), so the two Example fixes below no longer need a full
+  re-translate; renaming a Lesson or Reference in the editor view (same commit);
+  renaming a Resource from the reader sidebar (`resources.renameResource`, commit
+  `023580c`, 2026-09-21); deleting a Lesson (`deleteLesson`) and a whole course
+  (`deleteTopic`, ticket 03). The AI-assisted counterpart this ticket links as
+  "issue 01" is now the deferred note
+  `../assets/deferred/ai-assisted-course-editing.md`.
+- **Course settings moved.** `CourseSettings.tsx` is rendered only by the manage
+  route's Course settings tab (`/courses/<slug>/manage`, since 2026-09-08), not
+  from a dashboard kebab.
+- **Still not built, from the 2026-07-10 list:** reordering Lessons (no resequence
+  mutation in `convex/`); changing a quiz's structure (`editLesson` still refuses
+  a save that changes quiz-marker counts, `convex/content/authoring.ts`); an
+  owner removing a Resource (only the operator's PUBLISH_SECRET-guarded
+  `removeResourceAdmin` exists).
+- **The review/approve gate** is partly answered elsewhere: publishing now exists
+  per Edition (`publishedEditions`, ADR 0024), but Lessons still go live to
+  holders as authored. See ticket 04.
+
 Vocabulary: [`CONTEXT.md`](../../../../CONTEXT.md) (Topic, Lesson, Reference, Mission, Resource, Frontier). Relates to [ADR 0003](../../../../docs/adr/0003-immutable-lessons-mutable-references.md) (immutable Lessons, mutable References). The **AI-assisted** counterpart is [issue 01](01-ai-assisted-course-editing.md) — this is the hands-on, direct-manipulation path.
 
 ## Want

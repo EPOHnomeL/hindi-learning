@@ -39,6 +39,18 @@ half is the one that reads as "nothing exists":
   References with no publish check whatsoever, exactly as the 2026-07-10 comment described. An
   unpublished Edition is unlisted, not unreadable.
 
+**Updated 2026-12-07** (verified by reading the code): "the only reader of it is the
+catalogue helper at `convex/lib.ts`" is no longer true; `convex/lib.ts` is gone. The
+listing helpers moved to `convex/publishedEditions.ts` on 2026-09-08 (`publishedLangs`,
+`livePublishedLangs`, `freePublishedLangs`), and publishing now OPENS reading as well as
+listing: any signed-in account reads a free listed Edition (`freePublishedLangs` in
+`convex/grants.ts`), and the Guest slug entrance `/courses/<slug>` opens only for a
+published Edition (`convex/guestEntrance.ts`). What still holds is this ticket's point:
+a Public link token (`guestEditionFromToken` in `convex/public.ts`) and a Share serve an
+Edition with no publish check, so an unpublished Edition is still readable by link. The
+code now treats that as deliberate (the `joinable` comment in `convex/public.ts` names
+"a share link to an unlisted course"), which bears on question 2 below.
+
 **Consequence for whoever works this:** the ticket is now "extend the existing Edition-grain
 publish state to gate the Share and Guest read seams", not "invent a visibility state". Two
 questions the acceptance criteria below do not answer, and should be answered first:

@@ -9,6 +9,17 @@ blocked_by: [04]
 
 **Where it stands:** open — sharing mechanisms exist, but draft-gating (needs issue 01) is not built
 
+**Updated 2026-12-07** (verified by reading the code). "Issue 01" below means this
+map's ticket 04 (the reader-visibility gate), per the move footer. Half of the entry
+point now exists under another name: the owner's `/courses/<slug>/manage` route opens
+on a **Sharing** tab (`src/app/_components/manage/SharingTab.tsx`, commit `f0d9c9f`,
+2026-08-27) that surfaces the Public link, email Shares and a QR code for the link
+(`ceee822`, 2026-09-03). There is still no "share with the company" wording, and
+still no draft-gating: `shareTopic`, `setTopicPublic` and `setEditionPublic` in
+`convex/shares.ts` check that an Edition is ready, not that it is published, and
+`convex/guestEntrance.ts` says the `/share/<token>` link "keeps working for every
+Edition that has one, published or not".
+
 Vocabulary: [`CONTEXT.md`](../../../../CONTEXT.md) (Share, Public link, Viewer, Guest, Topic). Spec: `../PRD.md`. Respects [ADR 0013](../../../../docs/adr/0013-public-link-shares.md) (Public link mint/revoke semantics).
 
 ## What to build
