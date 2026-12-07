@@ -25,7 +25,8 @@ things are true at once:
   `/prototype` for [06](tickets/06-the-client-hide-seam.md), `/tdd` + `/ponytail` for every
   build ticket. Four known tenants, so no speculative platform.
 - **Scope fixed by the user at charting (2026-09-01)**, requirements rather than open questions:
-  - **Tenant grain only.** Per-course switches (`topics.teacherQa`), per-seller grants
+  - **Tenant grain only.** Per-course switches (`topics.teacherQa`, and since 2026-12-02
+    `topics.certificates`), per-seller grants
     (`sellers.canSell`), and the deployment kill switch (`PAYFAST_MODE`) stay exactly as they
     are. This map states how a tenant flag *composes* with them; it does not retrofit them.
   - **Booleans only.** Valued per-tenant configuration (which app locales a tenant offers, a
@@ -65,6 +66,32 @@ things are true at once:
     `publishedEditions`), the manual EFT purchase rail (`convex/eft.ts`), the generation
     Routine, Resources, the emblem, the per-course manage Dashboard tab, the PWA install
     sheet, and the interest form.
+- **(Updated 2026-12-07: re-verified in the tree. Five of the pins above have moved since
+  charting; the rest still hold, and nothing on this map has been built.)**
+  - The gate runs at **six** call sites, not five: the five listed plus
+    `content/authoring.seedTopic` (`convex/content/authoring.ts:60`), which gates `seeding`
+    and has done since `9ffbb48` (2026-07-18). The flag count is unchanged: five required
+    booleans plus the optional `donations`.
+  - `getTheme` now lives in `convex/tenantTheme.ts` (`api.tenantTheme.getTheme`, moved in
+    `a0789bf`, 2026-09-04) and `setTenantFlags` in `convex/tenantFlags.ts`
+    (`api.tenantFlags.setTenantFlags`, moved in `b47a243`, 2026-09-04), beside
+    `assertTenantFlag` and a hand-written `DEFAULT_TENANT_FLAGS`. Behaviour is unchanged:
+    the query is still public, the write still sys-admin-only.
+  - A second client read of a flag exists: `src/lib/poster.ts` drops the poster's
+    "certificate on completion" point when `flags.certificates` is off (`120c1a4`,
+    2026-09-07). It trims copy rather than hiding an affordance, so `donations` is still the
+    only flag that hides a UI.
+  - Certificates gained a **per-course** switch, `topics.certificates` (absence means on,
+    owner-only via `certificates.setCourseCertificates`, read through `certificatesOn`;
+    `c60bd35`, 2026-12-02). Certificates is now double-gated exactly like Q&A. The per-course
+    grain stays out of scope here, but 01's grain rule has to cover it.
+  - Unflagged features shipped after charting and missing from the list above: narration
+    (uploaded Kokoro and Edge recordings and the player bar, `convex/lessonAudio.ts`), the
+    course poster (`120c1a4`, 2026-09-07), quiz export to Excel (`f96ea4a`, 2026-09-18), the
+    buyer and translator nudge emails (`convex/nudges.ts`, `311444b`, 2026-09-21), the Full
+    course card (`convex/fullCourse.ts`, `de26a48`, 2026-12-01), the Guest reader at
+    `/courses/<slug>` (`db5357c`, 2026-11-25), and the Manage route's Translators tab
+    (`convex/translatorSheet.ts`, `33b0fdd`, 2026-12-03).
 - Prod carries the real tenant accounts; dev only the two operator accounts. Data checks go
   through the `PUBLISH_SECRET`-guarded `pnpm *:prod` CLIs.
 

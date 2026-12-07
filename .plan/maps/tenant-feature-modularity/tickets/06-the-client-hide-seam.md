@@ -12,6 +12,12 @@ in the tree to reason from: `donations`. It hides two ways, both hand-rolled. Th
 `const ready = Boolean(slug && tenant?.flags.donations && config)` in `DonateSection.tsx`. Ten more
 switches hand-rolled the same way is ten more places to get the loading state wrong.
 
+(Updated 2026-12-07: there are now three hand-rolled reads, not two. `src/lib/poster.ts`
+reads `tenant?.flags.certificates ?? true` to decide the poster's certificate point, added
+in `120c1a4` on 2026-09-07. And the query is now `api.tenantTheme.getTheme`, moved out of
+`tenants.ts` on 2026-09-04 in `a0789bf`; `TenantContext` reads it through `useQueries`
+rather than `useQuery`, still client-side and still flash-tolerant.)
+
 **The flash is the real problem, and it is structural.** `TenantContext` resolves flags through a
 plain reactive `useQuery(api.tenants.getTheme)`, and its own comment says this is deliberate:
 *"the logo, brand name, and feature flags are flash-tolerant, so, unlike the no-flash palette baked

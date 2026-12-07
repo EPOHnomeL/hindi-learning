@@ -38,6 +38,15 @@ switch-or-not for each with a reason. The audit done at charting (2026-09-01):
 | Interest form and leads | nothing | **none** |
 | Sharing and invites | hardwired on by whitelabel ticket 04 | ruled out, it is the admission path |
 
+(Updated 2026-12-07: the table predates three months of shipping. Rows it lacks, each
+currently ungated at tenant grain: **narration** (uploaded recordings, the player bar, the
+voice picker; a cost switch if recordings are ever rendered on demand), the **course
+poster**, **quiz export to Excel**, the **buyer and translator nudge emails**, the **Full
+course card**, the **Guest reader at `/courses/<slug>`**, and the Manage route's
+**Translators tab**. And the Certificates row is now double-gated like Q&A: a per-course
+`topics.certificates` setting landed on 2026-12-02 in `c60bd35`, absence meaning on, the
+same shape as `teacherQa`. See the map's Notes for paths and commits.)
+
 **2. How they group.** Flat set with written dependency rules ("selling off implies both voucher
 switches read off"), or a real nested shape the storage knows about? Flat keeps `assertTenantFlag`
 as one string lookup and keeps the storage boring; nested makes the admin surface legible once
@@ -61,6 +70,7 @@ itself re-deriving them.
   answered for both storage and the gate.
 - A written rule says which grain owns a feature's switch, and how a tenant flag composes with the
   per-course, per-seller and deployment gates. The `qa` double-gate is resolved against that rule
-  explicitly, including which default wins.
+  explicitly, including which default wins, and so is the certificates double-gate
+  (`topics.certificates` plus `tenants.flags.certificates`, added 2026-12-02).
 - The Answer names the exact flag keys to be added, because [07](07-build-flag-storage.md) writes
   the schema straight from it.

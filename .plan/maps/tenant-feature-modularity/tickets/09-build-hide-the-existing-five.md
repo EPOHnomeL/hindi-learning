@@ -28,6 +28,23 @@ The affordances, found at charting (2026-09-01). Re-verify each before wiring, s
   already hides the same unit for a different reason, so reuse its seam rather than adding a second.
 - **`seeding`**: the New course card on the dashboard and any other entry into the seed flow.
 
+(Updated 2026-12-07: re-verified. The **Editions dialog this list names was already gone at
+charting**: it was replaced by the `/courses/[slug]/manage` route on 2026-08-27 in
+`f0d9c9f`. Where each affordance lives today:
+
+- `translations`: the add-a-language control is in `src/app/_components/manage/SharingTab.tsx`
+  (it calls `translate.startTranslation`). The language switcher's `editions.length > 1`
+  rule now sits at two sites, `CourseShell.tsx:301` and `manage/ManageShell.tsx:128`.
+- `publicLinks`: the public toggle is in `manage/SharingTab.tsx` (`setTopicPublic` /
+  `setEditionPublic`).
+- `certificates`: the claim surface is `src/app/_components/Certificate.tsx`. Since
+  `c60bd35` (2026-12-02) a per-course `topics.certificates` off already hides every claim
+  prompt by making nobody eligible, so the tenant flag is a second condition beside it.
+  The course poster already drops its certificate point when the tenant flag is off
+  (`src/lib/poster.ts`, `120c1a4`, 2026-09-07).
+- `seeding`: the New course entry is in `src/app/_components/Dashboard.tsx` (it calls
+  `content/authoring.seedTopic`).)
+
 ## Done when
 
 - [ ] Certificates: the Claim affordance is gone when the flag is off, and an already-claimed

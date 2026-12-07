@@ -16,6 +16,12 @@ validator in `convex/schema.ts`, the args object in `tenants.setTenantFlags`, an
 `AdminPanel.tsx` all list the keys by hand, and only `TenantFlag` is derived. Whatever 03 decided
 about that, honour it here rather than adding a fourth hand-maintained list.
 
+(Updated 2026-12-07: `setTenantFlags` now lives in `convex/tenantFlags.ts`, moved from
+`tenants.ts` on 2026-09-04 in `b47a243`. The same file holds `DEFAULT_TENANT_FLAGS`, the
+defaults a new tenant starts from, which also lists the five original keys by hand. So
+there are already **four** hand-maintained lists, not three: the validator, the
+`setTenantFlags` args, `FLAG_META`, and `DEFAULT_TENANT_FLAGS`.)
+
 If 03 chose required booleans, this ticket is a **widen-migrate-narrow** against a live prod
 deployment holding real tenant rows, not a single push. Sequence it as its own merges and use the
 `PUBLISH_SECRET`-guarded `pnpm *:prod` CLIs for the backfill; Convex validates data on push, so a
