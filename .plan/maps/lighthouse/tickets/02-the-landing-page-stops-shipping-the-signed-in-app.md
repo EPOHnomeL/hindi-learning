@@ -56,7 +56,7 @@ get right rather than guess:
 - First Load JS for `/` is materially lower than the 282 kB baseline, with the before
   and after numbers from `pnpm build` quoted in the Answer.
 - Lighthouse's "Reduce unused JavaScript" finding on `/` is gone or materially smaller,
-  and TBT has improved, measured with the 01 harness against a preview URL.
+  and TBT has improved, measured with the 01 harness against production (map Notes, 2026-12-07 ruling).
 - A signed-out load of `/` requests no Dashboard chunk. Verified in the network panel,
   not inferred from the import graph.
 - A signed-in load still lands on the Dashboard with no new visible wait after the

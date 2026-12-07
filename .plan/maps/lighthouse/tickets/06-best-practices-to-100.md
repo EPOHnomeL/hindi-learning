@@ -33,7 +33,7 @@ suggests will show up, read on 2026-09-21:
   outcome for this bullet, and better than a nonce pipeline nobody maintains.
 - **Source maps.** `withPostHogConfig` uploads browser source maps at build, gated on
   `POSTHOG_API_KEY` and `POSTHOG_PROJECT_ID` being present. Lighthouse has a "Missing
-  source maps for large first-party JavaScript" audit. Whether the preview deploy has
+  source maps for large first-party JavaScript" audit. Whether the production deploy has
   those secrets set decides whether this passes, and that is worth knowing either way.
 - **Third-party cookies and deprecated APIs.** PostHog is the only third party on the
   public path. Check what it sets and what it calls.
@@ -46,6 +46,12 @@ a cached `/`) is "the deploy-safety mechanism, not a preference", and that `VERS
 be bumped on any change to the file. **A Best Practices fix is not a reason to touch that
 file.** If one appears to be, it is a different ticket on `installable-app`.
 
+**Measured by 01 (2026-12-07): Best Practices is already 100 on all four URLs**, on
+every one of 40 runs. So none of the audits guessed at above fired, the CSP and source
+map audits included, at least not as scored failures. What this ticket still owes is
+its Done-when's walked claims: the console-open cold load of each URL, and the source
+map statement.
+
 ## Done when
 
 - The Best Practices category scores 100 on all four public URLs with the 01 harness, or
@@ -54,7 +60,7 @@ file.** If one appears to be, it is a different ticket on `installable-app`.
 - A signed-out cold load of each of the four URLs produces no console error and no failed
   request, walked with the console open. Any error found is fixed at its cause, not
   silenced.
-- The Answer states whether the preview deploy uploads source maps, and therefore whether
+- The Answer states whether the production deploy uploads source maps, and therefore whether
   that audit passes in the environment being scored.
 - `public/sw.js` is unchanged, or the Answer explains why it had to change and confirms
   `VERSION` was bumped.

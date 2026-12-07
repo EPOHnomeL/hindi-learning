@@ -26,9 +26,13 @@ What to get right rather than guess:
   and if the spread is wide, a hard per-run gate is the wrong instrument. The map's
   `## Not yet specified` patch names this as genuinely undecided, and this ticket is
   where it gets decided; whatever is chosen, say why in the Answer.
-- **Where it runs.** The score of record comes from a Vercel preview URL (charter ruling,
-  2026-09-21), so the check needs a deployed URL to exist before it can run. That
-  constrains the options: a pre-merge gate has to wait on the preview deploy.
+- **Where it runs.** The score of record comes from production, `https://www.my-course.app`
+  (the human's 2026-12-07 ruling, superseding the 2026-09-21 preview-URL ruling; see map
+  Notes), so the check needs a deployed URL to exist before it can run. A post-deploy or
+  scheduled run against production needs nothing new. A pre-merge gate on PRs would have
+  to score the preview deploy, which sits behind Vercel SSO and needs a
+  protection-bypass secret; deciding whether that is worth a standing credential is
+  this ticket's call.
 - **What it costs a contributor when it fires.** A failure has to name the URL, the
   category and the audit, or the next person just re-runs it and moves on. The report
   artefact matters as much as the pass or fail.

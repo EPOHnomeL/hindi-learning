@@ -41,6 +41,15 @@ What must **not** change: `/share/[token]`, `/certificate/[token]` and
 `referrer: "no-referrer"` deliberately (ADR 0013: the token is the credential). A
 sitemap must not list them, and a broad `Allow:` must not undo them.
 
+**Measured by 01 (2026-12-07), and it changes the first step.** SEO is 82 on `/` and 90
+on the legal pages, and `meta-description` fails on all four, even though the root
+`generateMetadata` does emit a description. The served HTML puts it, and the `<title>`,
+in `<body>`: on `/terms` the description sits at character 11,738 while `</head>` ends
+at 2,056, with a browser or a Googlebot user agent alike. The placement is measured; the
+cause is inferred: Next 15 streams metadata from an async `generateMetadata` into the
+body for any user agent not matched by `htmlLimitedBots`. Fix that first. `/robots.txt`
+is a 404 on production. `/` also fails `link-text` on one link to `/join`.
+
 ## Done when
 
 - The SEO category scores 100 on all four public URLs with the 01 harness, and the

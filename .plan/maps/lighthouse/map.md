@@ -9,8 +9,9 @@ score", after an investigation of the tree at `8d721a5`.
 ## Destination
 
 The four **ungated** URLs (`/` signed out, `/terms`, `/privacy`, `/refunds`) score in
-the green on all four Lighthouse categories against a Vercel preview deploy, and cannot
-silently fall back out.
+the green on all four Lighthouse categories against the production deploy
+(`https://www.my-course.app`, see the 2026-12-07 ruling in Notes), and cannot silently
+fall back out.
 
 Done when tickets 01 to 06 are resolved and 07 holds the floor they reached.
 
@@ -32,6 +33,13 @@ not: Lighthouse scores a Convex skeleton there, and that surface belongs to
     `next start`. Brotli, the CDN and the Vercel image optimizer only exist on the
     deploy, and a local build reads pessimistically enough that its absolute numbers
     would mislead.
+    **Superseded by the human on 2026-12-07:** the score of record comes from
+    **production**, `https://www.my-course.app` (the apex 308s to `www`). This repo
+    commits straight to `main` and every push deploys production, so a change in this
+    map never gets a preview to score; production has the Brotli, CDN and optimizer the
+    original ruling cared about. No Vercel protection-bypass secret is added: it would
+    be a standing credential for a run nobody needs today. If 07 wants a pre-merge
+    gate on PRs, that is where the secret gets decided.
   - **Authed surfaces are out of scope.** No cookie injection, no authenticated run.
 - **Nothing here is scored yet.** The findings in the tickets are structural facts read
   off the tree, not audit output. Ticket 01 exists to produce the first real score, and

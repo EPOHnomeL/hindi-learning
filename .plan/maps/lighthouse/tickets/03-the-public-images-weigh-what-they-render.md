@@ -14,7 +14,7 @@ pixels it draws.
 It does go through `next/image` with `fill` and a correct `sizes`
 (`src/app/_components/Landing.tsx:338`), and `next.config.js` sets no `images` config, so
 the Vercel optimizer is on and will serve a resized modern format. So the wire cost on a
-preview deploy is probably not 2.2 MB, and this ticket must not assume it is. What the
+deploy is probably not 2.2 MB, and this ticket must not assume it is. What the
 source weight does cost regardless:
 
 - the **first** request for each variant pays an optimizer cold miss on a 2.2 MB decode;
