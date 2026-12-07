@@ -1,0 +1,120 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); color: var(--foreground); }
+  .title { color: var(--primary); font-size: 18px; font-weight: 600; margin: 0 0 12px; }
+  .diagram { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: var(--font-sans); }
+  .lbl { font-size: 13px; font-weight: 600; fill: var(--foreground); }
+  .sub { font-size: 11.5px; fill: var(--muted-foreground); }
+  .on { fill: var(--primary-foreground); }
+  .sec { font-size: 11px; font-weight: 600; letter-spacing: .06em; fill: var(--muted-foreground); }
+  .gate { font-size: 11px; font-weight: 600; fill: var(--primary); }
+  .box { fill: var(--card); stroke: var(--border); stroke-width: 1.5; }
+  .need { fill: var(--card); stroke: var(--primary); stroke-width: 1.8; }
+  .now { fill: var(--primary); }
+  .agent { fill: var(--card); stroke: var(--success); stroke-width: 1.8; }
+  .wait { fill: var(--secondary); stroke: var(--muted-foreground); stroke-width: 1.2; stroke-dasharray: 5 4; }
+  .ln { stroke: var(--muted-foreground); stroke-width: 1.6; fill: none; }
+  .lnP { stroke: var(--primary); stroke-width: 1.6; fill: none; }
+  .cards { display: grid; gap: 10px; margin-top: 14px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+  .card.cur { border-color: var(--primary); }
+  .head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; font-weight: 600; }
+  .n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--secondary); font-size: 13px; }
+  .cur .n { background: var(--primary); color: var(--primary-foreground); }
+  .mins { margin-left: auto; font-weight: 400; font-size: 13px; color: var(--muted-foreground); }
+  .card p { margin: 6px 0 0; font-size: 14px; }
+  .card p b { font-weight: 600; }
+  .legend { font-size: 12px; color: var(--muted-foreground); margin-top: 8px; }
+</style>
+<div class="title">How the work flows</div>
+<div class="diagram">
+<svg viewBox="0 0 700 430" role="img" aria-label="Queue: 1 deploy, 2 Lighthouse on production, 3 English voices. Every step loops: agent works, you decide, agent continues, settle.">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted-foreground)"/></marker>
+    <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--primary)"/></marker>
+  </defs>
+
+  <text class="sec" x="0" y="14">THE QUEUE, IN ORDER (ONE AT A TIME)</text>
+  <rect class="now" x="0" y="26" width="210" height="62" rx="8"/>
+  <text class="lbl on" x="105" y="52" text-anchor="middle">1. Deploy</text>
+  <text class="sub on" x="105" y="71" text-anchor="middle">Skew Protection, push main</text>
+
+  <rect class="need" x="245" y="26" width="210" height="62" rx="8"/>
+  <text class="lbl" x="350" y="52" text-anchor="middle">2. Lighthouse</text>
+  <text class="sub" x="350" y="71" text-anchor="middle">sign in once, score production</text>
+
+  <rect class="wait" x="490" y="26" width="210" height="62" rx="8"/>
+  <text class="lbl" x="595" y="52" text-anchor="middle">3. English voices</text>
+  <text class="sub" x="595" y="71" text-anchor="middle">Andrew 23/56, about 2h left</text>
+
+  <line class="ln" x1="210" y1="57" x2="243" y2="57" marker-end="url(#a)"/>
+  <line class="ln" x1="455" y1="57" x2="488" y2="57" marker-end="url(#a)"/>
+
+  <text class="sec" x="0" y="128">EVERY STEP RUNS THIS LOOP</text>
+  <rect class="agent" x="0" y="146" width="150" height="62" rx="8"/>
+  <text class="lbl" x="75" y="172" text-anchor="middle">Agent works</text>
+  <text class="sub" x="75" y="190" text-anchor="middle">builds, renders, measures</text>
+
+  <rect class="need" x="185" y="146" width="150" height="62" rx="8"/>
+  <text class="lbl" x="260" y="172" text-anchor="middle">You decide</text>
+  <text class="sub" x="260" y="190" text-anchor="middle">one question, by number</text>
+
+  <polygon points="420,142 470,177 420,212 370,177" class="box"/>
+  <text class="lbl" x="420" y="182" text-anchor="middle">Done?</text>
+
+  <rect class="agent" x="520" y="146" width="180" height="62" rx="8"/>
+  <text class="lbl" x="610" y="172" text-anchor="middle">Settle thread</text>
+  <text class="sub" x="610" y="190" text-anchor="middle">leaves your list, next step</text>
+
+  <line class="ln" x1="150" y1="177" x2="183" y2="177" marker-end="url(#a)"/>
+  <line class="ln" x1="335" y1="177" x2="368" y2="177" marker-end="url(#a)"/>
+  <line class="ln" x1="470" y1="177" x2="518" y2="177" marker-end="url(#a)"/>
+  <text class="sub" x="494" y="170" text-anchor="middle">yes</text>
+  <path class="lnP" d="M420,212 L420,240 L75,240 L75,210" marker-end="url(#ap)"/>
+  <text class="gate" x="248" y="234" text-anchor="middle">no: agent carries on with your answer</text>
+
+  <text class="sec" x="0" y="282">THE DEPLOY GATE (EVERY PUSH TO MAIN SHIPS PRODUCTION)</text>
+  <rect class="need" x="0" y="298" width="150" height="62" rx="8"/>
+  <text class="lbl" x="75" y="324" text-anchor="middle">Your push yes</text>
+  <text class="sub" x="75" y="342" text-anchor="middle">5 commits waiting</text>
+
+  <rect class="agent" x="185" y="298" width="150" height="62" rx="8"/>
+  <text class="lbl" x="260" y="324" text-anchor="middle">Vercel builds</text>
+  <text class="sub" x="260" y="342" text-anchor="middle">+ PostHog source maps</text>
+
+  <rect class="need" x="370" y="298" width="150" height="62" rx="8"/>
+  <text class="lbl" x="445" y="324" text-anchor="middle">You sign in once</text>
+  <text class="sub" x="445" y="342" text-anchor="middle">check / as a learner</text>
+
+  <rect class="agent" x="555" y="298" width="145" height="62" rx="8"/>
+  <text class="lbl" x="627" y="324" text-anchor="middle">Agent measures</text>
+  <text class="sub" x="627" y="342" text-anchor="middle">Lighthouse on prod</text>
+
+  <line class="ln" x1="150" y1="329" x2="183" y2="329" marker-end="url(#a)"/>
+  <line class="ln" x1="335" y1="329" x2="368" y2="329" marker-end="url(#a)"/>
+  <line class="ln" x1="520" y1="329" x2="553" y2="329" marker-end="url(#a)"/>
+  <text class="sub" x="0" y="392">Step 3 passes this gate a second time: commit the voice switch, your push yes, then upload 144 recordings.</text>
+  <text class="sub" x="0" y="414">Filled = do this now. Outlined in the main colour = needs you. Green outline = agent work. Dashed = waiting, nothing for you yet.</text>
+</svg>
+</div>
+<div class="cards">
+  <div class="card cur">
+    <div class="head"><span class="n">1</span>Deploy: Skew Protection, then push main<span class="mins">about 5 min</span></div>
+    <p><b>Waiting on:</b> in Vercel, hindi-learning, Settings, Advanced, turn on Skew Protection (max age 1 day). Then tell the thread "push".</p>
+    <p><b>Done when:</b> the build log shows the PostHog source-map upload and Symbol sets in PostHog have real files.</p>
+  </div>
+  <div class="card">
+    <div class="head"><span class="n">2</span>Lighthouse: measure production<span class="mins">about 10 min</span></div>
+    <p><b>Waiting on:</b> after the deploy, sign in on production and open <code>/</code>; you should see the skeleton, then the Dashboard. Then one call: if <code>/</code> scores under 90, delay PostHog replay, surveys and chat on public pages until idle?</p>
+    <p><b>Done when:</b> production is scored and tickets 02 and 05 get their Answer.</p>
+  </div>
+  <div class="card">
+    <div class="head"><span class="n">3</span>English voices: Andrew render, then upload<span class="mins">about 5 min, in about 2h</span></div>
+    <p><b>Waiting on:</b> nothing yet. When Andrew finishes, a second push yes for the voice switch. If he is still crawling, choose: wait, or try <code>en-US-AndrewNeural</code> from a sample.</p>
+    <p><b>Done when:</b> all 144 recordings are uploaded and the English videos are rebuilt.</p>
+  </div>
+</div>
+</body></html>
