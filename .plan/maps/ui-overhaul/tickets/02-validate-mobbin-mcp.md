@@ -17,6 +17,12 @@ react to it. Target is the **Paygate** (`src/app/_components/Paygate.tsx`, 365
 lines): small enough to prototype whole, the thinnest mobile treatment of any learner
 surface, and checkout-on-a-phone is the richest category in Mobbin's library.
 
+(Updated 2026-12-07: the 365 lines are stale. On 2026-08-01, `f971945` "move the
+purchase onto its own page", checkout left `Paygate.tsx` for
+`src/app/_components/CheckoutPage.tsx` (380 lines today); `Paygate.tsx` is now 223
+lines, the locked-lesson card plus shared price helpers. A checkout prototype targets
+`CheckoutPage.tsx`, or both.)
+
 ## Done when
 
 The Answer says yes or no, names the billing consequence (switch to yearly, stay

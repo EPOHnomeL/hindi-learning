@@ -34,6 +34,37 @@ Decide:
 - **Tenancy.** `tenant` as both event property and PostHog group, so breakdowns by
   tenant work natively.
 
+## What the code already settled (Updated 2026-12-07)
+
+This ticket was never grilled, but PostHog was wired on 2026-09-03 (`9f482c9` and the
+commits after it, see ticket 10), so half of these decisions were made by the build.
+Verified by reading the code; nothing below was checked in the PostHog UI.
+
+- **Event list: decided by the build.** Nine events, all `snake_case`
+  `object_action`, no PII properties: `auth_password_submitted`,
+  `auth_password_succeeded`, `auth_google_started` (`SignIn.tsx`),
+  `access_code_join_submitted` (`JoinPanel.tsx`), `voucher_redeemed`
+  (`RedeemPanel.tsx`), `checkout_card_started`, `checkout_eft_started`
+  (`CheckoutPage.tsx`), `quiz_answered`, `lesson_completed` (`ArtifactView.tsx`).
+  Plus autocapture, pageviews, web vitals and exception capture from
+  `src/app/PostHogClient.tsx`. `project-context.md` says eight; the ninth,
+  `auth_password_succeeded`, arrived with `9a28a2d` (2026-09-18).
+- **Identity: decided, and stricter than asked.** `posthog.identify(user.id)` in
+  `src/app/ConvexClientProvider.tsx` with **no** person properties at all, not even
+  `tenant` or `isAnonymous` (`6ca4eda`, 2026-09-03).
+- **Still open, and not in code:**
+  - **Masking.** No `session_recording` or masking option is passed to
+    `posthog.init`, so replay runs on posthog-js defaults (inputs masked) plus whatever
+    is set PostHog-side. Replay is on (`project-context.md`). **No surface is excluded
+    from recording**: not checkout, not `/admin`, not the authoring composer.
+  - **Do Not Track.** Not configured (`respect_dnt` appears nowhere in `src`).
+  - **Tenancy.** No `tenant` event property and no PostHog group is set anywhere;
+    only the per-host `$host` separates tenants.
+  - **Sampling.** Set PostHog-side if anywhere; nothing in code.
+
+So the remaining decision is narrower than the list below: the masking exclusions,
+DNT and the tenant group. Ticket 11's disclosure has to match whatever lands.
+
 ## Done when
 
 A written masking policy and event list precise enough that 10 is implementable

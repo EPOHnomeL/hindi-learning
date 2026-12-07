@@ -8,6 +8,36 @@ blocked_by: [17]
 
 ## Question
 
+**Updated 2026-12-07: much of the premise below has moved; read this first.** Verified
+by reading the code, not walked.
+
+- **Where it lives.** Course settings is no longer a dialog. Since `f0d9c9f`
+  (2026-08-27) it is the Course settings tab of `/courses/[slug]/manage`
+  (`SettingsTab` in `manage/ManageShell.tsx` renders `CourseSettingsBody`), and since
+  `4c0e9e3` (2026-09-08) that tab is its **only** home: the dashboard card kebab and
+  `CourseSettingsDialog` were deleted. The owner's entry is the card's manage button
+  (sliders icon) and then the tab, `?tab=settings` in the URL since `b320b3f`.
+- **Teacher Q&A already moved in** (`f0d9c9f`, 2026-08-27), as `TeacherQaSection`.
+- **The surface has grown** past ticket 17's set: Certificates on or off (`c60bd35`,
+  2026-12-02), the Full course offer (`82e1c5f`, 2026-12-01), Delete course
+  (`c76931c`, 2026-09-21), and the admin's generation control at the tab's foot
+  (`4c0e9e3`). Today's order: Details, then Teacher Q&A, Certificates, Full course,
+  Lessons, Emblem, Completion, Delete, each a bordered section in one column.
+- **It is no longer unresponsive.** `b320b3f` (2026-12-03) gave it a two-column grid
+  from `lg` with the Details editor sticky on the left, and grew the mission textarea
+  from four lines to `rows={14}`, `min-h-[16rem]` (`28rem` from `lg`). At phone width it
+  is still one column, the save button still sits under the textarea, and Lessons and
+  Delete still share the scroll with everything else.
+- **The Editor's reader door is still dead code** (the `owner={false}` branch, comment
+  at the top of `CourseSettings.tsx`).
+
+So the open questions are now: the mission field and save affordance **at phone
+width** (desktop is handled), the arrangement of the eight sections, and where the
+Editor's door hangs in the reader. No prototype for this ticket exists under `assets/`.
+
+The original question, as charted on 2026-08-27:
+
+
 `CourseSettings.tsx` has zero responsive classes and one scroll holding Details, the
 emblem, the lifecycle and every lesson with a trash icon. On a phone the mission
 textarea and a 32-lesson delete list share one column, and the save button scrolls
@@ -44,4 +74,6 @@ recommendation on offer was one collapsed Danger section at the bottom mirroring
 A prototype is committed under `assets/` and reachable in a browser, the Answer settles
 the mission field, the save affordance, and the arrangement of lesson deletion and the
 lifecycle, and the owner's dashboard entry plus the Editor's reader door are shown working
-at 360px with no horizontal scroll.
+at 360px with no horizontal scroll. (Updated 2026-12-07: "the owner's dashboard entry"
+now means the manage route's Course settings tab, reached from the card's manage
+button.)

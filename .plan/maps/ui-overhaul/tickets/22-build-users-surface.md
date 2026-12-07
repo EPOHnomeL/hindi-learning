@@ -11,7 +11,16 @@ blocked_by: [17, 19]
 Ticket 17 moved the access roster out of the per-Edition sharing panel and onto its own
 course-scoped surface. Build it.
 
-Today `AccessRoster` renders inside each Edition tab and calls
+(Updated 2026-12-07: the container exists. Since `f0d9c9f` (2026-08-27) the Users tab of
+`/courses/[slug]/manage` is `src/app/_components/manage/UsersTab.tsx`, an interim
+marked `ponytail:` that stacks the old per-Edition `AccessRoster` once per language,
+role toggle and revoke intact, with two columns from `lg` since `b320b3f`
+(2026-12-03). The query is unchanged: `shares.listEditionAccess` is still the only
+roster read, still lang-filtered, and no course-scoped sibling exists in
+`convex/shares.ts`. Revoke still fires with no confirm. Everything this ticket owes
+below is still unbuilt; this replaces the interior of that tab.)
+
+Originally: `AccessRoster` renders inside each Edition tab and calls
 `shares.listEditionAccess({ topicSlug, lang })`, which returns invites only: accepted
 `shares` plus unclaimed `pendingShares`, filtered to one language. An owner with three
 languages therefore reads three partial lists and cannot answer how many people have

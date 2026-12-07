@@ -20,6 +20,18 @@ foundation every surface redesign consumes:
   keep tenant theming expressible rather than fight it.
 - **The direction**, chosen against Mobbin references for learning apps.
 
+(Updated 2026-12-07: the premise still holds for tokens, but part of the foundation has
+since landed elsewhere. `src/design/tokens.ts` still carries the 14 colour tokens only,
+there is no shadcn (`components.json` absent) and hand-typed radii remain
+(`rounded-[10px]` in 11 places, `rounded-[11px]` in one). What changed, all from the
+[fluid-interface](../../fluid-interface/map.md) map on 2026-09-18: a tracking and
+leading scale in `@theme` in `src/styles/globals.css` (`8b81361`, type), one
+translucent `.chrome` material with size-matched shadows (`25072c3`), and one shared
+enter and exit motion path for dialogs, sheets, menus and toasts (`b0a2533`).
+`ConfirmDialog` in `ui.tsx` is the confirm primitive the manage route already uses.
+They are existing input to this grilling, alongside the technical-foundation 03 shadcn
+overlap the map's Notes already flag.)
+
 ## Done when
 
 The foundation is named precisely enough that a per-surface redesign ticket can be

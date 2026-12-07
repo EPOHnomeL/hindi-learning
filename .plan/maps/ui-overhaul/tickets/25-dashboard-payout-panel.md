@@ -19,6 +19,14 @@ What exists, and what it refuses to do:
   `donations.ts:189`), carrying `sellerShare` and a
   `status: "unpaid" | "owed" | "paid"` (`schema.ts:699`). That tri-state **is** the
   owed/paid stack this panel needs, already written and already indexed `by_status`.
+  (Updated 2026-12-07: the line references are stale. Since `ca6f38f` (2026-09-08)
+  every ledger row goes through one writer, `recordMoneyEvent` in
+  `convex/moneyEvent.ts`, which is the only caller of `splitNet`; the rails call it
+  from `market.ts:285` (card), `eft.ts:395` (EFT), `donations.ts:185` (donations) and
+  `bulkDeal.ts:132` (batches). The `status` union is at `schema.ts:791`. The fields
+  are unchanged: `sellerShare`, `platformShare`, `sellerId`, optional `lang`. In
+  `convex/sales.ts`, `salesOnly` has already been flipped to the allow-list its
+  comment asked for (`sale` or absent), because vouchers were the third money kind.)
 - **`ledger.owedPayouts`** rolls it up per payee, with bank details, and is
   `isCallerAdmin` gated. It groups by `sellerId` and, in its own words, "never looks
   at a course". This panel is the opposite cut: one course, its owner, both states.
@@ -45,6 +53,11 @@ The decisions this ticket has to make:
 4. **Whether the figure is per Edition.** Sales carry an Edition language, so a payout
    split per language is available and would sit naturally beside 23's users-per-
    language counts. Decide, do not assume.
+
+Still unbuilt on 2026-12-07: `manage/DashboardTab.tsx` carries the placeholder comment
+`ticket 25's payout panel lands here` between the stats and Reach, and no owner-gated
+money query exists in `convex/dashboard.ts`. Since `b320b3f` (2026-12-03) the tab lays
+out in up to two or three columns from `lg`, no longer one 640px column.
 
 Read the ADRs on the money rails before deciding anything above. Use `/tdd` and
 `/ponytail`; read `dataviz` before drawing any figure.

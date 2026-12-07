@@ -30,6 +30,11 @@ the [reader-experience](../reader-experience/map.md) effort resumes.
   a hard precondition for replay in prod. `identify()` sends the **Convex user id
   only**. Browser `posthog-js` plus `posthog-node` in the ITN handler, since purchase
   truth lands server-side and asynchronously.
+  (Updated 2026-12-07: the browser half shipped on 2026-09-03 outside this map, via the
+  PostHog wizard, and replay has been on since then; the decisions above were only
+  partly carried out. No `tenant` property or group, no masking exclusions, no DNT, no
+  `posthog-node`, and `/privacy` names the vendor by category, understates replay and
+  offers no objection route. Tickets 09, 10 and 11 carry the gaps.)
 - **Course-management strand, charted 2026-08-27** (tickets 14 to 20). The two owner
   surfaces get redesigned *and* rebuilt here, ahead of ticket 03, because they are
   unusable on a phone now and 03 has not started. Settled when the strand was charted,
@@ -38,7 +43,9 @@ the [reader-experience](../reader-experience/map.md) effort resumes.
   one or two languages, a link and maybe a price, vouchers and seller setup on the rare
   path); and it runs ahead of 03 and 06 knowingly, with whatever primitives it proves
   becoming input to those tickets. The surfaces are the Editions and sharing dialog
-  (inventory rank 3) and the course settings dialog (rank 13).
+  (inventory rank 3) and the course settings dialog (rank 13). (Updated 2026-12-07:
+  neither is a dialog any more; both are tabs of `/courses/[slug]/manage`, course
+  settings only there since 2026-09-08.)
 - **This map carries build tickets, and says so here because wayfinder plans by
   default.** Two stated exceptions, both split from the decisions they carry out so a
   resolved decision never reads as shipped: tickets **07, 08, 10 and 11** provision and
@@ -74,6 +81,18 @@ the [reader-experience](../reader-experience/map.md) effort resumes.
 
 <!-- one line per resolved ticket -->
 
+- [What stays on the dashboard course card](tickets/24-dashboard-card-actions.md):
+  **built 2026-09-08 before the ticket was worked**, recorded 2026-12-07. The card body
+  opens the course; the only actions left are the certificate chip and a Manage button
+  to the route's default tab. The kebab and `CourseCardActions.tsx` are gone, Course
+  settings and the admin generation control moved to the Course settings tab, and the
+  four card components stay four (sharing `CardTitleLink` and `CardFoot`), left to 06.
+- [Authorize the PostHog MCP connector](tickets/08-authorize-posthog-mcp.md): in use
+  since 2026-09 against EU project `264778`, recorded 2026-12-07 from the repo's record.
+  Never trigger a paid Self-driving scout; query the data directly.
+- [Sign up for PostHog Cloud EU](tickets/07-posthog-signup-eu.md): one EU project,
+  `264778`, in use by 2026-09-03 when the app was wired; ingestion through the
+  `t.my-course.app` proxy. Plan limits were never recorded.
 - [Build the Dashboard tab on the manage route](tickets/23-manage-dashboard-tab.md):
   built and **walked at phone width on 2026-09-03**. Five stats over users-per-language
   and a progress histogram, all read-only, all behind ONE owner-gated query
@@ -151,7 +170,9 @@ the [reader-experience](../reader-experience/map.md) effort resumes.
   same day, four of its tickets ruled out, because that report is now this tab. What is
   not specified is what a **fifth** thing on this tab would be, and at what point four
   panels in one 640px column stops being a glance and starts needing its own layout
-  decision. Three of the four panels landed and were walked on 2026-09-03 (23 and 26);
+  decision. (Updated 2026-12-07: `b320b3f` on 2026-12-03 widened the manage shell to
+  1200px with per-tab desktop grids, so on desktop it is no longer one 640px column;
+  at phone width it still is.) Three of the four panels landed and were walked on 2026-09-03 (23 and 26);
   the column is not crowded yet, and the question only becomes answerable once payout
   makes it four. clears-with: 25
 - **Per-surface redesign directions**, one direction ticket per surface, in the
@@ -177,6 +198,11 @@ the [reader-experience](../reader-experience/map.md) effort resumes.
 
 ## Out of scope
 
+- [Is free self-enroll broken, or just undiscovered](tickets/21-self-enroll-broken-or-unused.md):
+  ruled out 2026-12-07. There is no join to judge: the `enroll` mutation was never
+  built, and since 2026-07-28 (`4dd84e8`, ADR 0024) a free published Edition reads as a
+  Viewer for any signed-in account with nothing stored, so an empty `enrollments`
+  table says nothing about demand.
 - [Set the evidence bar](tickets/12-set-evidence-bar.md): ruled out 2026-08-27 as
   ceremony. At around ten lifetime sales there is exactly one defensible bar, and it
   needs no separate ticket to reach: watch every session. Its bar and stop rule moved
