@@ -300,8 +300,10 @@ this section is the current state.
     2026-12-07, the claim now expires after five minutes, `src/lib/chunk-error.ts`),
     and a document from an older deploy asking for a chunk Vercel no longer serves
     (webpack's `missing:` variant). The second is what Vercel Skew Protection
-    exists for; whether it is on could not be read through the Vercel MCP on
-    2026-12-07 (Settings → Advanced in the dashboard says).
+    exists for, but it is a Pro feature and the Vercel team is on Hobby
+    (checked 2026-12-07; the operator declined the upgrade), so this shape stays:
+    the reload rescues the tab, and a report with `auto_reloaded: true` is it
+    working.
 - **A retention or conversion drop in a weekly cohort is usually a share-link
   broadcast, not a regression.** Twice in September 2026 (interaction conversion,
   2026-09-16; Week 1 pageview retention, 2026-09-18) the scout flagged a drop and
