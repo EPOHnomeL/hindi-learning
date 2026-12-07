@@ -207,7 +207,7 @@ export function Paygate({
             {/* The reference lives on the checkout page, which is now a real URL —
                 so the note that says "we're waiting for your transfer" can point at
                 the panel the buyer needs to reread it from. */}
-            <Link href={checkoutHref} className="font-semibold text-accent2 underline-offset-2 hover:underline">
+            <Link href={checkoutHref} className="font-semibold text-accent2 underline underline-offset-2">
               {t("eftPendingLink")}
             </Link>
           </p>

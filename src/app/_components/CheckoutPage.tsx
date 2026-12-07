@@ -277,12 +277,12 @@ export function CheckoutPage({ topicSlug, lang }: { topicSlug: string; lang: str
           <p className="mt-1 text-center text-xs text-soft">
             {t.rich("purchaseAgreement", {
               terms: (c) => (
-                <Link href="/terms" className="text-accent2 underline-offset-2 hover:underline">
+                <Link href="/terms" className="text-accent2 underline underline-offset-2">
                   {c}
                 </Link>
               ),
               refund: (c) => (
-                <Link href="/refunds" className="text-accent2 underline-offset-2 hover:underline">
+                <Link href="/refunds" className="text-accent2 underline underline-offset-2">
                   {c}
                 </Link>
               ),

@@ -210,7 +210,7 @@ export function DonateSection() {
             <p className="mt-4 text-center text-xs leading-relaxed text-soft">
               {t.rich("agreement", {
                 terms: (c) => (
-                  <Link href="/terms" className="text-accent2 underline-offset-2 hover:underline">
+                  <Link href="/terms" className="text-accent2 underline underline-offset-2">
                     {c}
                   </Link>
                 ),

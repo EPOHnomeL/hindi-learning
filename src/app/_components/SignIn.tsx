@@ -155,7 +155,7 @@ export function SignIn({ embedded = false }: { embedded?: boolean } = {}) {
           <p className="w-full text-center text-sm text-soft">
             {t.rich("joinPrompt", {
               join: (c) => (
-                <Link href="/join" className="text-accent2 underline-offset-2 hover:underline">
+                <Link href="/join" className="text-accent2 underline underline-offset-2">
                   {c}
                 </Link>
               ),
@@ -403,8 +403,8 @@ export function SignIn({ embedded = false }: { embedded?: boolean } = {}) {
           {!isReset && (
             <p className="text-center text-xs text-soft">
               {t.rich("termsAgreement", {
-                terms: (c) => <Link href="/terms" className="text-accent2 underline-offset-2 hover:underline">{c}</Link>,
-                privacy: (c) => <Link href="/privacy" className="text-accent2 underline-offset-2 hover:underline">{c}</Link>,
+                terms: (c) => <Link href="/terms" className="text-accent2 underline underline-offset-2">{c}</Link>,
+                privacy: (c) => <Link href="/privacy" className="text-accent2 underline underline-offset-2">{c}</Link>,
               })}
             </p>
           )}
@@ -418,7 +418,7 @@ export function SignIn({ embedded = false }: { embedded?: boolean } = {}) {
           <p className="text-center text-sm text-soft">
             {t.rich("voucherPrompt", {
               redeem: (c) => (
-                <Link href="/redeem" className="text-accent2 underline-offset-2 hover:underline">
+                <Link href="/redeem" className="text-accent2 underline underline-offset-2">
                   {c}
                 </Link>
               ),

@@ -227,12 +227,12 @@ function Identity({ code }: { code: string }) {
       <p className="text-[11.5px] leading-relaxed text-soft">
         {t.rich("agree", {
           terms: (c) => (
-            <Link href="/terms" target="_blank" className="text-accent2 underline-offset-2 hover:underline">
+            <Link href="/terms" target="_blank" className="text-accent2 underline underline-offset-2">
               {c}
             </Link>
           ),
           privacy: (c) => (
-            <Link href="/privacy" target="_blank" className="text-accent2 underline-offset-2 hover:underline">
+            <Link href="/privacy" target="_blank" className="text-accent2 underline underline-offset-2">
               {c}
             </Link>
           ),
