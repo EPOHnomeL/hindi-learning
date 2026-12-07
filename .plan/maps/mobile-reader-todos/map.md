@@ -55,6 +55,15 @@ and nothing here is waiting on a decision from the
 - [Finish course on the last lesson](tickets/02-finish-course-on-the-last-lesson.md):
   "Finish course" shipped 2026-08-23 in all five locales, gated on
   `courseCompleted && !nextLessonKey`; the FAB's hardcoded English went with it.
+- [Give a lesson a name that can be changed](tickets/03-rename-a-lesson.md):
+  shipped 2026-08-31 as a Title field in the in-place editor, gated like a body
+  edit, superseding the title-side pencil (D5).
+- [Let a multi-Edition Viewer switch reading language again](tickets/06-viewer-edition-switcher.md):
+  a native select at the top of the reader drawer (2026-08-24), shown only when
+  the caller holds more than one Edition.
+
+<!-- The 03 and 06 lines above were added 2026-12-07: both tickets were resolved
+     before then but missing from this index. -->
 
 ## Not yet specified
 
