@@ -60,9 +60,13 @@ Dashboard is a dynamic chunk (First Load JS of `/` 288 to 277 kB on a local buil
 its two endless loops were most of the main-thread work. Measured on production
 `e35c7d9` (`../assets/2026-12-07-after/`), mobile `/` performance 65 median (62 to 81)
 against the baseline's 50 (46 to 59); LCP 3.5 to 3.7 s against 3.5 to 6.0 s; the two runs
-on a quiet host scored 80 and 81. Still owed: the human's signed-in walk of `/`, and the
-call on deferring PostHog's replay, surveys and chat on public pages, which is the
-likely remaining step to 90.
+on a quiet host scored 80 and 81. Signed-in path walked 2026-12-07 in the human's browser (an
+existing session, production `e35c7d9`): with the session cookie the server sent
+skeleton HTML and no Landing, and a reload ended on the Dashboard with all 35 course
+cards and no Landing in the page. The 8 console entries of that load were not read.
+Still owed: a bespoke tenant landing walked, the offline swap walked, and the call on
+deferring PostHog's replay, surveys and chat on public pages, which is the likely
+remaining step to 90.
 
 ## Done when
 
