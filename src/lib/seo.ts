@@ -1,14 +1,14 @@
 // Crawl metadata for the public pages (lighthouse ticket 05). Everything is per
 // host, because a tenant is served from its own subdomain and must be its own
-// canonical origin, never the bare domain (ADR 0030). `www` is folded onto the
-// bare domain since both serve the same site.
+// canonical origin, never the bare domain (ADR 0030). The host is used as
+// served: production 308s the bare domain to `www` (2026-12-07), so `www` is canonical.
 
 // The pages a stranger can read without signing in. Everything else is the app
 // (behind sign-in) or token-gated (`/share`, `/certificate`, `/poster`, ADR 0013).
 export const INDEXABLE_PATHS = ["/", "/terms", "/privacy", "/refunds"] as const;
 
 export function publicOrigin(host: string | null): string {
-  const h = (host ?? "my-course.app").toLowerCase().replace(/^www\./, "");
+  const h = (host ?? "www.my-course.app").toLowerCase();
   const local = /^(localhost|127\.0\.0\.1)(:|$)/.test(h);
   return `${local ? "http" : "https"}://${h}`;
 }

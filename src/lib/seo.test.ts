@@ -5,9 +5,10 @@ describe("publicOrigin", () => {
   it("keeps a tenant host as its own origin", () => {
     expect(publicOrigin("ywampotch.my-course.app")).toBe("https://ywampotch.my-course.app");
   });
-  it("folds www onto the bare domain", () => {
-    expect(publicOrigin("www.my-course.app")).toBe("https://my-course.app");
-    expect(publicOrigin("my-course.app")).toBe("https://my-course.app");
+  // Production 308s the bare domain to www (measured 2026-12-07), so www is the
+  // origin that actually serves pages and must stay as it is.
+  it("keeps www, which is the origin production serves", () => {
+    expect(publicOrigin("www.my-course.app")).toBe("https://www.my-course.app");
   });
   it("is plain http on localhost", () => {
     expect(publicOrigin("localhost:3000")).toBe("http://localhost:3000");
