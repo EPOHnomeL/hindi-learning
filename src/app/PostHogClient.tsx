@@ -6,6 +6,22 @@ import { env } from "../../env.js";
 import { dropFramelessNetworkRejection } from "../lib/posthogBeforeSend";
 
 let isInitialized = false;
+const readyListeners = new Set<() => void>();
+
+// Run `cb` once PostHog is initialised: now if it already is, else when
+// initializePostHog() succeeds. Returns an unsubscribe. Exists because init is
+// deferred on the public pages (below), so code that runs before it, like
+// identify for a signed-in learner on `/`, must wait rather than give up.
+export function onPostHogReady(cb: () => void) {
+  if (isInitialized) {
+    cb();
+    return () => {};
+  }
+  readyListeners.add(cb);
+  return () => {
+    readyListeners.delete(cb);
+  };
+}
 
 export function initializePostHog() {
   if (isInitialized) {
@@ -63,6 +79,8 @@ export function initializePostHog() {
     debug: process.env.NODE_ENV === "development",
   });
   isInitialized = true;
+  for (const cb of readyListeners) cb();
+  readyListeners.clear();
   return true;
 }
 
@@ -70,9 +88,42 @@ export function isPostHogInitialized() {
   return isInitialized;
 }
 
+// The four ungated pages a stranger lands on (lighthouse map, 2026-12-07). Here
+// PostHog waits for the visitor's first interaction, or DEFER_MS after load,
+// whichever comes first. On a fresh load it otherwise fetches replay, surveys,
+// chat, dead-click and web-vitals bundles (about 150 KB from t.my-course.app)
+// while the page is still becoming interactive, on the mid-range phones this
+// product is for. The cost is deliberate and small: a visitor who leaves inside
+// DEFER_MS without touching the page is not counted, and replay starts a moment
+// late. Web vitals are unaffected, since the observers read buffered entries.
+// Every other route initialises immediately, as before.
+const DEFERRED_PATHS = new Set(["/", "/terms", "/privacy", "/refunds"]);
+const DEFER_MS = 5000;
+const INTERACTIONS = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
+
 export function PostHogClient() {
   useEffect(() => {
-    initializePostHog();
+    if (!DEFERRED_PATHS.has(window.location.pathname)) {
+      initializePostHog();
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const start = () => {
+      cleanup();
+      initializePostHog();
+    };
+    const arm = () => {
+      timer = setTimeout(start, DEFER_MS);
+    };
+    function cleanup() {
+      clearTimeout(timer);
+      window.removeEventListener("load", arm);
+      for (const e of INTERACTIONS) window.removeEventListener(e, start);
+    }
+    for (const e of INTERACTIONS) window.addEventListener(e, start, { once: true, passive: true });
+    if (document.readyState === "complete") arm();
+    else window.addEventListener("load", arm, { once: true });
+    return cleanup;
   }, []);
   return null;
 }

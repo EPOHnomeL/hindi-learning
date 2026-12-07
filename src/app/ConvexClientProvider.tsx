@@ -12,7 +12,7 @@ import { LocaleSync } from "~/i18n/locale-client";
 import type { TenantSlug } from "~/lib/tenant";
 import { api } from "../../convex/_generated/api";
 import { AuthTokenRefreshFailed, retryingTokenFetcher, sleepUntilOnline } from "~/lib/authTokenRetry";
-import { isPostHogInitialized } from "./PostHogClient";
+import { isPostHogInitialized, onPostHogReady } from "./PostHogClient";
 
 // The Convex client refreshes a signed-in learner's token through the fetcher the
 // auth provider hands `setAuth`, and it schedules that refresh with a bare `void`,
@@ -69,9 +69,10 @@ function PostHogIdentity() {
   const user = useQuery(api.users.me);
 
   useEffect(() => {
-    if (!user || !isPostHogInitialized()) return;
-
-    posthog.identify(user.id);
+    if (!user) return;
+    // Waits for init rather than skipping: PostHog starts late on the public
+    // pages (PostHogClient.tsx), and `/` is one of them for a signed-in learner.
+    return onPostHogReady(() => posthog.identify(user.id));
   }, [user]);
 
   return null;
