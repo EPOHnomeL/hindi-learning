@@ -396,6 +396,8 @@
     "narrationReady": "Ready. Press play to listen.",
     "regenerate": "Regenerate",
     "regenerateLesson": "Regenerate this lesson",
+    "editorStrip": "You can edit this lesson",
+    "moreLessonActions": "More lesson actions",
     "regenerating": "Regenerating this lesson…",
     "regenerateExplainer": "Tell your teacher what to change. They will write a replacement lesson from your brief; this one is kept, retired, in the course's history.",
     "regeneratePlaceholder": "e.g. too hard: more worked examples and less theory",

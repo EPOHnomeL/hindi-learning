@@ -396,6 +396,8 @@
     "narrationReady": "Listo. Pulsa reproducir para escuchar.",
     "regenerate": "Regenerar",
     "regenerateLesson": "Regenerar esta lección",
+    "editorStrip": "Puedes editar esta lección",
+    "moreLessonActions": "Más acciones de la lección",
     "regenerating": "Regenerando esta lección…",
     "regenerateExplainer": "Dile a tu profesor qué cambiar. Escribirá una lección de reemplazo a partir de tus indicaciones; esta se conserva, retirada, en el historial del curso.",
     "regeneratePlaceholder": "p. ej. demasiado difícil: más ejemplos resueltos y menos teoría",

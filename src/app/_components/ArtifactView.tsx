@@ -34,7 +34,7 @@ import {
 } from "./narrationDock";
 import { MarkdownResourceDialog } from "./ResourceItem";
 import { applyProgress, cardIdFromHash, composeCardShare, editionToEdit, lessonEnds, lessonHeadTitle, resolveArtifactClick, resourceTarget } from "./readerDerive";
-import { Dialog, Modal, ReaderSkeleton, useExit } from "./ui";
+import { Dialog, Menu, MenuItem, Modal, ReaderSkeleton, useExit } from "./ui";
 import { useTheme } from "./ThemeContext";
 import { useTenant } from "./TenantContext";
 import { useHideOnScroll } from "./useHideOnScroll";
@@ -643,8 +643,8 @@ function LessonView({
   // The title row is desktop chrome. On a phone it renders only when the owner's
   // one remaining authoring control is in it ("Generate next lesson"), which has
   // no other home; everything else in that row is desktop-only or duplicated by
-  // the end-of-lesson card. "Regenerate" left this row on 2026-09-21 to sit
-  // beside Edit over the lesson, so it no longer keeps the row alive. Keep this
+  // the end-of-lesson card. "Regenerate" left this row on 2026-09-21 (it lives
+  // in the editor strip's ⋯ menu now), so it no longer keeps the row alive. Keep this
   // in step with the row's contents below.
   const hasTitleActions = !readOnly && !courseCompleted && isFrontier && completed;
 
@@ -681,6 +681,16 @@ function LessonView({
   // a caller who holds only a translated Edition arrives with no `?lang` at all.
   const editLang = editionToEdit(header?.lang, lang);
   const isSource = editLang === "en";
+  // A finished course's source is frozen in the reader (2026-12-07, operator's
+  // call). Translation only runs on a completed course "so an Edition never
+  // drifts stale under the reader" (convex/translate.ts), so editing or
+  // regenerating the English after that silently stales every translated
+  // Edition. Both handles go; Reopen course in Course settings is the way back.
+  // A translated Edition keeps Edit, so its editor can still fix its own words.
+  // UI only: the server still accepts the edit from an owner who reopens.
+  const sourceFrozen = courseCompleted && isSource;
+  const showEdit = canEdit && !sourceFrozen;
+  const showRegenerate = canRegenerate && !sourceFrozen;
 
   useEffect(() => {
     // Owner or Viewer: opening a lesson marks it opened in the caller's own
@@ -789,16 +799,36 @@ function LessonView({
             )}
           </div>
         </div>
-        {/* The Edit button rides over the lesson, always visible wherever
-            `canEdit` holds (editing-obviousness unit 1, 2026-08-31). It used to be
-            revealed by hovering the body on desktop, which is how the course
-            author who asked for editing never found it: it was invisible until
-            the mouse was already inside the lesson, and invisible on the
-            keyboard until focus landed. No hover state gates it now, at any
-            breakpoint.
-
-            The wrapper is `shrink-0`, not `flex-1`: it only exists to position
-            that button over the frame. As a flex item it shrank to the desktop
+        {/* The editor strip (2026-12-07, variant C of the lesson-controls
+            mock-up): a thin dashed strip ABOVE the lesson that only those who
+            can edit see. Until then Edit and Regenerate rode over the lesson's
+            top corner as two solid buttons, so an editor read past them on every
+            lesson. The strip covers nothing, says who it is for, and keeps one
+            visible handle: on 2026-08-31 Edit was hidden behind hover and the
+            course author never found it (editing-obviousness unit 1), so no
+            hover state gates it at any breakpoint. Regenerate, rarer and
+            destructive, sits one click further in the ⋯ menu. */}
+        {(showEdit || showRegenerate) && (
+          <div className="mx-3 flex items-center justify-between gap-3 rounded-xl border border-dashed border-line bg-hi/60 py-1.5 pe-1.5 ps-3 text-sm text-soft md:mx-0">
+            <span className="min-w-0 truncate">{t("editorStrip")}</span>
+            <div className="flex shrink-0 items-center gap-1.5">
+              {showEdit && (
+                <button
+                  type="button"
+                  onClick={() => setEditing(true)}
+                  aria-label={t("editLesson")}
+                  title={t("editLesson")}
+                  className="flex h-[38px] items-center gap-1.5 rounded-[10px] border border-line bg-card px-3 text-sm font-medium text-soft transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <Icon name="edit" className="h-4 w-4" /> {t("edit")}
+                </button>
+              )}
+              {showRegenerate && <RegenerateLessonMenu topicSlug={topicSlug} lessonKey={lessonKey} />}
+            </div>
+          </div>
+        )}
+        {/* The wrapper is `shrink-0`, not `flex-1`. It once existed to position
+            the Edit button over the frame. As a flex item it shrank to the desktop
             column's leftover height while the content-sized iframe inside kept
             its own, so the iframe overflowed its box and painted straight over
             the end-of-lesson card laid out after it. "Mark complete" was
@@ -818,29 +848,8 @@ function LessonView({
             // recorded against the owner. The absence is the switch.
             onResponse={readOnly ? undefined : onResponse}
           />
-          {/* Both lesson-level authoring controls ride the same corner of the
-              frame (2026-09-21). Regeneration is not authoring-forward: it
-              replaces a lesson that already exists, so unlike "Generate next
-              lesson" it stays offered on every lesson and on a completed course
-              (ADR 0015 stops a finished course growing, and the lesson count is
-              unchanged here). That is why it belongs beside Edit rather than in
-              the frontier row above. */}
-          <div className="absolute end-3 top-3 z-10 flex items-center gap-2">
-            {canRegenerate && <RegenerateLessonButton topicSlug={topicSlug} lessonKey={lessonKey} />}
-            {canEdit && (
-              <button
-                type="button"
-                onClick={() => setEditing(true)}
-                aria-label={t("editLesson")}
-                title={t("editLesson")}
-                className="flex items-center gap-1.5 rounded-lg bg-accent px-2.5 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-accent/90"
-              >
-                <Icon name="edit" className="h-4 w-4" /> {t("edit")}
-              </button>
-            )}
-          </div>
         </div>
-        {canEdit && editing && (
+        {showEdit && editing && (
           <ContentEditor
             topicSlug={topicSlug}
             editionLang={editLang}
@@ -1863,7 +1872,7 @@ function NextLessonButton({ topicSlug, frontierKey }: { topicSlug: string; front
 // It reflects the same single-flight generation lock the next-lesson button does,
 // and fires through the same gate, so a course can never be regenerating and
 // authoring at once, and a regeneration spends the same one-per-day on-demand run.
-function RegenerateLessonButton({ topicSlug, lessonKey }: { topicSlug: string; lessonKey: string }) {
+function RegenerateLessonMenu({ topicSlug, lessonKey }: { topicSlug: string; lessonKey: string }) {
   const t = useTranslations("Artifact");
   const router = useRouter();
   const lang = useEditionLang();
@@ -1926,26 +1935,26 @@ function RegenerateLessonButton({ topicSlug, lessonKey }: { topicSlug: string; l
     }
   }
 
-  // Opaque, like the Edit button beside it: both now sit over the lesson body
-  // rather than in a bare row, so a transparent control would read through onto
-  // the content underneath.
-  if (mine)
-    return (
-      <span className="animate-pulse rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-soft shadow-sm">
-        {t("regenerating")}
-      </span>
-    );
+  // Lives in the editor strip's ⋯ menu (2026-12-07). The dialog renders OUTSIDE
+  // the Menu, because the menu unmounts its items when it closes on select.
+  if (mine) return <span className="animate-pulse px-2 text-sm text-soft">{t("regenerating")}</span>;
+  // Another run (the next lesson) holds the same lock: nothing to offer until it ends.
+  if (running) return null;
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        disabled={running}
-        title={t("regenerateLesson")}
-        className="flex items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-soft shadow-sm transition-colors hover:border-gold/60 hover:text-accent disabled:opacity-50"
-      >
-        <Icon name="refresh" className="h-4 w-4" /> {t("regenerate")}
-      </button>
+      <Menu triggerLabel={t("moreLessonActions")}>
+        {(close) => (
+          <MenuItem
+            icon="refresh"
+            onClick={() => {
+              close();
+              setOpen(true);
+            }}
+          >
+            {t("regenerateLesson")}
+          </MenuItem>
+        )}
+      </Menu>
       {open && (
         <Dialog title={t("regenerateLesson")} onClose={() => setOpen(false)}>
           <p className="text-sm text-soft">{t("regenerateExplainer")}</p>
