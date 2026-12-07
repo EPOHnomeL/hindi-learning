@@ -69,6 +69,15 @@ prod-PII grant is still removed, so the build session could not. The ruling no
 longer depends on those facts, but the table was wanted as the record of what the
 five machine Editions were actually doing on the day, and it is still unwritten.
 
+(Updated 2026-12-07: the prod facts are now reachable without a temporary grant.
+`docs/agents/project-context.md` records (`7878e8e`, 2026-12-04) that the key in
+`.env.local` is a **prod** key, so a bare `pnpm exec convex run ...` in the main checkout
+reaches prod; check with `pnpm exec convex dashboard --no-open` before any run. `.mcp.json`
+is still empty. The Manage route's Translators tab (`33b0fdd`, 2026-12-03) also shows each
+Edition's published state and price in the app, which covers the `publishedEditions` and
+`listings` columns, though not `translationJobs.status`. `reviewByEdition` is still the
+Unreviewed predicate, at `src/app/_components/manage/dashboardDerive.ts:58`.)
+
 ## Done when
 
 - The prod facts above are written into the Answer as a table, with the date read, and

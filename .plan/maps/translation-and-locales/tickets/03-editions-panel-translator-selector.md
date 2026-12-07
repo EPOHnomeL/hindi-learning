@@ -49,6 +49,16 @@ roster is now read by
 the editor-by-language table on the owner's Dashboard. This selector is still the only
 way a name gets into that table.
 
+(Updated 2026-12-07: three corrections. `translate.editions` is now at
+`convex/translate.ts:1064`. The paragraph above saying the roster "is now read by"
+`ui-overhaul/26` is wrong: no roster exists, and that ticket's own Answer says the Dashboard
+table reads Editor shares and their completion marks. And a closer home for the selector now
+exists: the Manage route's **Translators** tab
+(`src/app/_components/manage/TranslatorsTab.tsx`, `33b0fdd`, 2026-12-03) is one row per
+Edition and already shows each Edition's editors as its translators, read-only. The donor
+map's numbers also linger here: "map Notes" means `translator-status-report`'s, and the rate
+decision "under 09" is this map's [05](05-the-translator-revenue-share.md).)
+
 ## Done when
 
 - A translator selector on each language row of the Editions panel, showing the current

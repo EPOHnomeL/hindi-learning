@@ -40,6 +40,27 @@ see 10) · `nl` Joanne Tabak · `tn` Elias · `af` Wikus (no email, in-house) ·
 Note `en` is a legitimate row: English is the source Edition, so Wikus is reviewing
 rather than translating, and the status ladder still reads sensibly against it.
 
+(Updated 2026-12-07: re-verified. There is still **no `translators` table** in
+`convex/schema.ts`, and nothing on this ticket has been built. Three things have moved
+around it:
+
+- Cross-references here still use the donor map's numbers: "see 10" is this map's
+  [06](06-settle-the-northern-ndebele-code.md), "see 09" is
+  [05](05-the-translator-revenue-share.md), and "(map Notes)" means
+  `translator-status-report`'s Notes, not this map's.
+- Shipped work has twice used "translator" to mean the Edition's **Editor**, with no
+  roster: the translator nudge (`nudges.remindPendingTranslators`, `311444b`, 2026-09-21)
+  mails pending invites that carry the Editor role, and the owner ruled in
+  [translator-sheet 01](../../translator-sheet/tickets/01-prototype-the-manage-translators-tab.md) on 2026-12-03 that a translator is "the Edition's editor,
+  nothing new" for the Manage route's Translators tab (`convex/translatorSheet.ts`,
+  `33b0fdd`). That map says this roster is untouched and still open, so this ticket is not
+  superseded, but its remaining driver is the payee record for
+  [05](05-the-translator-revenue-share.md) and [07](07-build-the-translator-revenue-share.md).
+  Confirm with the operator that the roster is still wanted before building it.
+- The roster's first consumer, the weekly report, is out of scope (map Notes), and the
+  Dashboard editor table (`ui-overhaul/26`) reads Editor shares and their completion marks,
+  not a roster.)
+
 ## Done when
 
 - `translators` is in `convex/schema.ts` with a unique-by-`(tenant, lang)` index, a

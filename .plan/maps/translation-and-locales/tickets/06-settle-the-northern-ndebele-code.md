@@ -24,6 +24,13 @@ The second half of the note is worth resolving in the same conversation: the ema
 address says *Khumalo* while the roster says *Ndumisa*, so one of the two is wrong, or
 one is a first name and the other a surname.
 
+(Updated 2026-12-07: re-verified. Both candidate codes are still in `convex/languages.ts`,
+`nr` at line 123 and `nd` at line 124. No `translators` table exists yet (ticket
+[01](01-translators-table-and-roster-import.md)), so the second line below has nothing to
+update until 01 lands. "The map's Notes language-codes paragraph" in the last line lived on
+the donor map, `translator-status-report`; this map's Notes have no such paragraph, so record
+the settled code here and in ticket 01 instead.)
+
 ## Done when
 
 - The Bishop has confirmed which language he translates, and the answer is recorded here

@@ -26,6 +26,16 @@ The known surface, from the charting grill and 09's premise:
   this ships, while remaining projected-only for everything before it. The report has to
   show both truthfully, in the same table, without implying the older ones are owed.
 
+(Updated 2026-12-07: the surface above is stale in three places. "What 09 decided" means
+this map's [05](05-the-translator-revenue-share.md), the donor map's number. `splitNet` no
+longer has rail callers: since `ca6f38f` (2026-09-08) its only production caller is
+`recordMoneyEvent` in `convex/moneyEvent.ts`, which the card sale, manual EFT, donation and
+both voucher rails all call (`eft.ts:403` is now the `platformBps` argument to that call).
+So "both rails must agree" is structural now, pinned by `moneyEvent.test.ts`, and the
+three-way split is one change in one module. And "04's projected translator share" referred
+to the weekly report, which is out of scope on this map, so the "report distinguishes frozen
+from projected" line under Done when has no surface to land on until 05 names one.)
+
 Money code, so the bar is higher than elsewhere on this map: build it test-first with
 `/tdd`, and cover the rounding so the three shares always sum exactly to `net`.
 

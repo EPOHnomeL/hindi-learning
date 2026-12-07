@@ -27,6 +27,19 @@ Sites that read or write the role, from a grep:
   the invite email says the right word
 - `convex/editor-role.test.ts` and the invite-email tests
 
+(Updated 2026-12-07: the sites above moved, and nothing here is built: `role` is still
+`viewer | editor` everywhere. `convex/lib.ts` no longer exists. Today `shareRole()` is
+`convex/shareGrants.ts:19` and the `canEdit` derivation is `convex/topicAccess.ts:73`. The
+role validators are `convex/schema.ts:434` and `:453` (`shares`, `pendingShares`),
+`convex/shares.ts:283` (the `listEditionAccess` return) and `:319` (the `setShareRole`
+args), and `convex/email.ts:65`. `access()` and `roleNoun()` are `convex/inviteEmail.ts:123`
+and `:124`. Two consumers are new since 2026-09-01 and both read "translator" as **Editor**:
+`nudges.remindPendingTranslators` (`311444b`, 2026-09-21) picks pending invites with the
+Editor role, and the Manage route's Translators tab (`33b0fdd`, 2026-12-03) lists an
+Edition's editors as its translators, by the owner's ruling in
+[translator-sheet 01](../../translator-sheet/tickets/01-prototype-the-manage-translators-tab.md). A third role has to say whether both move to `translator` or
+keep reading `editor`.)
+
 Write the **ADR** as part of this ticket: it extends ADR 0020 rather than superseding
 it, and the thing worth recording is *why* a third role beat reusing `editor` (the
 derived **Busy** rung would otherwise be ambiguous, and the revenue share needs an

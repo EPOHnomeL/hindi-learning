@@ -67,6 +67,19 @@ catalogues and untranslated-English defects all pass.
   map (`translator-status-report/04` through `07`) are closed out of scope, and the
   report is not part of this map's Destination. What survived is the roster, the role,
   the split and the honesty question.
+- **(Updated 2026-12-07) Shipped work elsewhere uses "translator" to mean the Edition's
+  Editor.** The Manage route's Translators tab
+  ([translator-sheet](../translator-sheet/map.md), `33b0fdd`, 2026-12-03) shows each
+  Edition's editors as its translators, by the owner's ruling there, and the translator
+  nudge (`nudges.remindPendingTranslators`, `311444b`, 2026-09-21) mails pending Editor
+  invites. That map states the roster and third role here (01 to 03) are untouched and still
+  open; nothing on this map apart from 08 is built. Re-verified in the tree on 2026-12-07: no
+  `translators` table, `role` still `viewer | editor`.
+- **(Updated 2026-12-07) The money split has one seam.** `splitNet` moved to
+  `convex/moneyEvent.ts` on 2026-09-08 (`ca6f38f`) with `recordMoneyEvent` its only caller
+  across all five rails, so 05 and 07 reason about one module, not two rails.
+- **(Updated 2026-12-07) Ticket bodies 01 to 07 still use donor-map numbers** in places
+  ("see 09", "see 10", "11 does", "map Notes"). Each carries a dated note mapping them.
 - Skills worth calling here: `research` for 09, `grilling` for 04 and 05, `tdd` for 07
   and for 08 (which names `messages/parity.test.ts` and `src/i18n/config.test.ts` as its
   own gate), and `domain-modeling` if 02 needs a CONTEXT.md term for the third role.
@@ -107,10 +120,11 @@ Three edges.
 01 translators roster   ->  03 appoint from the Editions panel
 02 third Share role     ->  03 appoint from the Editions panel
 05 the revenue share    ->  07 build the revenue share
-
-frontier (7):  01 02 04 05 06 08 09
-blocked   (2):  03 07
 ```
+
+(Updated 2026-12-07: the frontier and blocked lists that stood under the graph were removed.
+They were derived status written into the map, and stale: 08 resolved on 2026-09-03. chartr
+derives the frontier from the tickets.)
 
 - **01 and 02 to 03**: the selector is a surface over a roster and a role. Neither
   exists yet, and building the panel first would mean building it against a shape that

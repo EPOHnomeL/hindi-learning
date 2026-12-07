@@ -17,6 +17,19 @@ Today the split is **two-way and global**: `splitNet(net, bps)` returns
 exactly two share columns and one `sellerId`. A translator cut makes it **three-way**,
 with the rate **per tenant** rather than per deployment.
 
+(Updated 2026-12-07: the split moved and is no longer global. Since `ca6f38f`
+(2026-09-08) `splitNet` lives in `convex/moneyEvent.ts:40`, returns
+`{ payeeShare, platformShare }`, and has one production caller, `recordMoneyEvent`, which
+every rail goes through: the card sale (`market.ts`), manual EFT (`eft.ts`), donations
+(`donations.ts`) and both voucher rails (via `bulkDeal.ts`). The bps is now **per rail**:
+sales and vouchers pass `platformFeeBps()` (still `PLATFORM_FEE_BPS`, default 5000) and
+donations pass `DONATION_FEE_BPS`. `ledger` still carries `sellerShare`, `platformShare`
+and one `sellerId`; `owedPayouts` and `markPaid` are in `convex/ledger.ts`. So a third
+share is one change inside `recordMoneyEvent`, and the decision has to say which rails it
+applies to: card and EFT sales only, or vouchers too. "11 does" above means this map's
+[07](07-build-the-translator-revenue-share.md), and the weekly report the reassignment
+bullet mentions is out of scope on this map.)
+
 What needs deciding:
 
 - **Where the rate lives.** Recommended: on `tenants`, as basis points, optional, absent
