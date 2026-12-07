@@ -1,0 +1,820 @@
+{
+  "base": "http://localhost:3100",
+  "lighthouse": "13.6.0",
+  "chromium": "C:\\Users\\lemon\\AppData\\Local\\ms-playwright\\chromium-1234\\chrome-win64\\chrome.exe",
+  "runs": 1,
+  "measuredAt": "2026-12-07T13:55:20.415Z",
+  "rows": [
+    {
+      "preset": "mobile",
+      "path": "/",
+      "benchmarkIndex": 437,
+      "median": {
+        "performance": 52,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "spread": {
+        "performance": [
+          52,
+          52
+        ],
+        "accessibility": [
+          100,
+          100
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          100,
+          100
+        ]
+      },
+      "medianRun": 1,
+      "finalUrl": "http://localhost:3100/",
+      "metrics": {
+        "first-contentful-paint": "1.9 s",
+        "largest-contentful-paint": "4.5 s",
+        "total-blocking-time": "2,090 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "4.8 s",
+        "server-response-time": "Root document took 690 ms"
+      },
+      "failing": [
+        {
+          "category": "performance",
+          "id": "first-contentful-paint",
+          "title": "First Contentful Paint",
+          "score": 0.88,
+          "displayValue": "1.9 s"
+        },
+        {
+          "category": "performance",
+          "id": "largest-contentful-paint",
+          "title": "Largest Contentful Paint",
+          "score": 0.37,
+          "displayValue": "4.5 s"
+        },
+        {
+          "category": "performance",
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.07,
+          "displayValue": "2,090 ms"
+        },
+        {
+          "category": "performance",
+          "id": "speed-index",
+          "title": "Speed Index",
+          "score": 0.68,
+          "displayValue": "4.8 s"
+        },
+        {
+          "category": "performance",
+          "id": "document-latency-insight",
+          "title": "Document request latency",
+          "score": 0,
+          "displayValue": "Est savings of 590 ms"
+        },
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0,
+          "displayValue": "Est savings of 20 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0.5,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "interactive",
+          "title": "Time to Interactive",
+          "score": 0.78,
+          "displayValue": "4.8 s"
+        },
+        {
+          "category": "performance",
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0,
+          "displayValue": "1,050 ms"
+        },
+        {
+          "category": "performance",
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0,
+          "displayValue": "Est savings of 129 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "bootup-time",
+          "title": "Reduce JavaScript execution time",
+          "score": 0,
+          "displayValue": "2.2 s"
+        },
+        {
+          "category": "performance",
+          "id": "mainthread-work-breakdown",
+          "title": "Minimize main-thread work",
+          "score": 0,
+          "displayValue": "7.1 s"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "3 failure reasons"
+        },
+        {
+          "category": "performance",
+          "id": "server-response-time",
+          "title": "Reduce initial server response time",
+          "score": 0,
+          "displayValue": "Root document took 690 ms"
+        }
+      ]
+    },
+    {
+      "preset": "mobile",
+      "path": "/terms",
+      "benchmarkIndex": 780.5,
+      "median": {
+        "performance": 79,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "spread": {
+        "performance": [
+          79,
+          79
+        ],
+        "accessibility": [
+          100,
+          100
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          100,
+          100
+        ]
+      },
+      "medianRun": 1,
+      "finalUrl": "http://localhost:3100/terms",
+      "metrics": {
+        "first-contentful-paint": "1.4 s",
+        "largest-contentful-paint": "1.4 s",
+        "total-blocking-time": "920 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "1.6 s",
+        "server-response-time": "Root document took 120 ms"
+      },
+      "failing": [
+        {
+          "category": "performance",
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.3,
+          "displayValue": "920 ms"
+        },
+        {
+          "category": "performance",
+          "id": "forced-reflow-insight",
+          "title": "Forced reflow",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 20 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0,
+          "displayValue": "Est savings of 220 ms"
+        },
+        {
+          "category": "performance",
+          "id": "interactive",
+          "title": "Time to Interactive",
+          "score": 0.84,
+          "displayValue": "4.4 s"
+        },
+        {
+          "category": "performance",
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0.09,
+          "displayValue": "480 ms"
+        },
+        {
+          "category": "performance",
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 111 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "bootup-time",
+          "title": "Reduce JavaScript execution time",
+          "score": 0,
+          "displayValue": "1.6 s"
+        },
+        {
+          "category": "performance",
+          "id": "mainthread-work-breakdown",
+          "title": "Minimize main-thread work",
+          "score": 0,
+          "displayValue": "3.2 s"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "4 failure reasons"
+        }
+      ]
+    },
+    {
+      "preset": "mobile",
+      "path": "/privacy",
+      "benchmarkIndex": 728.5,
+      "median": {
+        "performance": 84,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "spread": {
+        "performance": [
+          84,
+          84
+        ],
+        "accessibility": [
+          100,
+          100
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          100,
+          100
+        ]
+      },
+      "medianRun": 1,
+      "finalUrl": "http://localhost:3100/privacy",
+      "metrics": {
+        "first-contentful-paint": "1.2 s",
+        "largest-contentful-paint": "1.2 s",
+        "total-blocking-time": "630 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "1.2 s",
+        "server-response-time": "Root document took 50 ms"
+      },
+      "failing": [
+        {
+          "category": "performance",
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.47,
+          "displayValue": "630 ms"
+        },
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 20 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0,
+          "displayValue": "Est savings of 140 ms"
+        },
+        {
+          "category": "performance",
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0.27,
+          "displayValue": "340 ms"
+        },
+        {
+          "category": "performance",
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 97 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "bootup-time",
+          "title": "Reduce JavaScript execution time",
+          "score": 0,
+          "displayValue": "1.3 s"
+        },
+        {
+          "category": "performance",
+          "id": "mainthread-work-breakdown",
+          "title": "Minimize main-thread work",
+          "score": 0,
+          "displayValue": "2.7 s"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "4 failure reasons"
+        }
+      ]
+    },
+    {
+      "preset": "mobile",
+      "path": "/refunds",
+      "benchmarkIndex": 762,
+      "median": {
+        "performance": 78,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "spread": {
+        "performance": [
+          78,
+          78
+        ],
+        "accessibility": [
+          100,
+          100
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          100,
+          100
+        ]
+      },
+      "medianRun": 1,
+      "finalUrl": "http://localhost:3100/refunds",
+      "metrics": {
+        "first-contentful-paint": "1.2 s",
+        "largest-contentful-paint": "1.2 s",
+        "total-blocking-time": "980 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "1.5 s",
+        "server-response-time": "Root document took 40 ms"
+      },
+      "failing": [
+        {
+          "category": "performance",
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.28,
+          "displayValue": "980 ms"
+        },
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 20 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0,
+          "displayValue": "Est savings of 170 ms"
+        },
+        {
+          "category": "performance",
+          "id": "interactive",
+          "title": "Time to Interactive",
+          "score": 0.87,
+          "displayValue": "4.1 s"
+        },
+        {
+          "category": "performance",
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0.08,
+          "displayValue": "500 ms"
+        },
+        {
+          "category": "performance",
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 97 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "bootup-time",
+          "title": "Reduce JavaScript execution time",
+          "score": 0,
+          "displayValue": "1.5 s"
+        },
+        {
+          "category": "performance",
+          "id": "mainthread-work-breakdown",
+          "title": "Minimize main-thread work",
+          "score": 0,
+          "displayValue": "3.2 s"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "4 failure reasons"
+        }
+      ]
+    },
+    {
+      "preset": "desktop",
+      "path": "/",
+      "benchmarkIndex": 788.5,
+      "median": {
+        "performance": 78,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "spread": {
+        "performance": [
+          78,
+          78
+        ],
+        "accessibility": [
+          100,
+          100
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          100,
+          100
+        ]
+      },
+      "medianRun": 1,
+      "finalUrl": "http://localhost:3100/",
+      "metrics": {
+        "first-contentful-paint": "0.4 s",
+        "largest-contentful-paint": "1.0 s",
+        "total-blocking-time": "460 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "1.3 s",
+        "server-response-time": "Root document took 50 ms"
+      },
+      "failing": [
+        {
+          "category": "performance",
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.34,
+          "displayValue": "460 ms"
+        },
+        {
+          "category": "performance",
+          "id": "forced-reflow-insight",
+          "title": "Forced reflow",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "image-delivery-insight",
+          "title": "Improve image delivery",
+          "score": 0.5,
+          "displayValue": "Est savings of 7 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0,
+          "displayValue": "Est savings of 20 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0.5,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0.29,
+          "displayValue": "330 ms"
+        },
+        {
+          "category": "performance",
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0,
+          "displayValue": "Est savings of 97 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "3 failure reasons"
+        }
+      ]
+    },
+    {
+      "preset": "desktop",
+      "path": "/terms",
+      "benchmarkIndex": 727,
+      "median": {
+        "performance": 99,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "spread": {
+        "performance": [
+          99,
+          99
+        ],
+        "accessibility": [
+          100,
+          100
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          100,
+          100
+        ]
+      },
+      "medianRun": 1,
+      "finalUrl": "http://localhost:3100/terms",
+      "metrics": {
+        "first-contentful-paint": "0.5 s",
+        "largest-contentful-paint": "0.5 s",
+        "total-blocking-time": "80 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "0.5 s",
+        "server-response-time": "Root document took 50 ms"
+      },
+      "failing": [
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 20 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0,
+          "displayValue": "Est savings of 120 ms"
+        },
+        {
+          "category": "performance",
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 97 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "4 failure reasons"
+        }
+      ]
+    },
+    {
+      "preset": "desktop",
+      "path": "/privacy",
+      "benchmarkIndex": 735,
+      "median": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "spread": {
+        "performance": [
+          100,
+          100
+        ],
+        "accessibility": [
+          100,
+          100
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          100,
+          100
+        ]
+      },
+      "medianRun": 1,
+      "finalUrl": "http://localhost:3100/privacy",
+      "metrics": {
+        "first-contentful-paint": "0.5 s",
+        "largest-contentful-paint": "0.5 s",
+        "total-blocking-time": "70 ms",
+        "cumulative-layout-shift": "0.007",
+        "speed-index": "0.5 s",
+        "server-response-time": "Root document took 40 ms"
+      },
+      "failing": [
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 20 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0,
+          "displayValue": "Est savings of 110 ms"
+        },
+        {
+          "category": "performance",
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 77 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "4 failure reasons"
+        }
+      ]
+    },
+    {
+      "preset": "desktop",
+      "path": "/refunds",
+      "benchmarkIndex": 776,
+      "median": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "spread": {
+        "performance": [
+          100,
+          100
+        ],
+        "accessibility": [
+          100,
+          100
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          100,
+          100
+        ]
+      },
+      "medianRun": 1,
+      "finalUrl": "http://localhost:3100/refunds",
+      "metrics": {
+        "first-contentful-paint": "0.4 s",
+        "largest-contentful-paint": "0.4 s",
+        "total-blocking-time": "60 ms",
+        "cumulative-layout-shift": "0.002",
+        "speed-index": "0.5 s",
+        "server-response-time": "Root document took 30 ms"
+      },
+      "failing": [
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 20 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0,
+          "displayValue": "Est savings of 70 ms"
+        },
+        {
+          "category": "performance",
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 97 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "4 failure reasons"
+        }
+      ]
+    }
+  ]
+}

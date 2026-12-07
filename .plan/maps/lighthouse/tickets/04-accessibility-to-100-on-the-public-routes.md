@@ -1,8 +1,6 @@
 ---
 type: task
 blocked_by: [01]
-claimed_by: claude-lighthouse-04-step5
-claimed_at: 2026-12-07T12:53:46+02:00
 ---
 # Accessibility to 100 on the four public routes
 
@@ -65,3 +63,61 @@ failing.
   changed token and states that each was looked at, the certificate stage included.
 - The Answer states whether the default skin was the only one checked, or which tenant
   skins were, since contrast is per-tenant.
+
+## Answer
+
+Accessibility is **100 on all four public URLs**, mobile and desktop, measured on
+production (`https://www.my-course.app`) with the 01 harness on 2026-12-07 after the push
+of `6a74c12`: 5 runs per URL per preset, 100 in every one of the 40 runs, no spread. Before,
+from 01's baseline (`assets/2026-12-07-baseline/`): `/` 93, `/terms` 95, `/privacy` 95,
+`/refunds` 95, the same on both presets. Median reports: `assets/2026-12-07-04-production/`.
+The pre-push run against a local production build of `0d345e5` (also 100 everywhere) is in
+`assets/2026-12-07-04-local/`.
+
+What 01's failed-audit list held, and what fixed it:
+
+- **`link-in-text-block`, all four routes.** Links inside a sentence were told apart by colour
+  alone: the terms and privacy links under the sign-in form (1.03:1 against `text-soft`) and
+  every link in the legal pages (2.59:1 against `ink`). They are now always underlined
+  (`8a555ad`): the legal layout's `[&_a]` rule, its footer contact email, and every
+  `text-accent2 ... hover:underline` inline link in `SignIn`, `JoinPanel`, `DonateSection`,
+  `CheckoutPage` and `Paygate`. An underline does not depend on the palette, so it holds on
+  every tenant skin.
+- **`color-contrast` on `/`.** Not a palette problem: the failing nodes were the phone mock
+  captions and frames below the fold, caught by the `.land-reveal` scroll-driven animation at
+  its first frame, near-zero opacity (1.05:1). A `view()` timeline holds that frame until the
+  reader scrolls. The reveal now rises without fading (`5e18b38`, a new `land-reveal`
+  keyframe; the hero's time-based `land-rise` keeps its fade).
+
+**`src/design/tokens.ts` was not changed**, so no token-reading surface (certificate stage
+included) needed a look. **Only the default skin was checked.** Neither fix touches colour,
+so neither depends on the skin, but no tenant skin was scored.
+
+Icon-only controls and clickable non-buttons: Lighthouse's `button-name`, `link-name` and
+`label` audits pass on all four routes. On the walk every focus stop had a name that matched
+what it does, and none of the three `<div onClick>` scrims renders on a public URL (re-counted
+in the Question above).
+
+**Keyboard walk, walked, not inferred.** Done in the T3 browser against the local build of
+`0d345e5` on 2026-12-07, keyboard only. Focus order on `/`: dark-mode toggle, Sign in, Get
+started, Preview a sample lesson, the hero quiz (Jupiter, Mercury, Mars), the phone-row quiz
+(the same three again, deliberately: both are working quizzes with `aria-pressed` and a
+`role=status` feedback line), the interest email field, Keep me posted, the six FAQ questions
+(Enter toggles `aria-expanded`), Join as a guest, Continue with Google, Email, Password,
+Forgot your password, Continue, Terms, Privacy Policy, Redeem your voucher, the three footer
+links, Language. Enter on Jupiter marked it right and announced the feedback. Jonathan then
+typed his credentials into the same tab and signed in with Tab and Enter alone, landing on his
+course list. Every inline link on `/terms`, `/privacy` and `/refunds` was read back as
+underlined, and every reveal section sat at opacity 1 at the top and the bottom of the page.
+
+**Fixed as a result of the walk:** the sign-in email, password and reset fields only turned
+a 1px border from `line` to `gold` on focus, about 2.3:1 against the resting border, and the
+language select did the same through its wrapper. They now carry the gold focus ring the
+interest form's email field already had (`0d345e5`).
+
+Not done: a screen-reader pass. The accessibility tree gave every control a sensible name,
+but nobody listened with Narrator or NVDA, so that remains unwalked.
+
+Also fixed on the way, unrelated to the score: `tsconfig.json` now excludes the gitignored
+`brag-output/`, whose scratch `.cjs` scripts had broken `pnpm typecheck` and a local
+`pnpm build` (`d844eb2`).

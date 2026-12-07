@@ -1,0 +1,771 @@
+{
+  "base": "https://www.my-course.app",
+  "lighthouse": "13.6.0",
+  "chromium": "C:\\Users\\lemon\\AppData\\Local\\ms-playwright\\chromium-1234\\chrome-win64\\chrome.exe",
+  "runs": 5,
+  "measuredAt": "2026-12-07T14:48:15.561Z",
+  "rows": [
+    {
+      "preset": "mobile",
+      "path": "/",
+      "benchmarkIndex": 819,
+      "median": {
+        "performance": 65,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "spread": {
+        "performance": [
+          63,
+          69
+        ],
+        "accessibility": [
+          100,
+          100
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          100,
+          100
+        ]
+      },
+      "medianRun": 4,
+      "finalUrl": "https://www.my-course.app/",
+      "metrics": {
+        "first-contentful-paint": "1.5 s",
+        "largest-contentful-paint": "3.5 s",
+        "total-blocking-time": "1,290 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "3.5 s",
+        "server-response-time": "Root document took 20 ms"
+      },
+      "failing": [
+        {
+          "category": "performance",
+          "id": "largest-contentful-paint",
+          "title": "Largest Contentful Paint",
+          "score": 0.64,
+          "displayValue": "3.5 s"
+        },
+        {
+          "category": "performance",
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.18,
+          "displayValue": "1,290 ms"
+        },
+        {
+          "category": "performance",
+          "id": "speed-index",
+          "title": "Speed Index",
+          "score": 0.88,
+          "displayValue": "3.5 s"
+        },
+        {
+          "category": "performance",
+          "id": "forced-reflow-insight",
+          "title": "Forced reflow",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0,
+          "displayValue": "Est savings of 20 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0.5,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0,
+          "displayValue": "840 ms"
+        },
+        {
+          "category": "performance",
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0,
+          "displayValue": "Est savings of 66 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "bootup-time",
+          "title": "Reduce JavaScript execution time",
+          "score": 0,
+          "displayValue": "1.8 s"
+        },
+        {
+          "category": "performance",
+          "id": "mainthread-work-breakdown",
+          "title": "Minimize main-thread work",
+          "score": 0,
+          "displayValue": "4.3 s"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "3 failure reasons"
+        }
+      ]
+    },
+    {
+      "preset": "mobile",
+      "path": "/terms",
+      "benchmarkIndex": 832.5,
+      "median": {
+        "performance": 80,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "spread": {
+        "performance": [
+          77,
+          82
+        ],
+        "accessibility": [
+          100,
+          100
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          100,
+          100
+        ]
+      },
+      "medianRun": 4,
+      "finalUrl": "https://www.my-course.app/terms",
+      "metrics": {
+        "first-contentful-paint": "1.1 s",
+        "largest-contentful-paint": "1.1 s",
+        "total-blocking-time": "820 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "1.9 s",
+        "server-response-time": "Root document took 30 ms"
+      },
+      "failing": [
+        {
+          "category": "performance",
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.35,
+          "displayValue": "820 ms"
+        },
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 20 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0,
+          "displayValue": "Est savings of 140 ms"
+        },
+        {
+          "category": "performance",
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0.08,
+          "displayValue": "500 ms"
+        },
+        {
+          "category": "performance",
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 37 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "bootup-time",
+          "title": "Reduce JavaScript execution time",
+          "score": 0,
+          "displayValue": "1.5 s"
+        },
+        {
+          "category": "performance",
+          "id": "mainthread-work-breakdown",
+          "title": "Minimize main-thread work",
+          "score": 0,
+          "displayValue": "2.4 s"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "4 failure reasons"
+        }
+      ]
+    },
+    {
+      "preset": "mobile",
+      "path": "/privacy",
+      "benchmarkIndex": 786.5,
+      "median": {
+        "performance": 78,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "spread": {
+        "performance": [
+          77,
+          81
+        ],
+        "accessibility": [
+          100,
+          100
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          100,
+          100
+        ]
+      },
+      "medianRun": 1,
+      "finalUrl": "https://www.my-course.app/privacy",
+      "metrics": {
+        "first-contentful-paint": "1.1 s",
+        "largest-contentful-paint": "1.1 s",
+        "total-blocking-time": "970 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "1.6 s",
+        "server-response-time": "Root document took 20 ms"
+      },
+      "failing": [
+        {
+          "category": "performance",
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.28,
+          "displayValue": "970 ms"
+        },
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 20 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0,
+          "displayValue": "Est savings of 130 ms"
+        },
+        {
+          "category": "performance",
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0.06,
+          "displayValue": "530 ms"
+        },
+        {
+          "category": "performance",
+          "id": "bootup-time",
+          "title": "Reduce JavaScript execution time",
+          "score": 0,
+          "displayValue": "1.7 s"
+        },
+        {
+          "category": "performance",
+          "id": "mainthread-work-breakdown",
+          "title": "Minimize main-thread work",
+          "score": 0,
+          "displayValue": "2.6 s"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "4 failure reasons"
+        }
+      ]
+    },
+    {
+      "preset": "mobile",
+      "path": "/refunds",
+      "benchmarkIndex": 646,
+      "median": {
+        "performance": 80,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "spread": {
+        "performance": [
+          75,
+          83
+        ],
+        "accessibility": [
+          100,
+          100
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          100,
+          100
+        ]
+      },
+      "medianRun": 1,
+      "finalUrl": "https://www.my-course.app/refunds",
+      "metrics": {
+        "first-contentful-paint": "1.1 s",
+        "largest-contentful-paint": "1.1 s",
+        "total-blocking-time": "870 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "1.8 s",
+        "server-response-time": "Root document took 30 ms"
+      },
+      "failing": [
+        {
+          "category": "performance",
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.33,
+          "displayValue": "870 ms"
+        },
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 20 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0,
+          "displayValue": "Est savings of 140 ms"
+        },
+        {
+          "category": "performance",
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0.08,
+          "displayValue": "510 ms"
+        },
+        {
+          "category": "performance",
+          "id": "bootup-time",
+          "title": "Reduce JavaScript execution time",
+          "score": 0,
+          "displayValue": "1.6 s"
+        },
+        {
+          "category": "performance",
+          "id": "mainthread-work-breakdown",
+          "title": "Minimize main-thread work",
+          "score": 0,
+          "displayValue": "2.5 s"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "4 failure reasons"
+        }
+      ]
+    },
+    {
+      "preset": "desktop",
+      "path": "/",
+      "benchmarkIndex": 765.5,
+      "median": {
+        "performance": 92,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "spread": {
+        "performance": [
+          86,
+          94
+        ],
+        "accessibility": [
+          100,
+          100
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          100,
+          100
+        ]
+      },
+      "medianRun": 3,
+      "finalUrl": "https://www.my-course.app/",
+      "metrics": {
+        "first-contentful-paint": "0.4 s",
+        "largest-contentful-paint": "0.8 s",
+        "total-blocking-time": "200 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "1.3 s",
+        "server-response-time": "Root document took 30 ms"
+      },
+      "failing": [
+        {
+          "category": "performance",
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.79,
+          "displayValue": "200 ms"
+        },
+        {
+          "category": "performance",
+          "id": "speed-index",
+          "title": "Speed Index",
+          "score": 0.89,
+          "displayValue": "1.3 s"
+        },
+        {
+          "category": "performance",
+          "id": "forced-reflow-insight",
+          "title": "Forced reflow",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "image-delivery-insight",
+          "title": "Improve image delivery",
+          "score": 0.5,
+          "displayValue": "Est savings of 7 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 20 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0.5,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0.86,
+          "displayValue": "140 ms"
+        },
+        {
+          "category": "performance",
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 72 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "3 failure reasons"
+        }
+      ]
+    },
+    {
+      "preset": "desktop",
+      "path": "/terms",
+      "benchmarkIndex": 808.5,
+      "median": {
+        "performance": 99,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "spread": {
+        "performance": [
+          98,
+          99
+        ],
+        "accessibility": [
+          100,
+          100
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          100,
+          100
+        ]
+      },
+      "medianRun": 1,
+      "finalUrl": "https://www.my-course.app/terms",
+      "metrics": {
+        "first-contentful-paint": "0.3 s",
+        "largest-contentful-paint": "0.3 s",
+        "total-blocking-time": "90 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "0.8 s",
+        "server-response-time": "Root document took 20 ms"
+      },
+      "failing": [
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 20 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0.5,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "4 failure reasons"
+        }
+      ]
+    },
+    {
+      "preset": "desktop",
+      "path": "/privacy",
+      "benchmarkIndex": 840,
+      "median": {
+        "performance": 99,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "spread": {
+        "performance": [
+          96,
+          99
+        ],
+        "accessibility": [
+          100,
+          100
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          100,
+          100
+        ]
+      },
+      "medianRun": 2,
+      "finalUrl": "https://www.my-course.app/privacy",
+      "metrics": {
+        "first-contentful-paint": "0.3 s",
+        "largest-contentful-paint": "0.3 s",
+        "total-blocking-time": "110 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "0.7 s",
+        "server-response-time": "Root document took 30 ms"
+      },
+      "failing": [
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 20 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0.5,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 73 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "4 failure reasons"
+        }
+      ]
+    },
+    {
+      "preset": "desktop",
+      "path": "/refunds",
+      "benchmarkIndex": 911.5,
+      "median": {
+        "performance": 99,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "spread": {
+        "performance": [
+          95,
+          100
+        ],
+        "accessibility": [
+          100,
+          100
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          100,
+          100
+        ]
+      },
+      "medianRun": 3,
+      "finalUrl": "https://www.my-course.app/refunds",
+      "metrics": {
+        "first-contentful-paint": "0.3 s",
+        "largest-contentful-paint": "0.3 s",
+        "total-blocking-time": "90 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "0.8 s",
+        "server-response-time": "Root document took 30 ms"
+      },
+      "failing": [
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 20 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0.5,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0.86,
+          "displayValue": "140 ms"
+        },
+        {
+          "category": "performance",
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 100 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "4 failure reasons"
+        }
+      ]
+    }
+  ]
+}
