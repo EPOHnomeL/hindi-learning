@@ -86,14 +86,18 @@ async function isEligible(ctx: QueryCtx, topic: Doc<"topics">, userId: Id<"users
   //
   // TWO reasons, and the second is the sharper one.
   //
-  //   1. A Certificate is a thing a member could lose with a forgotten PIN, and there
-  //      is no recovery on that rail, so issuing one sells a promise the design cannot
-  //      keep.
+  //   1. A Certificate is a thing a member could lose, and there is no recovery on
+  //      that rail: since 2026-08-27 (`238c0b1`) the typed name is the whole
+  //      credential, with no PIN, so a member who types it differently next time lands
+  //      in a new Seat, and one who deletes it cannot get back in at all. Issuing a
+  //      Certificate sells a promise the design cannot keep.
   //   2. **A Certificate prints a name the learner types**, and it is stored on the
-  //      row. A real name beside a political party's cohort is exactly the special
-  //      personal information (POPIA s26 via s1) that the self-chosen nickname exists
-  //      to keep out of the database. Left open, this rail's one mitigation could be
-  //      undone by a member being helpfully honest in a name box.
+  //      row. A real name beside a political party's cohort is special personal
+  //      information (POPIA s26 via s1). This reason was written when the Seat held a
+  //      self-chosen nickname; since 2026-08-27 /join asks for name and surname, so the
+  //      Seat already holds the real name. The guard still keeps that name off a
+  //      printable, shareable artefact, and changing it is the name question to answer
+  //      deliberately, not as a side effect.
   //
   // A Seat that ADOPTS an email and a password is still refused. It still holds a Seat,
   // so reason 2 still applies, and the day that changes it should change deliberately
