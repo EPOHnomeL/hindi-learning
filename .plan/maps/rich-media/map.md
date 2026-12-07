@@ -41,12 +41,16 @@ files are hosted, and how a Lesson cites the course's own Resources.
   [Scope the course trailer](../authoring/assets/deferred/course-trailer.md) hits.
 - **Video hosting is decided: Mux, product-wide** (2026-08-07), settled from outside this map
   in [media-generation/03](../media-generation/tickets/03-scope-onboarding-and-marketing-video.md)
-  and owed an ADR in
-  [media-generation/04](../technical-foundation/tickets/15-adr-mux-as-the-video-rail.md). Convex
+  and recorded as [ADR 0033](../../../docs/adr/0033-mux-is-the-product-wide-video-rail.md)
+  on 2026-09-03 from
+  [media-generation/04](../technical-foundation/tickets/15-adr-mux-as-the-video-rail.md)
+  (updated 2026-12-07; this line used to say the ADR was owed). Convex
   storage, unlisted YouTube, Cloudflare Stream and R2+CDN are no longer candidates for the
-  rail, and [ticket 01](tickets/01-video-and-audio-integration.md) is narrowed accordingly.
+  rail, and [ticket 01](../authoring/tickets/06-video-and-audio-integration.md) (now
+  authoring/06) is narrowed accordingly.
   Read the caveat in that ticket before leaning on it: the marketplace economics this map
-  cared about were **not** costed, and Mux is not yet provisioned. It also relieves the ffmpeg
+  cared about were **not** costed, and Mux is not yet provisioned (still true on
+  2026-12-07: no `mux` dependency or Mux code in the tree). It also relieves the ffmpeg
   wall for hosted video specifically — Mux transcodes, so no Convex action has to.
 - **Ticket 11 (Resource links) is the odd one out and deliberately un-merged** — it is about
   linking into the course's *own uploaded documents* from Lesson prose, not media playback.
