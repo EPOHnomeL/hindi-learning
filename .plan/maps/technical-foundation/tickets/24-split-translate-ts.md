@@ -15,6 +15,16 @@ file in `convex/` by a wide margin: [16](16-empty-lib-ts.md) took `lib.ts` from 
 623 and [18](18-split-tenants-ts.md) took `tenants.ts` from 738 to 149, so nothing else
 is close.
 
+(Updated 2026-12-07: still unsplit, but no longer the largest. `translate.ts` is **1227
+lines** and `convex/routine.ts` has overtaken it at **1239**, with `schema.ts` at 1076 and
+nothing else above 744. The PR #135 deepen-modules refactor merged 2026-12-02 touched
+`translate.ts` (net minus six lines, via `6bddf5b` liveLesson and `6784037` fireRoutine)
+but drew no module boundary in it. The two markers below are now at `:104` and `:658`.
+Counted for the deploy-window check below: **16** registered Convex functions, **10** of
+them public `query`/`mutation`/`action`. Whether `routine.ts` wants the same treatment is
+not this ticket's question; the map's orchestration-protocol fog patch is where the two
+files meet.)
+
 **What the fog patch was waiting for, and what it got.** The patch could not say whether
 this file wanted the 16-and-18 treatment or something else, because its two `ponytail:`
 markers might have been load-bearing. The ledger settled that: both came back

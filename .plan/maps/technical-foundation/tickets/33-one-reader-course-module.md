@@ -99,3 +99,39 @@ wants its own session and a browser walk, not the tail of a long one.
 
 Note the line numbers in the Question above have drifted: they were measured 2026-09-07
 and this file changed on 2026-09-08. Re-measure before acting on them.
+
+**(Updated 2026-12-07: a second slice landed with the PR #135 deepen-modules refactor,
+merged 2026-12-02, and the ticket still stays open.)** Verified by reading the code, not
+walked in a browser:
+
+- `7f79729` (2026-12-02, "share the reader's start, active-item and lesson-ends rules")
+  moved three compositions both readers wrote inline into `readerDerive.ts`:
+  `welcomeStartLesson` (the resume-else-first start lesson, the first of this ticket's
+  three duplicates), `activeNavItem` and `lessonEnds`, each with tests. `CourseShell.tsx`,
+  `ArtifactView.tsx` and `PublicReader.tsx` all import them. `953de0e` added a shared
+  `lessonHeadTitle` the same day.
+- **Still duplicated:** the next-row lookup (`ArtifactView.tsx:631` against
+  `PublicReader.tsx:473-474`, both `lessons.find(l => l.key === nextKey)` after
+  `nextLessonKey`) and the paygate wiring (`ArtifactView.tsx:726-736` and `:2037-2047`
+  against `PublicReader.tsx:367` and `:571`).
+- **Not started:** there is no `useReaderCourse()` and no `readerNav` anywhere in `src/`.
+  `readerDerive.ts` exports 19 functions, not fewer. `ArtifactView` still
+  issues `getLesson`, `listLessons`, `listResources`, `courseHeader` and `myProgress`
+  itself (`:554-581`), and again in its sub-components (`:1873`, `:2003-2007`).
+  `CourseShell` holds five live subscriptions (`courseHeader`, `listLessons`,
+  `listReferences`, `myProgress`, `checkoutStatus`) plus `listResources` in its
+  `ResourcesSection`, and its context has seven members.
+- **Sizes moved against this ticket.** `ArtifactView.tsx` is **2214 lines** (1141 on
+  2026-09-07), `CourseShell.tsx` 543, `PublicReader.tsx` 616. `PublicCourseShell` is an
+  export of `PublicReader.tsx`, not its own file, and since `34b3f5d` (2026-11-25) it
+  paints from a server-fetched `initial` `publicCourse` before the subscription lands, so
+  the token adapter now has a server half to carry.
+- **The server-side pointer is stale.** The shared reader core is `readLesson` in
+  `convex/edition.ts:239`, not `convex/content/reader.ts:245`; `9a28bc1` (2026-12-02) also
+  put the six authed reader queries behind one `resolveReaderEdition`.
+- Every `useQuery` here has come from `convex-helpers/react/cache` since `e34f75c`
+  (2026-09-21). That keeps a subscription alive five minutes past unmount, which changes
+  what a re-issued query costs, not what this ticket is about: the duplication is in the
+  code, and the one-module shape is still the goal.
+- [27](27-iframe-bridge-as-one-source-checked-module.md), this ticket's blocker, is
+  resolved, so nothing gates the remaining work.

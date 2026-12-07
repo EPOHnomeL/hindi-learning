@@ -33,7 +33,10 @@ and deliberate-shortcut debt all pass. A feature that happens to need a migratio
     set fed no renderer), which took `myQuestions` out of `CourseShell` with it, and
     `docs/adr/0036` supersedes ADR 0012's seen-set half. The `useReaderCourse()` collapse
     itself is untouched: it is the highest-traffic surface with zero component tests, so it
-    wants its own session and a browser walk.
+    wants its own session and a browser walk. (Updated 2026-12-07: `7f79729`, in the
+    PR #135 deepen-modules refactor merged 2026-12-02, also moved the start-lesson,
+    active-item and lesson-ends rules into `readerDerive.ts` for both readers. The
+    `useReaderCourse()` collapse is still not started; the ticket records what is left.)
   - [37](tickets/37-what-crosses-the-lesson-boundary.md): the one breakpoint is built, two
     rules deep so it actually moves on the 441 stored lessons. The light-mode token bridge
     is not, and the reason is recorded: it repaints reading material and wants a human
@@ -455,6 +458,10 @@ sit in this block was stale within days of being written.
 - **What the five `AdminPanel.tsx` tabs split into.** The file is **2667 lines**
   (re-measured 2026-09-07; it was 2617 on 2026-09-01 and grew by 50 while un-ticketed),
   still more than twice the next largest file in the repo (`ArtifactView.tsx`, 1141).
+  (Updated 2026-12-07: `AdminPanel.tsx` is **2390** lines after 34 lifted its cores out,
+  and it is no longer twice anything: `ArtifactView.tsx` grew to **2214**, see
+  [33](tickets/33-one-reader-course-module.md) and
+  [25](tickets/25-architecture-boundary-tests.md).)
   **Half of this patch graduated on 2026-09-07** into
   [34](tickets/34-adminpanel-pure-cores-lifted-out.md): the pure cores and the chart
   primitive need nothing from 03 and can move now. What remains fog is the rest, the
@@ -470,10 +477,18 @@ sit in this block was stale within days of being written.
     `shares.ts:57` and `eft.ts:479` under a standing `ponytail:` note, and the
     secret-guarded and identity-guarded theme writes are one body twice
     (`tenantTheme.ts:85-105` and `:116-135`) where the guard wants to be a parameter.
-    This is the closest of the six to being ticketable now.
+    This is the closest of the six to being ticketable now. (Updated 2026-12-07: the
+    `eft.ts` copy of `tenantBrand` is gone, removed by `cf57ef1` on 2026-12-02 when the
+    access-live email moved onto `scheduleInvite`; one private copy remains, at
+    `shares.ts:68`. The two theme writes are now `setTenantTheme` and
+    `updateTenantTheme` in `tenantTheme.ts`.)
   - **The dashboard's four course cards.** `pct` verbatim at `Dashboard.tsx:336,490,650`
     and the locale-else-en-else-first Edition chain verbatim at `:496,653,775`, one of
     them commented as mirroring the server's `preferred` with no test on either side.
+    (Updated 2026-12-07: the Edition-chain half is done. `69146af` on 2026-09-08 made it
+    one `preferEdition` in `convex/editionPreference.ts`, which `Dashboard.tsx:524`, `:664`
+    and `:767` call and `editionPreference.test.ts` pins. The `pct` half is still three
+    verbatim copies, now at `Dashboard.tsx:379`, `:518` and `:662`.)
   - **Five ways to seed a form from a live query**: a ref guard, a nullish chain, two
     `useState` initialisers, and a remount key imposed by the call site.
     `SharingTab.tsx:517-518` names the failure mode in its own words, a form that opened
@@ -497,7 +512,9 @@ sit in this block was stale within days of being written.
   These are recorded rather than ticketed on purpose. The next session to touch any of the
   named files should fold the relevant one in rather than filing six tickets nobody picks
   up. No `clears-with:` on any of them: none has a plausible anchor on this map.
-- **Six of the 30 ADRs are still `status: proposed`.** Two of the six are handled by name
+- **Six of the 30 ADRs are still `status: proposed`.** (Re-counted 2026-12-07: six of
+  **34** ADR files, the same six, 0014 to 0019; 0035 to 0037 are `accepted` and 0034
+  carries no status line.) Two of the six are handled by name
   ([14](tickets/14-adr-superseding-0016-payfast-merchant-model.md),
   [19](tickets/19-adr-0014-citation-scope.md)). Whether the rest need a sweep, or whether
   "proposed" is simply how this repo writes a decision it has not built yet, is a question

@@ -23,6 +23,15 @@ What the harvest found is genuinely fat there, and it is different:
 - **`learningRecords.markdown` is collected in full**, every record, whole.
 - **Whole `questions` and `responses` collects**, unpaginated.
 
+(Updated 2026-12-07: the marker now sits at `convex/routine.ts:1061`, above
+`collectTopicContext` at `:1074`; the `:933` pointer here drifted with the file, which is
+1239 lines today. The `lessons` table's `htmlStorageId` is now `convex/schema.ts:220`.
+One precision on the bullet above, verified by reading the code: the `questions` collect
+is **open questions only**, through the `by_topic_status` index with `status` fixed to
+`"open"`, and has been since `0549f59` on 2026-06-17. Unpaginated, but not every
+question. `responses` is the whole Topic, through `by_topic`. Nothing in the PR #135
+refactor merged 2026-12-02 touched this collect, and nothing measured it.)
+
 The mitigating fact, and the reason this is a task rather than an emergency: it runs
 **once per materialise run**, not per page view. That is a very different cost profile
 from `listLessons`, which 01 is about, and it may well be the correct answer to leave it

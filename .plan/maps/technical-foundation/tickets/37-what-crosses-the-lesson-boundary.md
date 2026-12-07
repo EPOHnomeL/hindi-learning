@@ -20,6 +20,15 @@ re-skinned partially by design". With ADR 0035 making custom properties the *onl
 sanctioned channel, partial is now a defect rather than a scoping decision. Widen it to
 cover the surfaces a tenant palette should reach.
 
+(Updated 2026-12-07: the line pointers in this section and the table below drifted with
+the file. `injectTenantPaletteCss` is now `lessonSrcDoc.ts:523`, `TENANT_LESSON_DARK_CSS`
+is `:476`, and the injected breakpoint pair is `:449-450`. The partials' rules are at
+`head.html:24` and `:47` and `reference-head.html:27`, all already at 768px. Re-checked
+today: part 1 is still undone, `injectTenantPaletteCss` still injects only
+`buildTenantThemeCss` plus the dark block, and nothing in `.plan/` records the 700px
+browser walk. Neither half was touched by the PR #135 refactor merged 2026-12-02; the
+file's last commit is `8dc4964` on 2026-11-24, narration.)
+
 Two things stay fixed, and are not oversights: the grammar mark colours (`mark.r/v/b`
 green, `mark.c/j` blue) and `.note.devo` purple are **semantic colour-coding a reader
 learns**, not surfaces. They do not follow a tenant palette.

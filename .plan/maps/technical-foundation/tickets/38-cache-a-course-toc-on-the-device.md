@@ -66,6 +66,27 @@ build.
 | [05](05-offline-lesson-content-under-a-lease.md) | open grilling, blocked by [04](04-content-route-is-an-open-bearer-url.md) | offline lesson **bodies** under a lease. |
 | [01](01-slim-the-row-listlessons-collects.md) | open, on the frontier | make the collected row thin **server-side**. The other way to attack the same 1.16 GB. |
 
+(Updated 2026-12-07: two things landed after this table was written, both on the
+**faster-open** side and neither on the device, so the gap this ticket names is still
+unowned. Verified by reading the code and the commits:
+
+- `perceived-performance/10`, `e34f75c` on 2026-09-21: `ConvexQueryCacheProvider` from
+  `convex-helpers` wraps the app (`src/app/ConvexClientProvider.tsx:103`, 5 minute
+  expiration, 64 idle entries) and every `useQuery` in `src/` imports from
+  `convex-helpers/react/cache`, so a ToC subscription survives unmount and a revisit
+  within the tab paints at once. In memory only: it **dies with the tab**, like
+  `perceived-performance/05`, and saves no read on a fresh open.
+- `34b3f5d` on 2026-11-25 (#133): the Guest `/share/<token>` layout fetches
+  `api.public.publicCourse` on the server and hands it to `PublicCourseShell` as
+  `initial`, so the Guest ToC is in the first HTML. A faster first paint for Guests, again
+  with no device storage and no read saved.
+
+No per-course ToC is kept in `localStorage`, IndexedDB or Cache Storage anywhere in
+`src/`, and the service worker (`public/sw.js`) caches static assets and the `/` shell
+only. [01](01-slim-the-row-listlessons-collects.md) is still open with no `## Answer`.
+Pointer drift above: `htmlStorageId` on `lessons` is now `convex/schema.ts:220`;
+`convex/http.ts:149` and `:164` are unchanged.)
+
 **The per-course metadata, which is where the I/O is, is unowned.** That gap is this
 ticket. But note carefully, and this got stronger with the 2026-09-09 read:
 [01](01-slim-the-row-listlessons-collects.md) and the reads-saved option here are two
