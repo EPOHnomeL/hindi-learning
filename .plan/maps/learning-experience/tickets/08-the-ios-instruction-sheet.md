@@ -54,6 +54,14 @@ iPhone**: install via Share -> Add to Home Screen, then a Google sign-in AND a p
 sign-in completed inside the installed app, outcome written into the Answer either way.
 That walk is a human's.
 
+(Updated 2026-12-07: the sheet is no longer `/`-only. Since `784e0c2` (2026-08-25) a
+successful `/join` calls `armInstallPrompt()` and `InstallSheet` mounts once, armed, on the
+course screen the member lands on, with the same dismissal key; the iPhone walk can cover
+that path too. The rest re-checked in the tree: `isIosBrowser` in
+`installPromptDerive.ts`, `signIn("google", { redirectTo: window.location.href })` in
+`SignIn.tsx`, and its `lastUsed` state all still exist. No real-iPhone walk is recorded
+anywhere in `.plan/` or the log.)
+
 ## Done when
 
 - On a real iPhone in Safari, the sheet appears on `/` with Share-icon instructions and no Install

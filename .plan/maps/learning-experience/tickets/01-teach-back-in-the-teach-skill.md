@@ -43,7 +43,12 @@ the owner pedagogy/01 says is missing, without waiting on pedagogy/02's platform
 - Where do the rules land in `SKILL.md` — a new `## Teach-Back` section, or folded into
   Skills (it's the strongest retrieval practice) and Reference Documents (learner-authored
   entries)? (`.agents/skills/teach/SKILL.md` is canonical; `.claude/skills/teach` symlinks
-  into it — one edit, not two.)
+  into it — one edit, not two.) (Corrected 2026-12-07: in git they are **two tracked
+  copies**, not a symlink. `git ls-files -s` lists both `.claude/skills/teach/SKILL.md` and
+  `.agents/skills/teach/SKILL.md` as ordinary `100644` files with the same blob today;
+  `40eddaa` (2026-07-29) records them drifting once already, and the Routine reads
+  `.agents/`. A local checkout may show a symlink, but a commit must change both files.
+  Re-checked the same day: neither copy has any teach-back rule yet.)
 - Cadence: every lesson, or once a concept exits the novice zone (ZPD-gated)?
 - Evaluation: agent-as-confused-student works today in-session; does anything here need the
   ai-chat substrate, or is that only pedagogy/02's platform version? Keep this ticket to

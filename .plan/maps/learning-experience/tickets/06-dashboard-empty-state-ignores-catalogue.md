@@ -36,6 +36,17 @@ tenant learner with an empty library but a stocked shop is not in the same situa
 on a site with genuinely nothing published, and "a marketplace is coming soon" is false for
 the first and true for the second.
 
+**(Updated 2026-12-07, re-verified by reading the code: the defect is still live.)** Line numbers
+have moved: `emptyLibrary` is now `Dashboard.tsx:126-135`, the `pending` comment is `:88-91`,
+`<AvailableSection />` is rendered unconditionally at `:250` (defined at `:724`, reading
+`api.catalogue.list`), and `EmptyLibrary` at `:806` still renders `emptyLibraryBody`, "A
+marketplace to browse and buy courses is coming soon". One correction to the Done when below:
+**`pending` has no regression test to copy.** `92ed712` (2026-08-01), which added it, touched
+only `Dashboard.tsx`, and `emptyLibrary` is an inline expression in the component, not a
+function any test imports. Covering the catalogue input means lifting the predicate out (a
+`*Derive.ts` beside `readerDerive.ts` is the house pattern) and testing it, and `pending` can be
+covered in the same test for free.
+
 ## Done when
 
 A learner on a tenant with a non-empty catalogue no longer sees "a marketplace is coming

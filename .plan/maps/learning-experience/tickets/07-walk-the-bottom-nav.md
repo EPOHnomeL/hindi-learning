@@ -38,8 +38,21 @@ rounding it to "fine".
 - [ ] The FAB: absent mid-course, present on an active course's Frontier as
       "Mark complete", present on a completed course's last lesson as "Finish
       course", and clear of the tab bar in both cases.
+      (Updated 2026-12-07: there is no FAB any more. It went on 2026-09-01 in
+      `d6cfce0`; the last lesson's completion action is now inline in the
+      end-of-lesson card (`LessonFootCard`'s `finish`, `LessonFoot.tsx`), reading
+      "Mark complete" on an active course and "Finish course" on a completed one.
+      Walk that instead: present on the last lesson, absent once complete, and
+      reachable above the tab bar.)
 - [ ] The owner card kebab: certificate claim/view, Course settings, Editions &
       sharing, and (admin) the generation controls, with the attention dot.
+      (Updated 2026-12-07: there is no kebab any more. `ec728fd` (2026-09-08) put
+      a certificate chip on the card and removed the kebab, and `4c0e9e3` the same
+      day moved Course settings and the admin generation control into the Manage
+      route; the owned card now carries `CertificateChip` and a sliders button to
+      `/courses/<slug>/manage` (`CourseCardParts.tsx` `CardFoot`). The
+      notification-dot machinery was deleted in `33e263d`, also 2026-09-08. Walk
+      the chip and the Manage door instead.)
 - [ ] Home offers the certificate on a completed course for all three card
       kinds: owned, shared, purchased (ticket 01's outstanding item).
 - [ ] Nothing sits under the bar: the spacer keeps the last row of every page

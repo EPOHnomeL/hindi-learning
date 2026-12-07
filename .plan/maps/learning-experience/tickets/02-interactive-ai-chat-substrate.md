@@ -190,11 +190,24 @@ The serving-path + provider/metering decision (likely an ADR, since it bends ADR
 - The three conversation *formats* were scoped separately and closed on GitHub as
   ai-chat/02 (debate), /03 (guided discussion), /04 (apply-outcomes coaching). Their scope
   is folded into this ticket's body — grill against it, don't re-chart it.
-- Seams: [Scope learning-pyramid phases](01-scope-learning-pyramid-phases.md) (discussion is
-  a pyramid modality), [Scope experiential learning](02-scope-experiential-learning.md)
+- Seams: [Scope learning-pyramid phases](../assets/deferred/learning-pyramid-phases.md) (discussion is
+  a pyramid modality), [Scope experiential learning](../assets/deferred/experiential-learning.md)
   (coaching = conversation, assignment = structure), and
-  [Knowledge grilling](05-diagnostic-mode-and-teach-me-that-handoff.md) (also wants an
-  always-on responder — likely the same substrate).
+  [Knowledge grilling](../assets/deferred/diagnostic-mode.md) (also wants an
+  always-on responder — likely the same substrate). (Updated 2026-12-07: links repointed;
+  those three were deferred to this map's `assets/deferred/` on 2026-09-01 and are fog, not
+  tickets.)
+- (Added 2026-12-07, verified by reading the code.) Two facts that bear on the grilling:
+  still **no chat, thread or message table** in `convex/schema.ts` and no
+  `@convex-dev/agent` dependency, and no ADR after 0001 mentions chat. But there is an
+  in-Convex LLM precedent: `authorTopic` in `convex/openrouter.ts` is an `internalAction`
+  calling the OpenRouter client for authoring, and since 2026-09-04 it records tokens on
+  `generationRuns` (technical-foundation/12), which is the metering seam a chat would
+  reuse. And the Question channel can now be switched off per Topic (Teacher Q&A,
+  `teacher-qa` map, 2026-08-25), so the Question-coexistence rule has to say what chat does
+  on a course whose owner turned Q&A off. The motivating case for that switch was
+  `prophetic-school`, whose school does not want learners forming a relationship with a
+  language-model teacher.
 - Skills: `/grilling` + `/domain-modeling`, `convex:convex-expert`, `convex:agent` if the
   `@convex-dev/agent` component is on the table.
 - **Fog:** grounding mechanics (context-stuffing vs RAG — probably graduates into its own

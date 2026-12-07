@@ -37,7 +37,11 @@ to a course is `authoring`; what it costs is `distribution`.
   plus `amAllowlisted` and never the catalogue (06 is real), and the schema carries no
   chat, thread or live-session table (02 is unbuilt). Re-check before acting: the
   pedagogy tickets that came here were written 2026-07-15 and the onboarding ones
-  2026-08-06.
+  2026-08-06. (Re-checked 2026-12-07: all three still hold. `emptyLibrary` is now at
+  `Dashboard.tsx:126`. What moved under the other tickets: the FAB and the owner-card
+  kebab that 07 asks the walker to check are both gone, the welcome panel 05 stops at was
+  redrawn on 2026-12-02, and the phone Course tab now resumes at the most recently opened
+  lesson across devices (`myLastRead`). Each ticket carries its own dated note.)
 - **The iOS sheet is built and its gate is not walked.** Ticket
   [08](tickets/08-the-ios-instruction-sheet.md) shipped in commit `2c3dd01`
   (`isIosBrowser` in `installPromptDerive.ts`, the Share glyph and two steps in

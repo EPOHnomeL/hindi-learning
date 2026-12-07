@@ -33,6 +33,21 @@ the implementation tickets are still owed.
 So the honest remaining scope is close to one small ticket, plus a decision on whether the reader
 wants a bar at all when the nav already ticks. Weigh that before writing three tickets.
 
+**(Updated 2026-12-07, re-verified by reading the code.)** The three findings above still hold, with
+these changes:
+
+- Line numbers moved: `recordResponse` is now `convex/capture.ts:58` (it stores the **first** answer
+  per quiz only, `if (existing) return null`), and `reviewState` is `capture.ts:300`.
+- **Last read is now cross-device and "most recently opened", not only "after the last completed".**
+  `0818d92` (2026-08-23) stamps `progress.lastReadAt` on every open and adds
+  `capture.myLastRead`, which the phone tab bar's Course tab reads (`AppTabs.tsx`, its only
+  caller in `src/`). `CourseIndex` itself still redirects with `resumeLessonKey`, the
+  after-last-completed rule.
+- **Still no reading-progress bar in the authed reader.** The only bar in `CoursePanes.tsx` is the
+  first-lesson setup progress. The nearest thing is the signed-out Guest's finish card on the last
+  lesson (`CourseInvite.tsx`, `82e1c5f`, 2026-12-01): one dot per lesson, ticked from the per-device
+  done set, labelled "{done} of {total} lessons read". A reader bar could borrow that shape.
+
 ## Done when
 
 The three asks — a lesson progress bar, last-read per course, persisted quiz answers — are specced against the existing Progress/Response model, with implementation tickets opened.
