@@ -38,13 +38,13 @@
   </defs>
 
   <text class="sec" x="0" y="14">THE QUEUE, IN ORDER (ONE AT A TIME)</text>
-  <rect class="now" x="0" y="26" width="210" height="62" rx="8"/>
-  <text class="lbl on" x="105" y="52" text-anchor="middle">1. Deploy</text>
-  <text class="sub on" x="105" y="71" text-anchor="middle">Skew Protection, push main</text>
+  <rect class="agent" x="0" y="26" width="210" height="62" rx="8"/>
+  <text class="lbl" x="105" y="52" text-anchor="middle">1. Deploy: done</text>
+  <text class="sub" x="105" y="71" text-anchor="middle">pushed, source maps live</text>
 
-  <rect class="need" x="245" y="26" width="210" height="62" rx="8"/>
-  <text class="lbl" x="350" y="52" text-anchor="middle">2. Lighthouse</text>
-  <text class="sub" x="350" y="71" text-anchor="middle">sign in once, score production</text>
+  <rect class="now" x="245" y="26" width="210" height="62" rx="8"/>
+  <text class="lbl on" x="350" y="52" text-anchor="middle">2. Lighthouse</text>
+  <text class="sub on" x="350" y="71" text-anchor="middle">sign in once, score production</text>
 
   <rect class="wait" x="490" y="26" width="210" height="62" rx="8"/>
   <text class="lbl" x="595" y="52" text-anchor="middle">3. English voices</text>
@@ -77,13 +77,13 @@
   <text class="gate" x="248" y="234" text-anchor="middle">no: agent carries on with your answer</text>
 
   <text class="sec" x="0" y="282">THE DEPLOY GATE (EVERY PUSH TO MAIN SHIPS PRODUCTION)</text>
-  <rect class="need" x="0" y="298" width="150" height="62" rx="8"/>
+  <rect class="agent" x="0" y="298" width="150" height="62" rx="8"/>
   <text class="lbl" x="75" y="324" text-anchor="middle">Your push yes</text>
-  <text class="sub" x="75" y="342" text-anchor="middle">5 commits waiting</text>
+  <text class="sub" x="75" y="342" text-anchor="middle">done, 82d3149 live</text>
 
   <rect class="agent" x="185" y="298" width="150" height="62" rx="8"/>
   <text class="lbl" x="260" y="324" text-anchor="middle">Vercel builds</text>
-  <text class="sub" x="260" y="342" text-anchor="middle">+ PostHog source maps</text>
+  <text class="sub" x="260" y="342" text-anchor="middle">done, 57 chunks mapped</text>
 
   <rect class="need" x="370" y="298" width="150" height="62" rx="8"/>
   <text class="lbl" x="445" y="324" text-anchor="middle">You sign in once</text>
@@ -101,12 +101,11 @@
 </svg>
 </div>
 <div class="cards">
-  <div class="card cur">
-    <div class="head"><span class="n">1</span>Deploy: Skew Protection, then push main<span class="mins">about 5 min</span></div>
-    <p><b>Waiting on:</b> in Vercel, hindi-learning, Settings, Advanced, turn on Skew Protection (max age 1 day). Then tell the thread "push".</p>
-    <p><b>Done when:</b> the build log shows the PostHog source-map upload and Symbol sets in PostHog have real files.</p>
-  </div>
   <div class="card">
+    <div class="head"><span class="n">1</span>Deploy: done and settled<span class="mins">0 min</span></div>
+    <p>Pushed and live (82d3149). Source maps upload on every build. Skew Protection dropped: it needs Vercel Pro; the 5-minute reload cooldown covers old tabs.</p>
+  </div>
+  <div class="card cur">
     <div class="head"><span class="n">2</span>Lighthouse: measure production<span class="mins">about 10 min</span></div>
     <p><b>Waiting on:</b> after the deploy, sign in on production and open <code>/</code>; you should see the skeleton, then the Dashboard. Then one call: if <code>/</code> scores under 90, delay PostHog replay, surveys and chat on public pages until idle?</p>
     <p><b>Done when:</b> production is scored and tickets 02 and 05 get their Answer.</p>
