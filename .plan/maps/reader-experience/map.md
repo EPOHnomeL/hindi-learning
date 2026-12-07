@@ -43,7 +43,11 @@ either backfilled or knowingly left alone.
   service worker, no `next-pwa`, no `viewport`/`themeColor` export, no `apple-touch-icon`**.
   Nothing shipped. So ticket 02 is not "offline on top of a PWA"; it is the PWA question and
   the offline question together, and it must decide whether the app becomes installable at
-  all before it can decide what "download the course" means.
+  all before it can decide what "download the course" means. (Updated 2026-12-07: true when
+  written, no longer. The app is installable since the
+  [installable-app](../installable-app/map.md) build: a per-tenant manifest route at
+  `src/app/manifest.webmanifest/route.ts` and an app-shell service worker, `public/sw.js`, added
+  2026-08-24 in `5ebac02`. The stray demo HTML is gone from `public/`.)
 - **Ticket 02 was sequenced behind the UI overhaul, and that sequencing was overridden**
   ([ui-overhaul](../ui-overhaul/map.md) runs first by its own Destination and was to settle the
   installable-shell and mobile questions underneath 02). Overridden on the user's instruction
