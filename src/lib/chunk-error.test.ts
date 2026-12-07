@@ -43,16 +43,31 @@ describe("isChunkLoadError", () => {
 });
 
 describe("claimChunkReload", () => {
+  const t0 = 1_800_000_000_000;
+
   it("claims the first chunk failure in the tab", () => {
     const s = store();
-    expect(claimChunkReload(chunkLoadError(), s)).toBe(true);
-    expect(s.seen["chunk-reload-attempted"]).toBe("1");
+    expect(claimChunkReload(chunkLoadError(), s, t0)).toBe(true);
+    expect(s.seen["chunk-reload-attempted"]).toBe(String(t0));
   });
 
-  it("refuses the second, so a still-missing chunk cannot loop", () => {
+  it("refuses a second failure soon after, so a still-missing chunk cannot loop", () => {
     const s = store();
-    expect(claimChunkReload(chunkLoadError(), s)).toBe(true);
-    expect(claimChunkReload(chunkLoadError(), s)).toBe(false);
+    expect(claimChunkReload(chunkLoadError(), s, t0)).toBe(true);
+    expect(claimChunkReload(chunkLoadError(), s, t0 + 60_000)).toBe(false);
+  });
+
+  // PostHog 2026-11-30: a tab that had reloaded once hit a second chunk failure
+  // hours later (a later deploy) and sat on "Something went wrong", because the
+  // per-tab flag never expired.
+  it("claims again once the cooldown has passed, so a tab open across two deploys recovers twice", () => {
+    const s = store();
+    expect(claimChunkReload(chunkLoadError(), s, t0)).toBe(true);
+    expect(claimChunkReload(chunkLoadError(), s, t0 + 5 * 60_000 + 1)).toBe(true);
+  });
+
+  it("treats the old '1' flag as a long-expired claim", () => {
+    expect(claimChunkReload(chunkLoadError(), store({ "chunk-reload-attempted": "1" }), t0)).toBe(true);
   });
 
   it("refuses anything that is not a chunk failure, and records nothing", () => {

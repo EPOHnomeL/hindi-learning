@@ -47,15 +47,22 @@ const RELOAD_KEY = "chunk-reload-attempted";
 // locked-down embedded webviews).
 export type ReloadStore = Pick<Storage, "getItem" | "setItem">;
 
-// Reload at most once per tab. A loop is a worse failure than the dead page it
-// replaces: if the reload produced the same error, the chunk is genuinely
+// Reload at most once per cooldown. A loop is a worse failure than the dead page
+// it replaces: if the reload produced the same error, the chunk is genuinely
 // unreachable (device offline, mid-deploy edge), so we stop and let the human
-// decide with a button. Deciding to reload records the attempt, which is why
-// this is one function and not a predicate.
-export function claimChunkReload(error: unknown, store: ReloadStore | null): boolean {
+// decide with a button. A failure after the cooldown is a new one, though, not
+// the reload failing: until 2026-12-07 the claim lasted the tab's whole life, and
+// PostHog shows a tab on 2026-11-30 that had reloaded once, met a later deploy
+// hours on, and was left on the dead page. Deciding to reload records the
+// attempt (as a timestamp), which is why this is one function and not a
+// predicate. The pre-2026-12-07 flag value "1" parses as an expired claim.
+const RELOAD_COOLDOWN_MS = 5 * 60_000;
+
+export function claimChunkReload(error: unknown, store: ReloadStore | null, now = Date.now()): boolean {
   if (!isChunkLoadError(error) || !store) return false;
-  if (store.getItem(RELOAD_KEY) === "1") return false;
-  store.setItem(RELOAD_KEY, "1");
+  const last = Number(store.getItem(RELOAD_KEY));
+  if (now - last <= RELOAD_COOLDOWN_MS) return false;
+  store.setItem(RELOAD_KEY, String(now));
   return true;
 }
 

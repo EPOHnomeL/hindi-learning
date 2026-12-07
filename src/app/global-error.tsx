@@ -16,7 +16,7 @@ export default function GlobalError({
   // never arrived (see src/lib/chunk-error.ts). `reset()` cannot cure that: it
   // re-renders the same tree and re-requests the same missing chunk, which is
   // why two users on my-course.app sat on a dead page. Reloading the document
-  // does cure it, so do that for them, once per tab.
+  // does cure it, so do that for them, at most once per five minutes per tab.
   const chunk = isChunkLoadError(error);
   const [recovering, setRecovering] = useState(false);
 
