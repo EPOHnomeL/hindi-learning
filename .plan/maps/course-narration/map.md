@@ -158,6 +158,12 @@ as Progress.
   In-lesson only (leaving still stops playback), resume for the length of one
   visit in memory rather than in Progress, text highlighting ruled out. Decided
   against a prototype the owner opened, and built the same day.
+- [Replace the ElevenLabs render with uploaded Kokoro recordings, in two
+  voices](tickets/02-kokoro-recordings-two-voices.md): nothing on the server
+  calls a speech provider; the operator renders locally and pushes mp3s, and a
+  recording is served to exactly whom the reader would show the lesson. Built
+  2026-11-24, deployed 2026-11-25, all 56 `prophetic-school` lessons in both
+  voices by 2026-11-27.
 
 ## Not yet specified
 
@@ -167,12 +173,13 @@ as Progress.
   that keeps reading while the learner moves through the course is a different
   component in the root layout with its own queue, and it needs a reason to exist
   before it gets one: nobody has asked to listen across lessons yet.
-- **Editions beyond Hindi and Spanish.** Hindi and Spanish are decided (see Notes).
-  French has one Kokoro voice (`ff_siwis`) and a sample page out with its
-  translator since 2026-11-30. Urdu and Afrikaans
-  have no Kokoro voice of their own; the measured options (Piper, Mimic 3) and
-  their licences are in `docs/narration-tts-by-language.html`. Nobody has decided
-  whether those Editions get audio, or whether it is a per-tenant opt-in.
+- **Urdu, and Editions beyond the five narrated.** Hindi, Spanish, French and
+  Afrikaans are decided and narrated (see Notes; corrected 2026-12-07, this
+  bullet had still listed French and Afrikaans as undecided). Urdu has no voice
+  in `NARRATION_VOICES_BY_LANG` and no Kokoro voice of its own; the measured
+  options and their licences are in `docs/narration-tts-by-language.html`.
+  Nobody has decided whether Urdu gets audio, or whether narration is a
+  per-tenant opt-in.
 - **Does listening count as Progress?** A learner who hears a lesson end to end has
   arguably completed it, and the reader currently only ticks on advance.
 - **Other courses.** `prophetic-school` (all 56 lessons, 2026-11-27) and

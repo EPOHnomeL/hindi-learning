@@ -1,8 +1,6 @@
 ---
 type: task
 blocked_by: []
-claimed_by: claude-1ee12cbe
-claimed_at: 2026-11-24T22:59:16+02:00
 ---
 # Replace the ElevenLabs render with uploaded Kokoro recordings, in two voices
 
@@ -79,3 +77,36 @@ restarted). Both pick up where they left off.
   an upload or a purge may delete.
 - The owner has answered the purge question, and the four dead `ELEVENLABS_*`
   production env vars are removed or deliberately kept.
+
+## Answer
+
+**Built and shipped** (recorded 2026-12-07 by an audit session; the claim of
+`claude-1ee12cbe` from 2026-11-24 is cleared here, since its work landed and the
+session had not touched the ticket since 2026-11-25). Evidence is **verified by
+reading the code** plus the upload counts the operator loop reported, recorded in
+this map; nobody recorded pressing play in a browser for this ticket.
+
+- **The rail.** Commit `8dc4964` (2026-11-24) replaced the ElevenLabs render with
+  uploaded recordings. `convex/lessonAudio.ts` now exports `status`, `uploaded`,
+  `saveUpload` and `purgeRetired`, and no `speak`, `voices` or `precompute`;
+  `scripts/voices.ts` is gone; the only ElevenLabs mentions left in `convex/` are
+  comments. `pnpm narrate` and `pnpm narrate:prod` run `scripts/narrate.ts`
+  (`package.json`). Deployed on 2026-11-25 (commit `6952080`).
+- **Two voices, the gate is the reader's own rule.** `NARRATION_VOICES` in
+  `convex/narrationVoices.ts` is `am_michael`, `bf_emma`. `convex/lessonAudio.test.ts`
+  pins who hears a recording (grant holder, owner, paid-course preview only, no
+  stranger, no grantless admin, no holder of only a translated Edition, no
+  superseded lesson), which upload or purge may delete which blob, and the
+  operator-secret guard.
+- **Recorded on production.** Per the map's Notes (commit `944a389`,
+  2026-11-27): all 56 lessons of `prophetic-school` in both voices.
+- **Purge answered.** The owner said "yes purge" on 2026-11-25; 3 retired rows
+  (George's) deleted, a second dry run counted 0.
+- **Env vars.** The Progress note above records the three `ELEVENLABS_*`
+  variables that were set on production as removed; Done-when said four. This
+  session could not read production env, so the count of three is the record.
+
+Since then the same rail took Guests (`5d96793`, 2026-11-27), Hindi (`8738a2a`,
+2026-11-27), Spanish (`4827093`, 2026-12-01), French (`6b80c83`, 2026-12-02) and
+Afrikaans (`f41c999`, 2026-12-03); see the map's Notes. The picker that lets a
+learner choose a voice is [ticket 03](03-the-voice-picker.md).

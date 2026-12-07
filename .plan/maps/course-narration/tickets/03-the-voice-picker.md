@@ -1,8 +1,6 @@
 ---
 type: prototype
 blocked_by: []
-claimed_by: claude-1ee12cbe
-claimed_at: 2026-11-24T22:59:16+02:00
 ---
 # The voice picker: how a learner chooses between Michael and Emma
 
@@ -58,6 +56,28 @@ in commit `e74ad29`. Evidence so far: typechecked, and reviewed by reading (the
 review's three confirmed faults are fixed in that commit). NOT walked in a
 browser by anyone. This ticket stays open until he has pressed it on a live
 lesson, which is the last line of Done-when.
+
+**Updated 2026-12-07** (an audit session, verified by reading the code and git
+history, not by a browser). The picker has kept moving on `main` since it was
+built, and its shape is no longer exactly the one above:
+
+- It is no longer a cog. Commit `b7a0931` (2026-12-02, by a second contributor,
+  not the owner's account) gave it its own "voices" glyph, a speaker with two
+  sound waves, in `src/app/_components/icons.tsx`.
+- It sits beside a speed chip and above a draggable scrubber since `df29691`
+  (2026-11-27), which the owner chose from a narration-dock prototype ("variant
+  A"). That commit names the voice cog as already in the bar, so he saw the
+  picker's place in that mock; nothing recorded says he pressed the live one.
+- Labels are no longer only Male and Female. `voiceLabel` in
+  `src/app/_components/narrationDock.ts` (moved there by `fd869e5`, 2026-12-02)
+  names a Spanish voice by region (Latin America, Spain) via
+  `NARRATION_VOICE_REGION`, falls back to the Kokoro id's sex letter, and shows
+  the raw id for an Edge voice. The picker renders only when `voices.length > 1`
+  (`ArtifactView.tsx`), so French and Afrikaans, with one voice each, show none.
+- The claim by `claude-1ee12cbe` (set 2026-11-24, untouched since 2026-11-25) is
+  cleared in this edit as abandoned. The ticket stays open on the same last line
+  of Done-when: the owner pressing the live picker on a two-voice lesson. Nothing
+  in the commits or map notes records that yet.
 
 **This is a HITL prototype.** CLAUDE.md is explicit that a prototype is not decided
 until the human has actually seen it: show the owner something he can open (an
