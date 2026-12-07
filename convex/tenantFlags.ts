@@ -29,12 +29,23 @@ export async function assertTenantFlag(
   tenantSlug: string | undefined,
   flag: TenantFlag,
 ): Promise<void> {
-  if (tenantSlug === undefined) return;
+  if (!(await tenantFlagOn(ctx, tenantSlug, flag))) throw new Error("This feature isn't available on this site.");
+}
+
+// The same answer as a boolean, for a caller that reports it (the manage
+// panel's `publicLinksAllowed`) or throws its own tagged refusal (the guided
+// publish, `catalogue.publishEdition`). Default site: on. No tenants row: off.
+export async function tenantFlagOn(
+  ctx: QueryCtx,
+  tenantSlug: string | undefined,
+  flag: TenantFlag,
+): Promise<boolean> {
+  if (tenantSlug === undefined) return true;
   const tenant = await ctx.db
     .query("tenants")
     .withIndex("by_slug", (q) => q.eq("slug", tenantSlug))
     .unique();
-  if (!tenant?.flags[flag]) throw new Error("This feature isn't available on this site.");
+  return !!tenant?.flags[flag];
 }
 
 // Flags default all on for a freshly-created tenant: the v1 no-regression

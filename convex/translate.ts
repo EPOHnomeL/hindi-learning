@@ -11,7 +11,8 @@ import { assertAdmin } from "./adminSecret";
 import { hashString } from "./tokens";
 import { normaliseEmail, shareLang } from "./shareGrants";
 import { SOURCE_LANG } from "./sourceLang";
-import { assertTenantFlag } from "./tenantFlags";
+import { assertTenantFlag, tenantFlagOn } from "./tenantFlags";
+import { topicLessonCounts } from "./progressCounts";
 import { isKnownLang, langInfo } from "./languages";
 import { chatComplete, translateModel, type ChatMessage } from "./openrouterClient";
 import { geminiComplete, geminiTranslateModel } from "./geminiClient";
@@ -1067,6 +1068,12 @@ export const editions = query({
     v.null(),
     v.object({
       completed: v.boolean(),
+      // What the guided Publish dialog needs beyond `completed` (ADR 0038): the
+      // full course status (a seeded course can't go live), how many live Lessons
+      // there are to read, and whether this site lets the owner mint a Public link.
+      status: v.union(v.literal("seeded"), v.literal("active"), v.literal("completed")),
+      lessonCount: v.number(),
+      publicLinksAllowed: v.boolean(),
       editions: v.array(
         v.object({
           lang: v.string(),
@@ -1151,7 +1158,14 @@ export const editions = query({
           };
         }),
     ];
-    return { completed: (topic.status ?? "active") === "completed", editions };
+    const status = topic.status ?? "active";
+    return {
+      completed: status === "completed",
+      status,
+      lessonCount: (await topicLessonCounts(ctx, topic._id, userId)).lessonCount,
+      publicLinksAllowed: await tenantFlagOn(ctx, topic.tenantSlug, "publicLinks"),
+      editions,
+    };
   },
 });
 

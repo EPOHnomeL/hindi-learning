@@ -182,23 +182,26 @@ export const setEditionPublic = mutation({
   returns: v.union(v.string(), v.null()),
   handler: async (ctx, { topicSlug, lang, isPublic }) => {
     const { topic } = await requireOwnedTopic(ctx, topicSlug);
-    // Same create-side gate as setTopicPublic: publishing a link needs the
-    // tenant's `publicLinks` flag; revoking is always allowed (issue 17).
-    if (isPublic) await assertTenantFlag(ctx, topic.tenantSlug, "publicLinks");
-    if (lang === SOURCE_LANG) {
-      const publicToken = isPublic ? mintToken() : undefined;
-      await ctx.db.patch(topic._id, { publicToken });
-      const existing = await ctx.db
-        .query("publicLinks")
-        .withIndex("by_topic_lang", (q) => q.eq("topicId", topic._id).eq("lang", lang))
-        .unique();
-      if (!isPublic) {
-        if (existing) await ctx.db.delete(existing._id);
-        return null;
-      }
-      if (existing && publicToken) await ctx.db.patch(existing._id, { token: publicToken });
-      return publicToken ?? null;
-    }
+    return await writeEditionPublicLink(ctx, topic, lang, isPublic);
+  },
+});
+
+// The write behind `setEditionPublic`, shared with the guided publish
+// (`catalogue.publishEdition`, ADR 0038). The caller has already checked
+// ownership. `true` ALWAYS mints, so a caller that must not rotate a live link
+// compares current against desired before calling.
+export async function writeEditionPublicLink(
+  ctx: MutationCtx,
+  topic: Doc<"topics">,
+  lang: string,
+  isPublic: boolean,
+): Promise<string | null> {
+  // Same create-side gate as setTopicPublic: publishing a link needs the
+  // tenant's `publicLinks` flag; revoking is always allowed (issue 17).
+  if (isPublic) await assertTenantFlag(ctx, topic.tenantSlug, "publicLinks");
+  if (lang === SOURCE_LANG) {
+    const publicToken = isPublic ? mintToken() : undefined;
+    await ctx.db.patch(topic._id, { publicToken });
     const existing = await ctx.db
       .query("publicLinks")
       .withIndex("by_topic_lang", (q) => q.eq("topicId", topic._id).eq("lang", lang))
@@ -207,20 +210,30 @@ export const setEditionPublic = mutation({
       if (existing) await ctx.db.delete(existing._id);
       return null;
     }
-    // Publishing a non-English link requires a ready Edition (mirrors shareTopic)
-    // — no public link for a language that was never translated, which would just
-    // serve English under a foreign-language label.
-    const job = await ctx.db
-      .query("translationJobs")
-      .withIndex("by_topic_lang", (q) => q.eq("topicId", topic._id).eq("lang", lang))
-      .unique();
-    if (!job || job.status !== "ready") throw new Error("that language edition isn't ready yet");
-    const token = mintToken();
-    if (existing) await ctx.db.patch(existing._id, { token });
-    else await ctx.db.insert("publicLinks", { topicId: topic._id, lang, token });
-    return token;
-  },
-});
+    if (existing && publicToken) await ctx.db.patch(existing._id, { token: publicToken });
+    return publicToken ?? null;
+  }
+  const existing = await ctx.db
+    .query("publicLinks")
+    .withIndex("by_topic_lang", (q) => q.eq("topicId", topic._id).eq("lang", lang))
+    .unique();
+  if (!isPublic) {
+    if (existing) await ctx.db.delete(existing._id);
+    return null;
+  }
+  // Publishing a non-English link requires a ready Edition (mirrors shareTopic)
+  // so no public link for a language that was never translated, which would just
+  // serve English under a foreign-language label.
+  const job = await ctx.db
+    .query("translationJobs")
+    .withIndex("by_topic_lang", (q) => q.eq("topicId", topic._id).eq("lang", lang))
+    .unique();
+  if (!job || job.status !== "ready") throw new Error("that language edition isn't ready yet");
+  const token = mintToken();
+  if (existing) await ctx.db.patch(existing._id, { token });
+  else await ctx.db.insert("publicLinks", { topicId: topic._id, lang, token });
+  return token;
+}
 
 // ---- Owner access management (edition-editor-rights issue 03) --------------
 

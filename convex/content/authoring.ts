@@ -7,10 +7,11 @@ import {
   mutation,
   query,
   type ActionCtx,
+  type MutationCtx,
   type QueryCtx,
 } from "../_generated/server";
 import { internal } from "../_generated/api";
-import type { Id } from "../_generated/dataModel";
+import type { Doc, Id } from "../_generated/dataModel";
 import { getEditableTopic, getOwnedTopic, requireEditableTopic, requireOwnedTopic, topicBySlug } from "../topicAccess";
 import { SOURCE_LANG } from "../sourceLang";
 import { liveLesson } from "../edition";
@@ -536,14 +537,20 @@ export const endCourse = mutation({
   args: { topicSlug: v.string() },
   handler: async (ctx, { topicSlug }) => {
     const { topic } = await requireOwnedTopic(ctx, topicSlug);
-    // A seeded course hasn't started — there's nothing to complete, and marking it
-    // `completed` would strand it: the Routine's bootstrap fires only for `seeded`
-    // (routine.ts), so a reopen (→ active) could never draft its first Lesson.
-    // Keeping "completed ⟹ was active" also makes `reopenCourse` → active correct.
-    if (topic.status === "seeded") throw new Error("course hasn't started");
-    await ctx.db.patch(topic._id, { status: "completed" });
+    await markCourseDone(ctx, topic);
   },
 });
+
+// The owner's Completion write, shared by `endCourse` and the guided publish
+// (`catalogue.publishEdition`, ADR 0038). The caller has already checked ownership.
+export async function markCourseDone(ctx: MutationCtx, topic: Doc<"topics">): Promise<void> {
+  // A seeded course hasn't started, so there's nothing to complete, and marking it
+  // `completed` would strand it: the Routine's bootstrap fires only for `seeded`
+  // (routine.ts), so a reopen (→ active) could never draft its first Lesson.
+  // Keeping "completed ⟹ was active" also makes `reopenCourse` → active correct.
+  if (topic.status === "seeded") throw new Error("course hasn't started");
+  await ctx.db.patch(topic._id, { status: "completed" });
+}
 
 export const reopenCourse = mutation({
   args: { topicSlug: v.string() },

@@ -1,8 +1,15 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "./_generated/server";
-import type { QueryCtx } from "./_generated/server";
-import type { Id } from "./_generated/dataModel";
+import type { MutationCtx, QueryCtx } from "./_generated/server";
+import type { Doc, Id } from "./_generated/dataModel";
+import { markCourseDone } from "./content/authoring";
+import { writeEditionPublicLink } from "./shares";
+import { boundedPrice, removeEditionPrice, writeEditionPrice } from "./market";
+import { sellingEnabled } from "./payfast";
+import { getSeller, sellerStatusOf } from "./sellerStatus";
+import { tenantFlagOn } from "./tenantFlags";
+import { topicLessonCounts } from "./progressCounts";
 import { livePublishedLangs } from "./publishedEditions";
 import { heldPersonally } from "./grants";
 import { getOwnedTopic, requireOwnedTopic } from "./topicAccess";
@@ -35,22 +42,111 @@ export const setEditionPublished = mutation({
   returns: v.null(),
   handler: async (ctx, { topicSlug, lang, published }) => {
     const { topic } = await requireOwnedTopic(ctx, topicSlug);
-    if (published && lang !== SOURCE_LANG) {
-      const job = await ctx.db
-        .query("translationJobs")
-        .withIndex("by_topic_lang", (q) => q.eq("topicId", topic._id).eq("lang", lang))
-        .unique();
-      if (!job || job.status !== "ready") throw new Error("that language edition isn't ready yet");
+    await writeEditionPublished(ctx, topic, lang, published);
+    return null;
+  },
+});
+
+// The write behind `setEditionPublished`, shared with `publishEdition` below.
+// The caller has already checked ownership.
+export async function writeEditionPublished(
+  ctx: MutationCtx,
+  topic: Doc<"topics">,
+  lang: string,
+  published: boolean,
+): Promise<void> {
+  if (published && lang !== SOURCE_LANG && !(await readyJob(ctx, topic._id, lang))) {
+    throw new Error("that language edition isn't ready yet");
+  }
+  const existing = await ctx.db
+    .query("publishedEditions")
+    .withIndex("by_topic_lang", (q) => q.eq("topicId", topic._id).eq("lang", lang))
+    .unique();
+  if (existing) await ctx.db.patch(existing._id, { published });
+  // No row is the unlisted state, so unpublishing an Edition that was never
+  // published writes nothing.
+  else if (published) await ctx.db.insert("publishedEditions", { topicId: topic._id, lang, published });
+}
+
+async function readyJob(ctx: QueryCtx, topicId: Id<"topics">, lang: string): Promise<boolean> {
+  const job = await ctx.db
+    .query("translationJobs")
+    .withIndex("by_topic_lang", (q) => q.eq("topicId", topicId).eq("lang", lang))
+    .unique();
+  return job?.status === "ready";
+}
+
+// The guided **Publish** dialog's one write (ADR 0038): the WHOLE desired state
+// of one Edition (mark the course done, listed, public link, price) applied in
+// one transaction, so any refusal leaves nothing half-done. Owner-only, like
+// every switch it drives.
+//
+// The prechecks below throw ConvexError TAGS the dialog maps onto copy (a plain
+// Error's message is redacted in production). The shared writers they call keep
+// their own checks as the backstop, so this path can never be looser than the
+// Sharing tab's toggles. Three rules the toggles do not have:
+//   - an already-on link is never re-minted (the writer always mints on true, so
+//     it is only called when desired differs from current);
+//   - `price: "keep"` touches no listing, which is what keeps regional prices;
+//   - `markDone: false` never reopens (Reopen stays in Course settings).
+export const publishEdition = mutation({
+  args: {
+    topicSlug: v.string(),
+    lang: v.string(),
+    markDone: v.boolean(),
+    listed: v.boolean(),
+    publicLink: v.boolean(),
+    price: v.union(
+      v.literal("keep"),
+      v.literal("free"),
+      v.object({ amount: v.number(), usdAmount: v.optional(v.number()), eurAmount: v.optional(v.number()) }),
+    ),
+  },
+  returns: v.object({ publicToken: v.union(v.string(), v.null()) }),
+  handler: async (ctx, { topicSlug, lang, markDone, listed, publicLink, price }) => {
+    const owned = await requireOwnedTopic(ctx, topicSlug);
+    const userId = owned.userId;
+    let topic = owned.topic;
+    const goingLive = listed || publicLink || typeof price === "object";
+
+    // Going offline stays possible for a language whose translation has gone away.
+    if (goingLive && lang !== SOURCE_LANG && !(await readyJob(ctx, topic._id, lang))) {
+      throw new ConvexError("edition-not-ready");
     }
-    const existing = await ctx.db
-      .query("publishedEditions")
+    if (topic.status === "seeded" && (markDone || goingLive)) throw new ConvexError("not-started");
+    if (goingLive && (await topicLessonCounts(ctx, topic._id, userId)).lessonCount === 0) {
+      throw new ConvexError("no-lessons");
+    }
+    if (typeof price === "object") {
+      if ((topic.status ?? "active") !== "completed" && !markDone) throw new ConvexError("needs-done");
+      if (!sellingEnabled()) throw new ConvexError("selling-off");
+      const stage = sellerStatusOf(await getSeller(ctx, userId));
+      if (stage === "not-granted") throw new ConvexError("not-seller");
+      if (stage === "granted-no-payout-details") throw new ConvexError("no-payout-details");
+      const amounts = [price.amount, price.usdAmount, price.eurAmount].filter((n) => n !== undefined);
+      if (!amounts.every(boundedPrice)) throw new ConvexError("bad-price");
+    }
+    const linkRow = await ctx.db
+      .query("publicLinks")
       .withIndex("by_topic_lang", (q) => q.eq("topicId", topic._id).eq("lang", lang))
       .unique();
-    if (existing) await ctx.db.patch(existing._id, { published });
-    // No row is the unlisted state, so unpublishing an Edition that was never
-    // published writes nothing.
-    else if (published) await ctx.db.insert("publishedEditions", { topicId: topic._id, lang, published });
-    return null;
+    const currentToken = lang === SOURCE_LANG ? (topic.publicToken ?? null) : (linkRow?.token ?? null);
+    const currentLink = currentToken !== null;
+    if (publicLink && !currentLink && !(await tenantFlagOn(ctx, topic.tenantSlug, "publicLinks"))) {
+      throw new ConvexError("links-off");
+    }
+
+    if (markDone && topic.status !== "completed") {
+      await markCourseDone(ctx, topic);
+      // Load-bearing: the price writer checks `status` on the doc it is given.
+      topic = (await ctx.db.get(topic._id))!;
+    }
+    if (price === "free") await removeEditionPrice(ctx, topic._id, lang);
+    else if (price !== "keep") await writeEditionPrice(ctx, topic, userId, lang, { ...price, currency: "zar" });
+    let publicToken = currentToken;
+    if (publicLink !== currentLink) publicToken = await writeEditionPublicLink(ctx, topic, lang, publicLink);
+    await writeEditionPublished(ctx, topic, lang, listed);
+    return { publicToken };
   },
 });
 

@@ -1,7 +1,8 @@
 import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { internalMutation, internalQuery, mutation, query } from "./_generated/server";
-import type { Id } from "./_generated/dataModel";
+import type { MutationCtx } from "./_generated/server";
+import type { Doc, Id } from "./_generated/dataModel";
 import { editionPrice, heldLangs, translatedTitle } from "./edition";
 import { grantEdition, hasEntitlement, revokeEdition } from "./grants";
 import { getOwnedTopic, topicBySlug } from "./topicAccess";
@@ -59,42 +60,63 @@ export const setEditionPrice = mutation({
     if (!userId) throw new Error("forbidden");
     const topic = await getOwnedTopic(ctx, userId, topicSlug);
     if (!topic) throw new Error("not your course");
-    if (!(await isReadySeller(ctx, userId))) {
-      throw new Error("you must be an approved Seller with payouts enabled to price a course");
-    }
-    if (topic.status !== "completed") throw new Error("only a completed course can be priced");
-    // Only an Edition the owner actually holds (English source, or a language with
-    // a ready translation) is sellable — you can't price a language you can't serve.
-    if (!(await heldLangs(ctx, topic, userId)).has(lang)) {
-      throw new Error("that edition isn't ready to sell");
-    }
-    // A bounded positive integer in minor units. `Number.isInteger` rejects NaN,
-    // Infinity, and fractions; the ceiling keeps a stray value from becoming an
-    // absurd price (R1,000,000 — well above any real course).
-    // A bounded positive integer in minor units — the same rule for the base
-    // ZAR price and for each regional one, since all three end up as money.
-    const bounded = (n: number) => Number.isInteger(n) && n > 0 && n <= 100_000_000;
-    if (!bounded(amount)) {
-      throw new Error("amount must be a positive integer in the currency's minor units");
-    }
-    if ((usdAmount !== undefined && !bounded(usdAmount)) || (eurAmount !== undefined && !bounded(eurAmount))) {
-      throw new Error("a regional price must be a positive integer in that currency's minor units");
-    }
-    // ZAR-only (.scratch/payfast-payments): PayFast settles in Rand, so a price
-    // in any other currency would be a lie the checkout can't honour. `currency`
-    // describes the BASE price only — the regional amounts above are quoted in
-    // USD/EUR but still charged as Rand (ticket 11: presentment, not a new rail).
-    const cur = currency.trim().toLowerCase();
-    if (cur !== "zar") throw new Error("prices are in South African Rand (ZAR) only");
-    const existing = await editionPrice(ctx, topic._id, lang);
-    // `usdAmount`/`eurAmount` are written on every save, undefined included, so
-    // an omitted field clears the regional price rather than silently keeping it.
-    const row = { amount, currency: cur, usdAmount, eurAmount };
-    if (existing) await ctx.db.patch(existing._id, row);
-    else await ctx.db.insert("listings", { topicId: topic._id, lang, ...row });
+    await writeEditionPrice(ctx, topic, userId, lang, { amount, currency, usdAmount, eurAmount });
     return null;
   },
 });
+
+// A bounded positive integer in minor units. `Number.isInteger` rejects NaN,
+// Infinity, and fractions; the ceiling keeps a stray value from becoming an
+// absurd price (R1,000,000, well above any real course). The same rule for the
+// base ZAR price and for each regional one, since all three end up as money.
+export const boundedPrice = (n: number) => Number.isInteger(n) && n > 0 && n <= 100_000_000;
+
+// The write behind `setEditionPrice`, shared with the guided publish
+// (`catalogue.publishEdition`, ADR 0038). The caller has already checked
+// ownership; every selling gate lives here so neither path can skip one.
+export async function writeEditionPrice(
+  ctx: MutationCtx,
+  topic: Doc<"topics">,
+  userId: Id<"users">,
+  lang: string,
+  { amount, currency, usdAmount, eurAmount }: { amount: number; currency: string; usdAmount?: number; eurAmount?: number },
+): Promise<void> {
+  if (!sellingEnabled()) throw new Error("Selling is disabled on this deployment.");
+  if (!(await isReadySeller(ctx, userId))) {
+    throw new Error("you must be an approved Seller with payouts enabled to price a course");
+  }
+  if (topic.status !== "completed") throw new Error("only a completed course can be priced");
+  // Only an Edition the owner actually holds (English source, or a language with
+  // a ready translation) is sellable: you can't price a language you can't serve.
+  if (!(await heldLangs(ctx, topic, userId)).has(lang)) {
+    throw new Error("that edition isn't ready to sell");
+  }
+  if (!boundedPrice(amount)) {
+    throw new Error("amount must be a positive integer in the currency's minor units");
+  }
+  if ((usdAmount !== undefined && !boundedPrice(usdAmount)) || (eurAmount !== undefined && !boundedPrice(eurAmount))) {
+    throw new Error("a regional price must be a positive integer in that currency's minor units");
+  }
+  // ZAR-only (.scratch/payfast-payments): PayFast settles in Rand, so a price
+  // in any other currency would be a lie the checkout can't honour. `currency`
+  // describes the BASE price only; the regional amounts above are quoted in
+  // USD/EUR but still charged as Rand (ticket 11: presentment, not a new rail).
+  const cur = currency.trim().toLowerCase();
+  if (cur !== "zar") throw new Error("prices are in South African Rand (ZAR) only");
+  const existing = await editionPrice(ctx, topic._id, lang);
+  // `usdAmount`/`eurAmount` are written on every save, undefined included, so
+  // an omitted field clears the regional price rather than silently keeping it.
+  const row = { amount, currency: cur, usdAmount, eurAmount };
+  if (existing) await ctx.db.patch(existing._id, row);
+  else await ctx.db.insert("listings", { topicId: topic._id, lang, ...row });
+}
+
+// Unlist an Edition's price (owner already checked). No seller, selling or
+// status gate: an owner can always stop selling. No-op if it wasn't priced.
+export async function removeEditionPrice(ctx: MutationCtx, topicId: Id<"topics">, lang: string): Promise<void> {
+  const existing = await editionPrice(ctx, topicId, lang);
+  if (existing) await ctx.db.delete(existing._id);
+}
 
 // Clear an Edition's price, making it free again (its Share / Public link revert
 // to today's free behaviour). Owner-only — an owner can always un-list, even if
@@ -107,8 +129,7 @@ export const clearEditionPrice = mutation({
     if (!userId) throw new Error("forbidden");
     const topic = await getOwnedTopic(ctx, userId, topicSlug);
     if (!topic) throw new Error("not your course");
-    const existing = await editionPrice(ctx, topic._id, lang);
-    if (existing) await ctx.db.delete(existing._id);
+    await removeEditionPrice(ctx, topic._id, lang);
     return null;
   },
 });
