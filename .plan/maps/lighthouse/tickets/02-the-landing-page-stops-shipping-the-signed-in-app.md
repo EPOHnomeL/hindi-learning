@@ -53,6 +53,17 @@ get right rather than guess:
   section-by-section pop-in and its 08 grills server-side first paint. This ticket is
   only about what crosses the wire to a visitor who never authenticates.
 
+**Built 2026-12-07, not yet resolved.** `6ce470d`: `page.tsx` is a server shell that
+checks only for a Convex Auth cookie; with none, the Landing is server rendered and the
+Dashboard is a dynamic chunk (First Load JS of `/` 288 to 277 kB on a local build).
+`bbf1197`: the landing pages hold the `.cert-stage` backdrop still (`.cert-stage-still`);
+its two endless loops were most of the main-thread work. Measured on production
+`e35c7d9` (`../assets/2026-12-07-after/`), mobile `/` performance 65 median (62 to 81)
+against the baseline's 50 (46 to 59); LCP 3.5 to 3.7 s against 3.5 to 6.0 s; the two runs
+on a quiet host scored 80 and 81. Still owed: the human's signed-in walk of `/`, and the
+call on deferring PostHog's replay, surveys and chat on public pages, which is the
+likely remaining step to 90.
+
 ## Done when
 
 - First Load JS for `/` is materially lower than the 282 kB baseline, with the before

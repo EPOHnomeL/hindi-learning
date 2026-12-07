@@ -52,6 +52,14 @@ cause is inferred: Next 15 streams metadata from an async `generateMetadata` int
 body for any user agent not matched by `htmlLimitedBots`. Fix that first. `/robots.txt`
 is a 404 on production. `/` also fails `link-text` on one link to `/join`.
 
+**Partly built 2026-12-07, not yet resolved.** `e03cc70` sets `htmlLimitedBots: /.*/`,
+so the title and description are in `<head>`. Measured on production `e35c7d9`
+(`../assets/2026-12-07-after/`): SEO 100 on `/terms`, `/privacy`, `/refunds` (was 90) and
+91 on `/` (was 82), identical on all 10 runs per URL. The one point left on `/` is
+`link-text`: `joinPrompt` in `messages/*.json` reads "click here"; not changed because
+another session had those files open. robots.txt, sitemap, canonical and Open Graph are
+still owed.
+
 ## Done when
 
 - The SEO category scores 100 on all four public URLs with the 01 harness, and the
