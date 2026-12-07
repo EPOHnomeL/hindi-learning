@@ -187,7 +187,7 @@
     "password": "Wagwoord",
     "termsAgreement": "Deur voort te gaan, stem jy in tot die <terms>Bepalings</terms> en <privacy>Privaatheidsbeleid</privacy>.",
     "voucherPrompt": "Het jy 'n kode van jou organisasie? <redeem>Los jou geskenkbewys in</redeem>.",
-    "joinPrompt": "Geen rekening nie? Vir gaste- of organisasie-aanteken, <join>klik hier</join>.",
+    "joinPrompt": "Geen rekening nie? <join>Sluit aan as gas of met jou organisasie</join>.",
     "forgotPassword": "Wagwoord vergeet?",
     "resetTitle": "Stel jou wagwoord terug",
     "resetLead": "Gee jou e-posadres en ons stuur vir jou ’n kode om ’n nuwe wagwoord te kies.",

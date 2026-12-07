@@ -245,7 +245,7 @@
     "password": "Password",
     "termsAgreement": "By continuing you agree to the <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
     "voucherPrompt": "Got a code from your organisation? <redeem>Redeem your voucher</redeem>.",
-    "joinPrompt": "No account? For guest or organisational sign in, <join>click here</join>.",
+    "joinPrompt": "No account? <join>Join as a guest or with your organisation</join>.",
     "forgotPassword": "Forgot your password?",
     "resetTitle": "Reset your password",
     "resetLead": "Enter your email address and we'll send you a code to set a new password.",

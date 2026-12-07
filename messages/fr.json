@@ -187,7 +187,7 @@
     "password": "Mot de passe",
     "termsAgreement": "En continuant, vous acceptez les <terms>Conditions</terms> et la <privacy>Politique de confidentialité</privacy>.",
     "voucherPrompt": "Vous avez un code de votre organisation ? <redeem>Utilisez votre bon</redeem>.",
-    "joinPrompt": "Pas de compte ? Pour une connexion invité ou via votre organisation, <join>cliquez ici</join>.",
+    "joinPrompt": "Pas de compte ? <join>Rejoindre en tant qu'invité ou avec votre organisation</join>.",
     "forgotPassword": "Mot de passe oublié ?",
     "resetTitle": "Réinitialiser votre mot de passe",
     "resetLead": "Indiquez votre adresse e-mail et nous vous enverrons un code pour choisir un nouveau mot de passe.",

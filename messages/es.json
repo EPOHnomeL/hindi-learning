@@ -187,7 +187,7 @@
     "password": "Contraseña",
     "termsAgreement": "Al continuar aceptas los <terms>Términos</terms> y la <privacy>Política de privacidad</privacy>.",
     "voucherPrompt": "¿Tienes un código de tu organización? <redeem>Canjea tu vale</redeem>.",
-    "joinPrompt": "¿No tienes cuenta? Para acceder como invitado o con tu organización, <join>haz clic aquí</join>.",
+    "joinPrompt": "¿No tienes cuenta? <join>Únete como invitado o con tu organización</join>.",
     "forgotPassword": "¿Olvidaste tu contraseña?",
     "resetTitle": "Restablece tu contraseña",
     "resetLead": "Escribe tu correo electrónico y te enviaremos un código para elegir una contraseña nueva.",
