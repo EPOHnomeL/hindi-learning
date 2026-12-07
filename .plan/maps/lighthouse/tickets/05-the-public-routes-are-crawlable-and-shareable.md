@@ -75,6 +75,31 @@ canonical on the bare domain and one tenant host, a real unfurl of `/`, and a ch
 the token routes still emit `noindex` and `no-referrer`. No local server was running, so
 nothing was checked in a browser.
 
+**Measured on production 2026-12-07, 5687ffc (`../assets/2026-12-07-05-seo/`).**
+The first deploy showed the apex is not a serving origin: `my-course.app` answers every
+path with a Vercel 308 to `www`, so folding `www` onto the apex put a redirecting URL in
+every canonical. `c157b05` keeps the host as served. After it:
+
+- **SEO 100 on all four URLs, mobile and desktop, every one of 5 runs** (the 01 harness).
+  Before, from the 01 baseline: 82 on `/` and 90 on `/terms`, `/privacy`, `/refunds`.
+- **robots and sitemap, by `curl`:** on `www.my-course.app` the sitemap lists
+  `https://www.my-course.app/`, `/terms`, `/privacy`, `/refunds` and robots.txt names
+  that sitemap; on `ywampotch.my-course.app` both name the ywampotch host. Excluded: every
+  app route and `/share`, `/certificate`, `/poster`. Nothing is disallowed.
+- **Canonical, by `curl`:** `https://www.my-course.app` and `.../terms` on www;
+  `https://ywampotch.my-course.app` and `.../terms` on the tenant. Inside `<head>` on both.
+- **Descriptions:** each legal page now emits its own; `/` keeps the root one.
+- **Open Graph, by `curl`:** og:title is the tenant's name ("YWAM Potch" on ywampotch, "My
+  Course" on www), og:image is that host's `/app-icon?size=512`, which returns a 200 PNG on
+  both. A twitter `summary` card is emitted.
+- **Token routes, by `curl`** of `/share`, `/certificate`, `/poster` with a dummy token:
+  each still emits `robots: noindex, nofollow` and `referrer: no-referrer`.
+
+**Still open on one item: the real unfurl.** LinkedIn's Post Inspector needs a sign-in, so
+no real unfurl was run; the tags above are emitted but not yet seen rendered by a platform.
+To close: paste `https://www.my-course.app/` into WhatsApp, Slack or the Post Inspector,
+confirm a title, description and image, then write the `## Answer` from this note.
+
 ## Done when
 
 - The SEO category scores 100 on all four public URLs with the 01 harness, and the
