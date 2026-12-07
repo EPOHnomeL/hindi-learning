@@ -12,7 +12,10 @@ Entitlement stop working on a device that is never online?
 Split out of [02](../../reader-experience/tickets/02-download-course-for-offline.md) on 2026-08-23, when the installable-app
 grilling scoped offline down to lists only
 ([ADR 0030](../../../../docs/adr/0030-installable-per-tenant-app.md) §3). Lists were
-decided there and are not built yet either; content was not decided at all. This ticket is the
+decided there and are not built yet either (Updated 2026-12-07: stale. The lists were built
+2026-08-24 as installable-app ticket 05, the Offline Catalogue, answered in `872a794`, and the
+app-shell service worker `public/sw.js` landed the same day in `5ebac02`; its rule 3 keeps
+every Convex call and `/content` fetch network-only, so no Lesson body is cached today); content was not decided at all. This ticket is the
 deferred half, and the grilling that produced it established three things worth not re-deriving.
 
 **1. The access objection was aimed at the wrong target.** The standing reason not to cache content

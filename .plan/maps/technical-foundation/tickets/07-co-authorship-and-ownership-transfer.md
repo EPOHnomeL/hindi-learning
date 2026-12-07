@@ -18,6 +18,20 @@ no concept of a second owner, a collaborator, or a transfer-of-ownership action 
 the schema or mutations. Today exactly one user can own/build a given course, permanently
 (barring a direct DB edit).
 
+(Updated 2026-12-07: the single-owner claim still holds, but two details moved. `ownerId`
+is now at `convex/schema.ts:135`, still `v.optional(v.id("users"))`, and grep finds no
+transfer or co-owner mutation and no activity or audit log table. "No collaborator" is too
+strong, though: [ADR 0020](../../../../docs/adr/0020-editor-rights-as-a-share-role.md)
+(2026-07-10, before this ticket was filed) added an `editor` role on a Share that lets a
+named person edit the prose of one Edition, resolved by `getEditableTopic`. That is a
+per-Edition prose right, not ownership, and every write that is not a prose edit still
+goes through `getOwnedTopic`. PR #135 (merged 2026-12-02, `c82f104`) wrapped these as the
+caller-scoped guards `requireOwnedTopic` / `requireEditableTopic` / `requireViewableTopic`
+in `convex/topicAccess.ts`, so "every ownership check" is now mostly those guards
+(62 non-test lines in `convex/` name `getOwnedTopic` or `requireOwnedTopic` on 2026-12-07). A
+co-ownership build widens fewer seams than this ticket assumed, and the Editor share is
+the existing pattern to measure it against.)
+
 This is the concrete primitive missing underneath:
 - **#104** (self-serve course building, "hand over building capabilities to other people") —
   delegating building assumes *someone else can become an owner/co-owner* of a course.

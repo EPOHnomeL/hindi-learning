@@ -40,6 +40,19 @@ Open sub-questions the resolving session must actually answer, not assume:
   `publishTranslationChecked`), `content/authoring.applyTranslatedLessonEdit`,
   `scripts/st-za-rewrite.ts`, `cloneEdition`. Two rows where there was one means a
   torn-write question: a body with no slim row, or the reverse.
+  (Updated 2026-12-07: all five still exist, but the list was one short.
+  `content/authoring.editTranslatedReference` (added `f3ab514`, 2026-08-31) inserts
+  and patches `translations` rows exactly as `applyTranslatedLessonEdit` does, so it
+  is a sixth write path. Both person-edit paths write a blob body
+  (`htmlStorageId`) and clear the inline `html`, and `4f179be` (2026-12-03) added
+  the `by_topic_lang_kind_htmlStorageId` index so the Translators tab can count
+  those rows without reading the inline bodies, which had blown the 16 MB read
+  limit on prod. `convex/backfill.ts` also patches `html` (the quiz shuffle) and
+  `htmlStorageId` (the blob backfill). `listLessons` itself is unchanged in shape:
+  it now enters through `resolveReaderEdition` (PR #135, merged 2026-12-02) and
+  still calls `loadEdition(...).map(["lesson"])`; `public.publicCourse` still maps
+  all four kinds; `html` is still inline on `translations`. Verified by reading
+  `convex/schema.ts`, `convex/content/reader.ts`, `convex/public.ts`.)
 - **Widen → migrate → narrow, on live prod data.** The reads only get cheap at the
   *narrow* step, when `html` actually leaves the row — widen and migrate alone save
   nothing. The narrow step is therefore not optional, and it is the risky one.

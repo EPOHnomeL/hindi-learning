@@ -11,6 +11,15 @@ blocked_by: [02]
 
 Vocabulary: [`CONTEXT.md`](../../../../CONTEXT.md). Spec: `../../internal-course-studio/PRD.md`. Respects [ADR 0011](../../../../docs/adr/0011-app-driven-theme-into-sandboxed-lesson-iframe.md) (app → iframe theme bridge).
 
+(Updated 2026-12-07: still open as written. No `components.json`, no `src/components/ui/`,
+and no shadcn, Radix, `class-variance-authority` or `tailwind-merge` in `package.json`; the
+primitives are still hand-rolled in `src/app/_components/ui.tsx`, and colour tokens live in
+`src/design/tokens.ts`. The Spec path above is dead: the `internal-course-studio` map was
+consolidated away on 2026-09-01 (`25e3673`); the PRD itself survives at
+`.scratch/internal-course-studio/PRD.md`. The library-or-own-it decision is also asked by
+`ui-overhaul/03` (design foundation), which is still open with no Answer; the reconciliation
+noted below still stands.)
+
 ## What to build
 
 Adopt **shadcn/ui** on the existing Tailwind v4 setup and **reconcile** it with the current design system rather than overriding it: the `@theme` palette (warm paper / dark ink / rust accent) and the Spectral + Noto Serif Devanagari fonts stay authoritative; shadcn components inherit them. Prove the integration end-to-end on **one** representative surface without regressing dark mode or the app→iframe theme bridge.

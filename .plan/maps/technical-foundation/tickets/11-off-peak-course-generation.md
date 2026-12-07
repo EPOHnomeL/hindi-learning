@@ -34,7 +34,9 @@ The Routine authors a **buffer of one**: both the daily `dailyFire` cron (04:23 
 
 - The Routine gate/lock ([ADR 0008](../../../../docs/adr/0008-next-lesson-routine-gate-in-convex.md)).
 - The **Admin** capability ([ADR 0034](../../../../docs/adr/0034-allowlist-in-convex-admin-portal.md)).
-- Cost controls (roadmap Costing; a deleted GitHub issue 08, see the migration note below). **Now a real edge:** [12, cost instrumentation](12-cost-instrumentation.md) blocks this ticket, because the buffer-of-one gate exists as a cost throttle and removing it cannot be priced without per-run token numbers.
+- Cost controls (roadmap Costing; a deleted GitHub issue 08, see the migration note below). **Now a real edge:** [12, cost instrumentation](12-cost-instrumentation.md) blocks this ticket, because the buffer-of-one gate exists as a cost throttle and removing it cannot be priced without per-run token numbers. (Updated 2026-12-07: that edge has
+cleared. 12 was answered 2026-09-04 (`29a86af`): a Routine run now records what it cost, so
+this ticket is on the frontier.)
 
 ## Notes
 
@@ -64,6 +66,11 @@ The condition that actually remains: **a decision on whether the scheduled half 
 now that the on-demand finisher exists — and if it is, an off-peak trigger for `finishGenerating`.
 `convex/crons.ts` still registers exactly one job, the gated `dailyFire` at 04:23 UTC; nothing
 schedules the finisher. Ruling the scheduled half out of scope is a legitimate outcome here.
+
+(Updated 2026-12-07: re-verified on `main`, still true at moved line numbers.
+`finishGenerating` is now `convex/routine.ts:1008`, `callerIsAdmin` is `routine.ts:876`, and
+the per-run cap is `MAX_FINISH_LESSONS = 30` at `routine.ts:866`. `convex/crons.ts` still
+registers exactly one job, `dailyFire` at `23 4 * * *` UTC.)
 
 <!-- Migrated 2026-07-30 from GitHub issue #100 (filed 2026-07-24), when this repo retired
      its remote tracker; see docs/agents/issue-tracker.md. -->

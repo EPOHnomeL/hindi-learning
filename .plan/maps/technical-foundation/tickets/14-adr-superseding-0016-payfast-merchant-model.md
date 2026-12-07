@@ -5,7 +5,14 @@ blocked_by: []
 
 # Supersede ADR 0016 — the money model that actually shipped
 
-> `/wayfinder .plan/maps/marketplace/tickets/09-adr-superseding-0016-payfast-merchant-model.md`
+> `/wayfinder .plan/maps/technical-foundation/tickets/14-adr-superseding-0016-payfast-merchant-model.md`
+> (Updated 2026-12-07: repointed from the pre-2026-09-01 path `marketplace/tickets/09`. The
+> rest of this ticket was re-verified the same day and still holds: no superseding ADR exists
+> in `docs/adr/` (the newest is 0037), ADR 0016 is still `status: proposed`, Stripe appears only
+> in `convex/payfast.ts` and `payfast.test.ts`, and `PLATFORM_FEE_BPS` still defaults to 5000 in
+> `convex/env.ts`. Note also that `CONTEXT.md` §Monetisation says "Pricing is ZAR-only", which
+> regional USD/EUR presentment (`convex/regions.ts`, 2026-08-06) has since made inexact; the
+> new ADR is a natural place to settle that wording.)
 
 ## Question
 

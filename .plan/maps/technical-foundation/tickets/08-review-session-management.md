@@ -9,6 +9,17 @@ blocked_by: []
 
 Users need to constantly sign in everytime they go to the website its too much.
 
+(Updated 2026-12-07: the fix this ticket suspects is in the code, confirmed by reading it,
+not by measuring a device. `b886a38` (2026-07-27, three days after this complaint was
+filed) set `cookieConfig.maxAge` in `src/middleware.ts`; `src/lib/sessionLifetime.ts` holds
+365 days total and a 60-day rolling inactivity window, repeated in `convex/auth.ts`.
+`f45186f` (2026-07-29) made the cookie host-only per tenant subdomain
+([ADR 0025](../../../../docs/adr/0025-per-tenant-session-isolation.md)), so signing in again
+on a second tenant is intended. One more relaunch sign-out was found and fixed on
+2026-08-24 under installable-app ticket 05: an offline boot made the Convex Auth client
+drop its tokens, and reconnection now reloads the page once. The measurement on a real
+device, on prod, that `Done when` asks for has still not been done.)
+
 ## Done when
 
 The live session lifetime is measured against the auth-cookie persistence that already shipped, and the residual complaint is either reproduced and ticketed, or ruled out with the evidence written down.

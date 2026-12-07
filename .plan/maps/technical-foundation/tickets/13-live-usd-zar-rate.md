@@ -3,7 +3,8 @@ type: grilling
 blocked_by: []
 ---
 
-> `/wayfinder .plan/maps/marketplace/tickets/05-live-usd-zar-rate.md`
+> `/wayfinder .plan/maps/technical-foundation/tickets/13-live-usd-zar-rate.md`
+> (Updated 2026-12-07: repointed from the pre-2026-09-01 path `marketplace/tickets/05`.)
 
 # Replace the committed USD→ZAR rate with a live one
 
@@ -16,6 +17,18 @@ stale rate is not cosmetic here. The donor types dollars and is charged Rand, so
 drifted constant means the "$50" they agreed to and the Rand their bank shows have
 quietly diverged — the exact anti-surprise problem the disclosure line exists to
 prevent.
+
+(Updated 2026-12-07: the constant has moved and gained a second consumer, which widens this
+ticket. Since `35eb877` (2026-08-06) the rates live in `convex/rates.ts`, not the donation
+rail: `USD_ZAR_RATE = 18.4` and a new `EUR_ZAR_RATE = 19.8`, read by `convex/donations.ts`
+and by regional pricing (`convex/regions.ts` `chargeCents`, called from
+`market.startCheckout`, ywampotch-launch ticket 11), where a seller's $10 or €10 Edition
+price is charged in Rand. So a stale rate now mischarges buyers as well as donors, and any
+live source must cover EUR too. Two of the questions below are partly settled in code:
+the rounding is `Math.round` on integer cents, and both constants are set deliberately
+slightly UNDER market so the Rand charge never exceeds the buyer's own conversion (comment
+in `convex/rates.ts`). The donation `checkoutFields` and `config` are still queries, and
+`startCheckout` is a mutation, so neither can fetch a rate. Verified by reading the code.)
 
 Requested at grilling time (2026-08-01) as an explicit follow-up. What needs deciding:
 
