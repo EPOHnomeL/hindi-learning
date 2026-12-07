@@ -11,6 +11,17 @@ with a nickname of their own choosing and a PIN, never an email. The Seller stop
 agreement ends, and the organisation is billed for the seats actually taken, settled on the
 existing manual EFT rail. Built, walked in a browser, and legitimate under a superseding ADR.
 
+**Updated 2026-12-07: the PIN is gone.** On 2026-08-27 (`238c0b1`), by the owner's explicit call,
+`/join` was cut to one box, the member's name and surname, and one button: an unknown name takes a
+new Seat, a known name signs back into its Seat. The PIN, its rate limit, `changePin` (ticket 10),
+the new/returning toggle and the nickname-not-real-name hints all went, so the name is the whole
+credential (reasoning in `convex/accessCodeAuth.ts` and `src/app/_components/JoinPanel.tsx`).
+`lucia` is no longer imported anywhere. Read the PIN material in the ticket gists below, and the
+"unrecoverable PIN" fog, as the record of what was built first, not as current behaviour. One
+Out-of-scope line was also overtaken earlier: a Seat **can** adopt an email and a password since
+2026-08-25 (`1bad611`, see `convex/auth.ts`). ADR 0031 still describes the PIN design and has not
+been superseded.
+
 ## Notes
 
 - **Moved out 2026-09-01** in the `.plan` consolidation, which took 33 map directories
@@ -137,7 +148,8 @@ existing manual EFT rail. Built, walked in a browser, and legitimate under a sup
   gap in the rail. Named here because the ticket's Answer overclaimed it before `/code-review`
   caught it.
 
-- **Nobody has priced the support burden of an unrecoverable PIN.** The design promises, in writing
+- **Nobody has priced the support burden of an unrecoverable PIN.** (Moot since the PIN was
+  removed on 2026-08-27; kept as the record. Updated 2026-12-07.) The design promises, in writing
   on the join page, that a forgotten PIN cannot be recovered by anybody. That is true and it is the
   cost of having no second channel. What is unknown is how often it happens at the scale of a
   political party's membership, and what the operator says when the party escalates it. If the
