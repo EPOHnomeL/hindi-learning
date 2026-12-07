@@ -1,6 +1,8 @@
 ---
 type: task
 blocked_by: [01]
+claimed_by: claude-lighthouse-05-step4
+claimed_at: 2026-12-07T12:27:51+02:00
 ---
 # The public routes are crawlable, describable and shareable
 
