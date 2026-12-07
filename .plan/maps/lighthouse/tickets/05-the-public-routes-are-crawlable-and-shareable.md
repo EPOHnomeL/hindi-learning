@@ -1,8 +1,6 @@
 ---
 type: task
 blocked_by: [01]
-claimed_by: claude-lighthouse-05-step4
-claimed_at: 2026-12-07T12:27:51+02:00
 ---
 # The public routes are crawlable, describable and shareable
 
@@ -59,6 +57,23 @@ so the title and description are in `<head>`. Measured on production `e35c7d9`
 `link-text`: `joinPrompt` in `messages/*.json` reads "click here"; not changed because
 another session had those files open. robots.txt, sitemap, canonical and Open Graph are
 still owed.
+
+**Built 2026-12-07, verified by tests and typecheck only, not yet deployed.**
+`d1c3e25` rewrites `joinPrompt` in all six catalogues so the link names its target ("Join
+as a guest or with your organisation"), and `messages/link-text.test.ts` fails any
+rich-text link label that is a generic phrase in a shipped locale. `64259b5` adds
+`src/lib/seo.ts` (tested in `seo.test.ts`) and route handlers `/robots.txt` and
+`/sitemap.xml` that read the request's Host: the sitemap lists `/`, `/terms`,
+`/privacy`, `/refunds` on that host and nothing else; robots.txt allows everything and
+names that host's sitemap, so crawlers still fetch and obey the `noindex` on the three
+token-gated routes (their layouts are untouched). The root layout sets `metadataBase` from
+the Host (`www` folded onto the bare domain, a tenant kept on its own subdomain) and Open
+Graph plus a `summary` card using `/app-icon?size=512`; `/` and each legal page set their
+own canonical, and the legal pages their own description. Still owed, all needing a
+deploy: the 01 harness re-run for SEO 100 on all four URLs, `curl` of robots, sitemap and
+canonical on the bare domain and one tenant host, a real unfurl of `/`, and a check that
+the token routes still emit `noindex` and `no-referrer`. No local server was running, so
+nothing was checked in a browser.
 
 ## Done when
 
