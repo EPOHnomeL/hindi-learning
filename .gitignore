@@ -113,3 +113,6 @@ resources/
 
 # /brag launch-video output (local renders, not source)
 /brag-output/
+
+# Lighthouse harness output (scripts/lighthouse.mjs); baselines are copied into the map
+/.lighthouse/
