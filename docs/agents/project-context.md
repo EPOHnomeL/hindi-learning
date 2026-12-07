@@ -284,15 +284,16 @@ this section is the current state.
     attempt(s)", the pre-`384cd03` count; the current code gives up after 6, and
     no such event has arrived since 2026-12-02 08:24Z. Both issues were resolved
     in PostHog that day. A 6-attempt event means the hold itself is failing.
-  - **No source maps reach PostHog at all** (verified 2026-12-07, superseding the
-    earlier "do not cover every deploy"). All 12 symbol sets in project 264778 are
-    `NoSourcemap` stubs with no uploaded file, and the 2026-12-07 production build
-    log shows no upload step, so `POSTHOG_API_KEY` / `POSTHOG_PROJECT_ID` are
-    almost certainly unset in Vercel (the agent's Vercel token cannot list env vars,
-    so this is inferred). pnpm's "Ignored build scripts: @posthog/cli" warning is
-    harmless: the CLI downloads its binary on first run. Until the vars are set,
-    when a stack is unreadable, `curl` the chunk and read the column before
-    assuming a library.
+  - **Source maps upload on every production build since 2026-12-07.** Before
+    that none ever had: all 12 symbol sets were `NoSourcemap` stubs, because
+    `POSTHOG_API_KEY` / `POSTHOG_PROJECT_ID` were unset in Vercel. The operator
+    added them on 2026-12-07 (a personal key scoped to error tracking write on
+    project 264778); the 09:22Z build logged "57 chunk(s) uploaded" and the next one
+    added 72 symbol sets with files. A build log with no `posthog_cli` lines means
+    the key has gone (deleted or rotated). pnpm's "Ignored build scripts:
+    @posthog/cli" warning is harmless: the CLI downloads its binary on first run.
+    Stacks from bundles built before that date stay minified; for those, `curl` the
+    chunk and read the column before assuming a library.
   - **ChunkLoadError reports are mostly recoveries** (verified 2026-12-07, 14
     events 2026-11-10 to 2026-12-04). Most carry `auto_reloaded: true` and the
     visitor's later pageviews show the reload worked. Two shapes stayed dead: a tab
