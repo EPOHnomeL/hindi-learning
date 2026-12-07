@@ -886,6 +886,18 @@ html[data-theme="dark"] .cert-card--showcase {
   from { background-position: 0 0; }
   to { background-position: 460px 460px; }
 }
+/* The same stage, held still: the landing pages (lighthouse ticket 02,
+   2026-12-07). The two loops above never stop, and on a phone they are
+   continuous paint (the drift moves a masked background every frame) and raster
+   (a 40px blur over a layer half again the stage's size). Measured locally on
+   the mobile preset, stopping both took the landing's Total Blocking Time from
+   1,330 ms to 150 to 280 ms and its score from about 65 to about 82. A stranger
+   deciding whether to sign up gets the look without the cost; the certificate
+   and the dashboard keep the motion. */
+.cert-stage-still::before,
+.cert-stage-still::after {
+  animation: none;
+}
 
 /* The shell owns the container-query context so `--u: 1cqw` resolves against the
    card's width (an element is a container for its descendants, not for itself). */

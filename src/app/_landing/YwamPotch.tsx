@@ -146,7 +146,7 @@ export function YwamPotch() {
   return (
     <div className="min-h-screen">
       {/* ── Hero ── */}
-      <header className="cert-stage">
+      <header className="cert-stage cert-stage-still">
         <nav className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between px-6 py-5">
           <Brand />
           <span className="flex items-center gap-2">
@@ -302,7 +302,7 @@ export function YwamPotch() {
       <DonateSection />
 
       {/* ── Sign in ── */}
-      <section id="get-started" className="cert-stage border-t border-line">
+      <section id="get-started" className="cert-stage cert-stage-still border-t border-line">
         <div className="relative z-10">
           <SignIn />
         </div>
