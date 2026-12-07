@@ -12,6 +12,12 @@ the RSC payload on every cold load, regardless of how many strings the page actu
 uses. Measured 2026-09-09: `en.json` is 45 KB, `hi.json` 84 KB, `ur.json` 65 KB, `fr.json`
 51 KB.
 
+(Updated 2026-12-07: the catalogues have grown and there are six, all under `messages/`.
+Raw bytes by `wc -c`: `en.json` 51,946, `af.json` 54,370, `es.json` 55,722, `fr.json`
+58,260, `ur.json` 74,655, `hi.json` 97,014. `src/app/layout.tsx` still mounts
+`<NextIntlClientProvider>` with no `messages` prop, and `src/i18n/request.ts` still
+imports the whole per-locale file and returns the raw key from `getMessageFallback`.)
+
 next-intl supports narrowing what crosses the boundary, and the namespaces here are
 already cleanly separated (`Reader`, `Common`, `Artifact`, and the rest), so the
 mechanism is not the problem.

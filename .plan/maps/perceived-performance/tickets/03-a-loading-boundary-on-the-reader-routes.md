@@ -48,3 +48,34 @@ actually starts caching the segment once the boundary exists.
   not by reading the layout.
 - The Answer says which routes got a boundary and which deliberately did not, and states
   whether prefetch is now caching the segment, with how that was checked.
+
+## Answer
+
+Built 2026-09-09 in `2bb3ee8` (perf(reader): a loading boundary, so the skeleton paints
+on the click). Recorded here 2026-12-07, **verified by reading the code. NOT walked in a
+browser**: neither the 2026-09-09 session nor this one had a dev server to watch, so "the
+sidebar does not re-mount" and "prefetch now caches the segment" are still unverified by
+eye.
+
+The Question's premise ("no `loading.tsx` anywhere in `src/app`") stopped being true with
+that commit. Six boundaries exist today, at two levels:
+
+- `src/app/(app)/courses/loading.tsx` and `src/app/share/loading.tsx` draw
+  `CourseSkeleton`. They sit above `[slug]` / `[token]` because those layouts are async
+  server components (the course layout runs a `fetchQuery` for the cross-host canonical
+  redirect), and a boundary inside them cannot cover their own wait.
+- `src/app/(app)/courses/[slug]/lessons/[key]/loading.tsx`,
+  `.../references/[key]/loading.tsx` and their two `share/[token]` twins draw
+  `ReaderSkeleton` (references with `aside={false}`). They sit at the leaf, inside
+  `courses/[slug]/layout.tsx`, so a lesson-to-lesson navigation swaps only the page and
+  leaves `CourseShell` mounted.
+- The course index route got no boundary of its own: it redirects immediately.
+
+Follow-up the same month: `e34f75c` (2026-09-21, ticket
+[10](10-a-revisited-page-paints-from-what-the-client-holds.md)) added
+`experimental.staleTimes.dynamic: 300` in `next.config.js`, so a visited lesson's segment
+is reused from the router cache for five minutes instead of re-flashing this boundary.
+
+Walk still owed: open a course at desktop and phone width, click through three lessons in
+the sidebar, and confirm the skeleton paints on the click and the sidebar's scroll
+position survives each navigation.

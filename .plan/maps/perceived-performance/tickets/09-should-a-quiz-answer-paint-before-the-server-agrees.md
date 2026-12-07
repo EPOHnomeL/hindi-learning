@@ -42,6 +42,14 @@ So the questions are:
   server's answer, or tell the learner their earlier attempt is the one that
   counted.
 
+(Updated 2026-12-07: the refusal path changed after this was filed. `3005547`
+(2026-09-18) wrapped `recordResponse` in `useMutationRun` in
+`src/app/_components/ArtifactView.tsx`, so a refused write now surfaces
+`Artifact.quizSaveError` to the learner with a retry, instead of escaping as an
+unhandled rejection; `convex/capture.ts` now refuses with a `ConvexError` and reads
+the existing answer with `.first()`. The write is still pessimistic: no optimistic
+update exists on it.)
+
 Note the field data from [01](01-field-measurement-for-the-reader.md) may settle
 this on its own. INP on the reader is the number that says whether any of this is
 felt.

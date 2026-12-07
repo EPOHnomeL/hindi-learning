@@ -54,3 +54,37 @@ highest-traffic surface in the app with zero component tests. Walk it.
   "verified by reading the code".
 - The Answer records the call on `opened` and the call on `recordResponse`, including a
   filed ticket number if the latter is deferred.
+
+## Answer
+
+Built 2026-09-09 in `2690c6c` (perf(reader): completion ticks on the click, not after the
+navigation). Recorded here 2026-12-07, **verified by reading the code. NOT walked in a
+browser**: the commit itself says "Not yet walked in a browser", and no later walk is
+recorded.
+
+- `setProgress` in `src/app/_components/ArtifactView.tsx` is now
+  `useMutation(api.capture.setProgress).withOptimisticUpdate(...)`, patching
+  `capture.myProgress` for the course. CourseShell's sidebar and `CourseIndex` subscribe
+  with the same args, so both tick on the click. The dashboard card reads a different
+  query (`content.reader.dashboard`), is a route away, and re-queries on arrival; it is
+  deliberately not patched.
+- The merge rule is `applyProgress` in `src/app/_components/readerDerive.ts`, pure and
+  covered in `readerDerive.test.ts`. It mirrors `convex/capture.ts` `setProgress`,
+  including the refusal to downgrade `completed` to `opened`.
+- **The call on `opened`:** it goes through the same optimistic path rather than being
+  excluded, and that is safe only because of the no-downgrade rule: the reader writes
+  `opened` on every mount, so without it re-opening a finished lesson would un-tick it on
+  the click.
+- **Refusal:** the `opened` write is gated on `header.role !== "preview"` and the
+  completion button on `!preview`, so a preview caller never fires either. Any other
+  failed write is rolled back by Convex, which discards an optimistic update when its
+  mutation fails.
+- **The call on `recordResponse`:** deferred, filed as
+  [09](09-should-a-quiz-answer-paint-before-the-server-agrees.md).
+
+The Question's "68 `useMutation(` call sites" was true on 2026-09-09; `git grep` counts 73
+on 2026-12-07, and `setProgress` is still the only one with an optimistic update.
+
+Walk still owed: finish a lesson with the sidebar open on desktop and confirm the tick and
+the course progress indicator move on the click, then open the dashboard and confirm the
+card agrees.

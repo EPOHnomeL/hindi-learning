@@ -47,3 +47,38 @@ Do not remove the `scrollRestoration` script. It covers the cold-load case and i
   skeletons for sections that will be empty.
 - Walked in a browser on a throttled connection, since at full speed this is invisible,
   and the Answer says which throttle was used.
+
+## Answer
+
+Built 2026-09-09 in `d0258a0` (perf(dashboard): the course grid stops changing height
+while it loads). Recorded here 2026-12-07, **verified by reading the code. NOT walked in a
+browser**, on a throttled connection or otherwise.
+
+- **The course grid is one height from first paint.** It used to draw six placeholder
+  cards under `AuthLoading` (`src/app/page.tsx`), then Dashboard's own three, then the
+  real count. Both now size from `useCourseGridCount`
+  (`src/app/_components/useCourseGridCount.ts`), which reads `cachedCourseCount` from the
+  last-known-good list `offlineCache.ts` already keeps for the Offline Catalogue, clamped
+  1 to 6, read in an effect to avoid a hydration mismatch. Tests in
+  `offlineCache.test.ts`. The drifted `bg-card` placeholder fill became `bg-soft/20` in
+  the same commit.
+- **The sections below the grid deliberately reserve no space**, which answers this
+  ticket's first judgement bullet as "it cannot be known, so solve it differently".
+  Shared, Awaiting payment, Purchased and Available each render null for both
+  `undefined` and `[]`, so they still pop in. Nothing available before their queries land
+  tells "will be empty" from "will have rows", and most learners hold none, so
+  placeholders would collapse on nearly every load. The mitigation is position: all four
+  sit below the course grid, so they push only each other and the footer, never content
+  being read. The reasoning is recorded at the call site in
+  `src/app/_components/Dashboard.tsx`.
+- **Gating all the queries together** was not adopted.
+- The `scrollRestoration` pre-paint script in `src/app/layout.tsx` is untouched.
+
+The Question's line reference (`Dashboard.tsx:195`) has moved: the grid's
+`courses === undefined` branch is at line 206 on 2026-12-07, after the dashboard was
+restaged on 2026-09-21 (`89a2adb`). It still holds the same six top-level `useQuery`
+subscriptions.
+
+Walk still owed: a cold signed-in load of `/` at mobile and desktop width under a Slow 4G
+throttle, confirming the grid does not change height and only the footer moves as the
+lower sections land.

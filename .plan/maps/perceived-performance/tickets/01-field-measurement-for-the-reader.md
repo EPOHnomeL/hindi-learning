@@ -19,13 +19,22 @@ over inference, and say which you had.
 
 PostHog is already initialised and already captures exceptions
 (`src/app/PostHogClient.tsx`), with source maps uploaded at build so client errors
-symbolicate. What it does not collect is Core Web Vitals: there is no
-`useReportWebVitals`, no `web-vitals` import, and `capture_performance` is not
-configured. So the instrumentation rail exists and is trusted; it simply is not carrying
-this signal.
+symbolicate.
+
+(Updated 2026-12-07: the instrumentation half is built. `7e0a06c` (2026-09-09) set
+`capture_performance: { web_vitals: true }` in `src/app/PostHogClient.tsx`, with
+`network_timing` deliberately left off, added no person property, and added a "How fast
+the site is for you" bullet to `src/app/(legal)/privacy/page.tsx` in the same commit. All
+three are still in the tree. What is NOT done is the baseline: no field reading of LCP,
+INP or CLS has been written into this ticket or anywhere else under `.plan/`.)
 
 **Turn it on, and record a before baseline while the tree is still unoptimised**, because
 once ticket 02 lands the comparison is gone.
+
+(Updated 2026-12-07: that window has closed. Tickets 02 to 06 were all built on
+2026-09-09, the same day as `7e0a06c`, so there was never a field "before". The baseline
+this ticket can still deliver is a current reading of the reader and the dashboard, which
+is what [08](08-should-the-first-paint-come-from-the-server.md) is blocked on.)
 
 The privacy commitment in `ConvexClientProvider.tsx` and on `/privacy` is load-bearing
 and must not be weakened to do this: the only person property we send is the Convex user

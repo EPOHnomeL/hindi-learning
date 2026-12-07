@@ -45,6 +45,15 @@ Note that the lesson iframe is a separate document with its own per-Edition dire
 its own faces; this ticket is about the chrome only, and must not change what a
 translated lesson body renders in.
 
+(Updated 2026-12-07: the plain `preload: false` shape is built. `a793b2b` (2026-09-09)
+set `preload: false` on both `notoDeva` and `notoNaskh` in `src/app/layout.tsx`, and its
+commit message records the build measurement: the main-app preload fell from 281,692
+bytes to 60,452 bytes, checked against the emitted `.p.woff2` set. The locale-gated
+preload link was not built, and no written reason for passing on it exists yet. The
+layout comment and the commit both say this ticket stays open until a human has walked a
+Hindi load, and that walk has not been recorded. The remaining work is the second and
+third Done-when bullets.)
+
 ## Done when
 
 - A visitor in a Latin-script locale no longer downloads the Devanagari or Naskh faces at

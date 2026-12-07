@@ -34,7 +34,14 @@ there (see Out of scope).
 - **Nothing here is observed in the field yet.** Every number in the scan came from a
   local production build. Ticket 01 exists to fix that, and it is why 08 is blocked on
   it: a structural change to cold start should not be made before the field says cold
-  start is the problem.
+  start is the problem. (Updated 2026-12-07: PostHog has collected web vitals since
+  `7e0a06c` on 2026-09-09, but no reading has been written into 01 or anywhere on this
+  map, so the sentence above still holds for what the map knows.)
+- **Tickets 02 to 06 were all built on 2026-09-09** (`a793b2b`, `2bb3ee8`, `2690c6c`,
+  `6931481`, `d0258a0`), the same day as the field instrumentation, so no field "before"
+  exists. 03 to 06 were recorded as resolved on 2026-12-07 from reading the code, and
+  each Answer lists the browser walk still owed. 02 stays open because its own Done-when
+  requires a human to walk a Hindi load.
 - **The skeleton and motion layer is already built, and is good.** `ui.tsx` ships four
   purpose-built skeletons, `globals.css` carries around fifteen hand-tuned keyframes all
   gated on `prefers-reduced-motion`, `useMutationRun` gives every control a busy flag
@@ -62,6 +69,18 @@ there (see Out of scope).
 
 <!-- one line per resolved ticket: gist + link -->
 
+- **03** (built 2026-09-09, recorded 2026-12-07): six `loading.tsx` boundaries, course
+  level above the async layouts and lesson/reference level at the leaf so the sidebar
+  stays mounted. Not walked. [03](tickets/03-a-loading-boundary-on-the-reader-routes.md)
+- **04** (built 2026-09-09, recorded 2026-12-07): `setProgress` is optimistic through
+  `applyProgress`, which mirrors the server's no-downgrade rule; `recordResponse` deferred
+  to 09. Not walked. [04](tickets/04-completion-ticks-on-the-click.md)
+- **05** (built 2026-09-09, recorded 2026-12-07): a 24-entry module-level body cache read
+  during render, and the next lesson warmed one ahead, skipped for preview. Not walked.
+  [05](tickets/05-the-reader-stops-refetching-bodies-it-holds.md)
+- **06** (built 2026-09-09, recorded 2026-12-07): the course grid sizes from the
+  last-known-good count; the sections below it deliberately reserve no space. Not walked.
+  [06](tickets/06-the-dashboard-arrives-as-one-shape.md)
 - **10** (2026-09-21): a revisited page paints from what the client already holds. A
   Convex query cache (convex-helpers) holds subscriptions five minutes past unmount, and
   the Next router keeps dynamic pages for five minutes, so going back no longer flashes a
@@ -79,7 +98,10 @@ there (see Out of scope).
   `technical-foundation/33` records that the reader is the highest-traffic surface in
   the app with zero component tests, and that it wants its own session and a browser
   walk. Tickets 04 and 05 both edit it. Whether that debt has to be paid first, or
-  whether a browser walk per ticket is enough, is not yet decided. *clears-with: 05*
+  whether a browser walk per ticket is enough, is not yet decided. (Updated 2026-12-07:
+  04 and 05 shipped on 2026-09-09 without component tests and without a recorded walk,
+  so the question now applies only to further reader work; its old anchor, 05, is
+  resolved and nothing open on this map clears it.)
 - **What "fresh and interactive" is worth beyond removing waits.** The request that
   produced this map asked for the app to feel fresh and interactive, and the honest
   finding was that the animation layer is already built. Whether there is a real want
