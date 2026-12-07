@@ -36,7 +36,11 @@ not: Lighthouse scores a Convex skeleton there, and that surface belongs to
 - **Nothing here is scored yet.** The findings in the tickets are structural facts read
   off the tree, not audit output. Ticket 01 exists to produce the first real score, and
   every other ticket is blocked by it so that no fix lands before the number it claims
-  to move has been observed once.
+  to move has been observed once. (Updated 2026-12-07: 01 is resolved and the first
+  real score exists; its Answer lists the failing audits per URL. The score of record
+  came from production `www.my-course.app`, not a preview, because every unique
+  `*.vercel.app` deploy URL sits behind Vercel SSO; the Answer says why and what a
+  preview run would need.)
 - **`perceived-performance` is the adjacent map and it was checked ticket by ticket on
   2026-09-21 so nobody merges the two.** It was chartered 2026-09-09 from a measured
   build scan and already owns: font preload weight (02), the reader's three serial
@@ -67,7 +71,10 @@ not: Lighthouse scores a Convex skeleton there, and that surface belongs to
 
 <!-- one line per resolved ticket: gist + link -->
 
-*Nothing resolved yet.*
+- [01, the harness and the baseline](tickets/01-a-repeatable-lighthouse-run-and-a-baseline.md):
+  `pnpm lighthouse <baseUrl>`; mobile baseline 2026-12-07 on production `22b4a93`:
+  `/` 50/93/100/82, `/terms` 84/95/100/90, `/privacy` and `/refunds` 92/95/100/90
+  (perf/a11y/BP/SEO). Only performance is noisy run to run.
 
 ## Not yet specified
 
@@ -77,18 +84,15 @@ not: Lighthouse scores a Convex skeleton there, and that surface belongs to
   because the root layout resolves the tenant from `Host`, a tenant may ship a bespoke
   landing (`src/app/_landing/registry.ts`) and its own uploaded logo at an arbitrary
   aspect. So there is not one landing page to score, there are as many as there are
-  tenants, and the worst one is the real number. Whether 01's harness should take a
-  host list rather than a URL list is not yet decided. *clears-with: 01*
-- **Whether the three legal pages want to stop being dynamic.** They are `f` in the
-  build only because the root layout reads `headers()`; they carry no tenant-specific
-  content beyond the header lockup. `perceived-performance` rules this out of its own
-  scope as "a much larger change than anything here earns", which is true of *that*
-  map's destination and may not be true of a TTFB-shaped Lighthouse score. Not a
-  ticket until 01 says TTFB is actually costing points. *clears-with: 01*
+  tenants, and the worst one is the real number. 01's harness takes one base URL per
+  invocation, so a tenant can be scored by hand; no tenant has been scored yet (as of
+  2026-12-07), and whether one should join the score of record is undecided.
 - **What the floor in 07 should cost a contributor.** A budget that fails a build is
-  only worth having if the failure is actionable and rare. Whether that is a hard gate,
-  an advisory comment, or a scheduled run depends on how noisy the preview-URL numbers
-  turn out to be run to run. *clears-with: 01*
+  only worth having if the failure is actionable and rare. 01 measured the noise
+  (2026-12-07): accessibility, best practices and SEO did not move across 40 runs, so
+  they can take a hard floor; performance moved up to 17 points on mobile and 56 on
+  desktop `/` on a busy workstation, so a performance floor needs a median of several
+  runs on a quiet runner, or stays advisory. *clears-with: 07*
 
 ## Out of scope
 

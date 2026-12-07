@@ -1,0 +1,1058 @@
+{
+  "base": "https://www.my-course.app",
+  "lighthouse": "13.6.0",
+  "chromium": "playwright chromium-1234 (HeadlessChrome/158), playwright 1.62.1",
+  "runs": 5,
+  "measuredAt": "2026-12-07T08:03:14.212Z",
+  "rows": [
+    {
+      "preset": "mobile",
+      "path": "/",
+      "benchmarkIndex": 804,
+      "median": {
+        "performance": 50,
+        "accessibility": 93,
+        "best-practices": 100,
+        "seo": 82
+      },
+      "spread": {
+        "performance": [
+          46,
+          59
+        ],
+        "accessibility": [
+          93,
+          93
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          82,
+          82
+        ]
+      },
+      "medianRun": 1,
+      "finalUrl": "https://www.my-course.app/",
+      "metrics": {
+        "first-contentful-paint": "1.4 s",
+        "largest-contentful-paint": "4.5 s",
+        "total-blocking-time": "4,630 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "5.4 s",
+        "server-response-time": "Root document took 40 ms"
+      },
+      "failing": [
+        {
+          "category": "performance",
+          "id": "largest-contentful-paint",
+          "title": "Largest Contentful Paint",
+          "score": 0.37,
+          "displayValue": "4.5 s"
+        },
+        {
+          "category": "performance",
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0,
+          "displayValue": "4,630 ms"
+        },
+        {
+          "category": "performance",
+          "id": "speed-index",
+          "title": "Speed Index",
+          "score": 0.56,
+          "displayValue": "5.4 s"
+        },
+        {
+          "category": "performance",
+          "id": "cache-insight",
+          "title": "Use efficient cache lifetimes",
+          "score": 0.5,
+          "displayValue": "Est savings of 1 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "duplicated-javascript-insight",
+          "title": "Duplicated JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 5 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "forced-reflow-insight",
+          "title": "Forced reflow",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "lcp-breakdown-insight",
+          "title": "LCP breakdown",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0,
+          "displayValue": "Est savings of 57 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0.5,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "interactive",
+          "title": "Time to Interactive",
+          "score": 0.43,
+          "displayValue": "7.9 s"
+        },
+        {
+          "category": "performance",
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0,
+          "displayValue": "1,370 ms"
+        },
+        {
+          "category": "performance",
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 28 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "bootup-time",
+          "title": "Reduce JavaScript execution time",
+          "score": 0,
+          "displayValue": "5.0 s"
+        },
+        {
+          "category": "performance",
+          "id": "mainthread-work-breakdown",
+          "title": "Minimize main-thread work",
+          "score": 0,
+          "displayValue": "13.0 s"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "3 failure reasons"
+        },
+        {
+          "category": "accessibility",
+          "id": "color-contrast",
+          "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "accessibility",
+          "id": "link-in-text-block",
+          "title": "Links rely on color to be distinguishable.",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "seo",
+          "id": "meta-description",
+          "title": "Document does not have a meta description",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "seo",
+          "id": "link-text",
+          "title": "Links do not have descriptive text",
+          "score": 0,
+          "displayValue": "1 link found"
+        }
+      ],
+      "report": "mobile/home-1.json"
+    },
+    {
+      "preset": "mobile",
+      "path": "/terms",
+      "benchmarkIndex": 1938,
+      "median": {
+        "performance": 84,
+        "accessibility": 95,
+        "best-practices": 100,
+        "seo": 90
+      },
+      "spread": {
+        "performance": [
+          74,
+          88
+        ],
+        "accessibility": [
+          95,
+          95
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          90,
+          90
+        ]
+      },
+      "medianRun": 3,
+      "finalUrl": "https://www.my-course.app/terms",
+      "metrics": {
+        "first-contentful-paint": "1.1 s",
+        "largest-contentful-paint": "1.1 s",
+        "total-blocking-time": "640 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "1.6 s",
+        "server-response-time": "Root document took 50 ms"
+      },
+      "failing": [
+        {
+          "category": "performance",
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.46,
+          "displayValue": "640 ms"
+        },
+        {
+          "category": "performance",
+          "id": "cache-insight",
+          "title": "Use efficient cache lifetimes",
+          "score": 0.5,
+          "displayValue": "Est savings of 1 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "duplicated-javascript-insight",
+          "title": "Duplicated JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 5 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 57 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0,
+          "displayValue": "Est savings of 70 ms"
+        },
+        {
+          "category": "performance",
+          "id": "interactive",
+          "title": "Time to Interactive",
+          "score": 0.81,
+          "displayValue": "4.6 s"
+        },
+        {
+          "category": "performance",
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0.42,
+          "displayValue": "280 ms"
+        },
+        {
+          "category": "performance",
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 106 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "4 failure reasons"
+        },
+        {
+          "category": "accessibility",
+          "id": "link-in-text-block",
+          "title": "Links rely on color to be distinguishable.",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "seo",
+          "id": "meta-description",
+          "title": "Document does not have a meta description",
+          "score": 0,
+          "displayValue": null
+        }
+      ],
+      "report": "mobile/terms-3.json"
+    },
+    {
+      "preset": "mobile",
+      "path": "/privacy",
+      "benchmarkIndex": 1451,
+      "median": {
+        "performance": 92,
+        "accessibility": 95,
+        "best-practices": 100,
+        "seo": 90
+      },
+      "spread": {
+        "performance": [
+          76,
+          93
+        ],
+        "accessibility": [
+          95,
+          95
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          90,
+          90
+        ]
+      },
+      "medianRun": 2,
+      "finalUrl": "https://www.my-course.app/privacy",
+      "metrics": {
+        "first-contentful-paint": "1.1 s",
+        "largest-contentful-paint": "1.1 s",
+        "total-blocking-time": "340 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "1.5 s",
+        "server-response-time": "Root document took 40 ms"
+      },
+      "failing": [
+        {
+          "category": "performance",
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.74,
+          "displayValue": "340 ms"
+        },
+        {
+          "category": "performance",
+          "id": "cache-insight",
+          "title": "Use efficient cache lifetimes",
+          "score": 0.5,
+          "displayValue": "Est savings of 1 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "duplicated-javascript-insight",
+          "title": "Duplicated JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 5 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 57 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0,
+          "displayValue": "Est savings of 90 ms"
+        },
+        {
+          "category": "performance",
+          "id": "interactive",
+          "title": "Time to Interactive",
+          "score": 0.84,
+          "displayValue": "4.4 s"
+        },
+        {
+          "category": "performance",
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0.54,
+          "displayValue": "240 ms"
+        },
+        {
+          "category": "performance",
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 107 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "4 failure reasons"
+        },
+        {
+          "category": "accessibility",
+          "id": "link-in-text-block",
+          "title": "Links rely on color to be distinguishable.",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "seo",
+          "id": "meta-description",
+          "title": "Document does not have a meta description",
+          "score": 0,
+          "displayValue": null
+        }
+      ],
+      "report": "mobile/privacy-2.json"
+    },
+    {
+      "preset": "mobile",
+      "path": "/refunds",
+      "benchmarkIndex": 2498,
+      "median": {
+        "performance": 92,
+        "accessibility": 95,
+        "best-practices": 100,
+        "seo": 90
+      },
+      "spread": {
+        "performance": [
+          77,
+          95
+        ],
+        "accessibility": [
+          95,
+          95
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          90,
+          90
+        ]
+      },
+      "medianRun": 1,
+      "finalUrl": "https://www.my-course.app/refunds",
+      "metrics": {
+        "first-contentful-paint": "1.1 s",
+        "largest-contentful-paint": "1.1 s",
+        "total-blocking-time": "340 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "1.8 s",
+        "server-response-time": "Root document took 40 ms"
+      },
+      "failing": [
+        {
+          "category": "performance",
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.75,
+          "displayValue": "340 ms"
+        },
+        {
+          "category": "performance",
+          "id": "cache-insight",
+          "title": "Use efficient cache lifetimes",
+          "score": 0.5,
+          "displayValue": "Est savings of 1 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "duplicated-javascript-insight",
+          "title": "Duplicated JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 5 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 57 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0,
+          "displayValue": "Est savings of 100 ms"
+        },
+        {
+          "category": "performance",
+          "id": "interactive",
+          "title": "Time to Interactive",
+          "score": 0.84,
+          "displayValue": "4.3 s"
+        },
+        {
+          "category": "performance",
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0.74,
+          "displayValue": "180 ms"
+        },
+        {
+          "category": "performance",
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 112 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "4 failure reasons"
+        },
+        {
+          "category": "accessibility",
+          "id": "link-in-text-block",
+          "title": "Links rely on color to be distinguishable.",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "seo",
+          "id": "meta-description",
+          "title": "Document does not have a meta description",
+          "score": 0,
+          "displayValue": null
+        }
+      ],
+      "report": "mobile/refunds-1.json"
+    },
+    {
+      "preset": "desktop",
+      "path": "/",
+      "benchmarkIndex": 945.5,
+      "median": {
+        "performance": 78,
+        "accessibility": 93,
+        "best-practices": 100,
+        "seo": 82
+      },
+      "spread": {
+        "performance": [
+          43,
+          99
+        ],
+        "accessibility": [
+          93,
+          93
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          82,
+          82
+        ]
+      },
+      "medianRun": 4,
+      "finalUrl": "https://www.my-course.app/",
+      "metrics": {
+        "first-contentful-paint": "0.3 s",
+        "largest-contentful-paint": "1.4 s",
+        "total-blocking-time": "410 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "1.0 s",
+        "server-response-time": "Root document took 50 ms"
+      },
+      "failing": [
+        {
+          "category": "performance",
+          "id": "largest-contentful-paint",
+          "title": "Largest Contentful Paint",
+          "score": 0.84,
+          "displayValue": "1.4 s"
+        },
+        {
+          "category": "performance",
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.4,
+          "displayValue": "410 ms"
+        },
+        {
+          "category": "performance",
+          "id": "cache-insight",
+          "title": "Use efficient cache lifetimes",
+          "score": 0.5,
+          "displayValue": "Est savings of 1 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "duplicated-javascript-insight",
+          "title": "Duplicated JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 5 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "image-delivery-insight",
+          "title": "Improve image delivery",
+          "score": 0.5,
+          "displayValue": "Est savings of 7 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0,
+          "displayValue": "Est savings of 57 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0.5,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0.6,
+          "displayValue": "220 ms"
+        },
+        {
+          "category": "performance",
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0,
+          "displayValue": "Est savings of 63 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "3 failure reasons"
+        },
+        {
+          "category": "accessibility",
+          "id": "color-contrast",
+          "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "accessibility",
+          "id": "link-in-text-block",
+          "title": "Links rely on color to be distinguishable.",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "seo",
+          "id": "meta-description",
+          "title": "Document does not have a meta description",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "seo",
+          "id": "link-text",
+          "title": "Links do not have descriptive text",
+          "score": 0,
+          "displayValue": "1 link found"
+        }
+      ],
+      "report": "desktop/home-4.json"
+    },
+    {
+      "preset": "desktop",
+      "path": "/terms",
+      "benchmarkIndex": 829.5,
+      "median": {
+        "performance": 92,
+        "accessibility": 95,
+        "best-practices": 100,
+        "seo": 90
+      },
+      "spread": {
+        "performance": [
+          85,
+          97
+        ],
+        "accessibility": [
+          95,
+          95
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          90,
+          90
+        ]
+      },
+      "medianRun": 1,
+      "finalUrl": "https://www.my-course.app/terms",
+      "metrics": {
+        "first-contentful-paint": "0.3 s",
+        "largest-contentful-paint": "0.3 s",
+        "total-blocking-time": "240 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "0.9 s",
+        "server-response-time": "Root document took 50 ms"
+      },
+      "failing": [
+        {
+          "category": "performance",
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.72,
+          "displayValue": "240 ms"
+        },
+        {
+          "category": "performance",
+          "id": "cache-insight",
+          "title": "Use efficient cache lifetimes",
+          "score": 0.5,
+          "displayValue": "Est savings of 1 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "duplicated-javascript-insight",
+          "title": "Duplicated JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 5 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 57 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0.5,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0.74,
+          "displayValue": "180 ms"
+        },
+        {
+          "category": "performance",
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 113 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "4 failure reasons"
+        },
+        {
+          "category": "accessibility",
+          "id": "link-in-text-block",
+          "title": "Links rely on color to be distinguishable.",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "seo",
+          "id": "meta-description",
+          "title": "Document does not have a meta description",
+          "score": 0,
+          "displayValue": null
+        }
+      ],
+      "report": "desktop/terms-1.json"
+    },
+    {
+      "preset": "desktop",
+      "path": "/privacy",
+      "benchmarkIndex": 903.5,
+      "median": {
+        "performance": 99,
+        "accessibility": 95,
+        "best-practices": 100,
+        "seo": 90
+      },
+      "spread": {
+        "performance": [
+          99,
+          100
+        ],
+        "accessibility": [
+          95,
+          95
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          90,
+          90
+        ]
+      },
+      "medianRun": 1,
+      "finalUrl": "https://www.my-course.app/privacy",
+      "metrics": {
+        "first-contentful-paint": "0.3 s",
+        "largest-contentful-paint": "0.3 s",
+        "total-blocking-time": "90 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "0.7 s",
+        "server-response-time": "Root document took 50 ms"
+      },
+      "failing": [
+        {
+          "category": "performance",
+          "id": "cache-insight",
+          "title": "Use efficient cache lifetimes",
+          "score": 0.5,
+          "displayValue": "Est savings of 1 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "duplicated-javascript-insight",
+          "title": "Duplicated JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 5 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 57 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0.5,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 103 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "4 failure reasons"
+        },
+        {
+          "category": "accessibility",
+          "id": "link-in-text-block",
+          "title": "Links rely on color to be distinguishable.",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "seo",
+          "id": "meta-description",
+          "title": "Document does not have a meta description",
+          "score": 0,
+          "displayValue": null
+        }
+      ],
+      "report": "desktop/privacy-1.json"
+    },
+    {
+      "preset": "desktop",
+      "path": "/refunds",
+      "benchmarkIndex": 392.5,
+      "median": {
+        "performance": 90,
+        "accessibility": 95,
+        "best-practices": 100,
+        "seo": 90
+      },
+      "spread": {
+        "performance": [
+          87,
+          95
+        ],
+        "accessibility": [
+          95,
+          95
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          90,
+          90
+        ]
+      },
+      "medianRun": 1,
+      "finalUrl": "https://www.my-course.app/refunds",
+      "metrics": {
+        "first-contentful-paint": "0.5 s",
+        "largest-contentful-paint": "0.5 s",
+        "total-blocking-time": "260 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "1.2 s",
+        "server-response-time": "Root document took 40 ms"
+      },
+      "failing": [
+        {
+          "category": "performance",
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.67,
+          "displayValue": "260 ms"
+        },
+        {
+          "category": "performance",
+          "id": "cache-insight",
+          "title": "Use efficient cache lifetimes",
+          "score": 0.5,
+          "displayValue": "Est savings of 1 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "duplicated-javascript-insight",
+          "title": "Duplicated JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 5 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 57 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0.5,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0.87,
+          "displayValue": "140 ms"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "4 failure reasons"
+        },
+        {
+          "category": "accessibility",
+          "id": "link-in-text-block",
+          "title": "Links rely on color to be distinguishable.",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "seo",
+          "id": "meta-description",
+          "title": "Document does not have a meta description",
+          "score": 0,
+          "displayValue": null
+        }
+      ],
+      "report": "desktop/refunds-1.json"
+    }
+  ],
+  "deploy": {
+    "id": "dpl_3zVDwALk9F2FmtaYjiRDX8VSHjR2",
+    "commit": "22b4a9348784cf779bb47b805f357b711f39cc8e",
+    "target": "production",
+    "servedAt": "https://www.my-course.app"
+  }
+}
