@@ -11,8 +11,11 @@ Dates are absolute. `[[links]]` in older notes have been resolved to sections he
 
 - **Vercel deploys on push to `main`.** The GitHub integration builds a
   production deployment on every push to `main` (there is no in-repo
-  `vercel.json`/`vercel.ts`, no `.github/workflows`, and the Vercel CLI isn't
-  installed — the wiring lives on Vercel's side).
+  `vercel.json`/`vercel.ts` and no `.github/workflows`; the wiring lives on
+  Vercel's side). (Updated 2026-12-07: the Vercel CLI IS now installed on the
+  owner's machine, a pnpm global, `vercel --version` 56.2.0, but the checkout has
+  no `.vercel/` link, so it is not bound to this project. The MCP route below
+  still works without it.)
   - Team: `jonathan-6428's projects` → `team_pWPZwRSNsgPwZhgfoED4podg`
   - Project: `hindi-learning` → `prj_EpTp3OY6HHRta6NDxbVrNHpc719d`
   - Check builds via the Vercel MCP `list_deployments` (needs projectId +
@@ -105,15 +108,23 @@ below). PayFast rail vars live in `convex/env.ts`; the Next client var in
   (`capable-barracuda-769`) on 2026-11-25, after that deploy; only three were
   set there (`ELEVENLABS_MODEL_ID` never was). `pnpm voices:prod` is gone too.
 - **Who hears a recording** is `status` in `convex/lessonAudio.ts`: exactly who
-  the reader would show that lesson to in the English Edition (it asks
-  `resolveEdition` and `lessonLocked`, so a paid course's audio sits behind its
-  paywall), on any course that has a current recording. An administrator holds
+  the reader would show that lesson to in the Edition they are served (it asks
+  `resolveReaderEdition` and `lessonLocked`, so a paid course's audio sits behind
+  its paywall, and a learner served a translation hears that Edition's recordings,
+  never the English ones), on any course that has a current recording. (Updated
+  2026-12-07: this read "in the English Edition" until translated Editions got
+  their own narration, Hindi from 2026-11-27.) An administrator holds
   no special right to it. There is no pilot course constant and no render
   permission any more. `convex/lessonAudio.test.ts` is that boundary's
   regression suite.
-- **The voices** are `NARRATION_VOICES` in `convex/narrationVoices.ts`
-  (`am_michael`, `bf_emma`). A recording under any other voice or model is
-  retired: not served, and deleted only by
+- **The voices** are per Edition language, `NARRATION_VOICES_BY_LANG` in
+  `convex/narrationVoices.ts` (updated 2026-12-07; it was English-only until
+  2026-11-27). As of 2026-12-07: `en` `am_michael`, `bf_emma`; `hi` `hm_omega`,
+  `hf_alpha`; `es` `em_alex`, `em_santa`; `fr` `ff_siwis`; `af`
+  `af-ZA-WillemNeural`, which is Microsoft Edge's voice rendered with edge-tts, the
+  one non-Kokoro voice. A language with no entry is not narrated; the first entry
+  is the default. `NARRATION_VOICES` survives as the English list. A recording
+  under any voice or model not listed for its language is retired: not served, and deleted only by
   `npx convex run lessonAudio:purgeRetired '{"apply":true}'`, which is
   irreversible and needs the owner's explicit yes (the pilot's audio was paid
   for).
@@ -151,7 +162,10 @@ deployments, env sources):
 
 - **Next.js:** `env.js` at repo root (`@t3-oss/env-nextjs`), imported for its
   side effect in `next.config.js` so it validates at build. Holds
-  `NEXT_PUBLIC_CONVEX_URL`.
+  `NEXT_PUBLIC_CONVEX_URL` (required), plus three optional client vars as of
+  2026-12-07: `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST`
+  (see Analytics below) and `NEXT_PUBLIC_SAMPLE_LESSON_URL` (the landing page's
+  "Preview a sample lesson" target).
 - **Convex:** `convex/env.ts` (`@t3-oss/env-core`) — the PayFast rail vars
   (`PAYFAST_MODE`, `PAYFAST_MERCHANT_ID/KEY/PASSPHRASE`, `PLATFORM_FEE_BPS`,
   `SITE_URL`).
@@ -196,7 +210,10 @@ this section is the current state.
     SDK reuses `api_host` verbatim and the toolbar and "view in PostHog" links
     point at the proxy. If the proxy domain ever changes, that line does not.
 - **Browser only.** `posthog-js` in `package.json`; there is no server SDK and no
-  server-side capture. The singleton is initialised by `initializePostHog()` in
+  server-side capture. (`@posthog/nextjs-config` is there too, since 2026-09-04,
+  but only at build: `withPostHogConfig` in `next.config.js` uploads browser
+  source maps, and only when `POSTHOG_API_KEY` and `POSTHOG_PROJECT_ID` are set
+  in Vercel.) The singleton is initialised by `initializePostHog()` in
   `src/app/PostHogClient.tsx`, mounted from `src/app/layout.tsx`.
 - **Two client env vars**, both `.optional()` in `env.js`:
   `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` and `NEXT_PUBLIC_POSTHOG_HOST`.
@@ -216,12 +233,14 @@ this section is the current state.
   that date; they were dropped so that fault-diagnosis data, which includes what a
   page looked like, is not directly identifying at the provider. `/privacy` promises
   this in as many words, so the two move together. **`posthog.reset()` runs before
-  Convex sign-out** at all
-  three sign-out sites: `Dashboard.tsx`, `CourseShell.tsx`, `SettingsPage.tsx`.
-  Keep that ordering if you add a fourth, or the next visitor inherits the
-  previous person.
-- **Eight events**, all non-PII properties: `auth_password_submitted`,
-  `auth_google_started` (`SignIn.tsx`), `access_code_join_submitted`
+  Convex sign-out** at the one sign-out site, `SettingsPage.tsx` (updated
+  2026-12-07: there were three until 2026-09-21, when Sign out was dropped from
+  `Dashboard.tsx` and `CourseShell.tsx`). Keep that ordering if you add another,
+  or the next visitor inherits the previous person.
+- **Nine events** (updated 2026-12-07: eight at the 2026-09-03 wiring;
+  `auth_password_succeeded`, with `created` and `checkout_intent`, was added in
+  `SignIn.tsx` on 2026-09-18), all non-PII properties: `auth_password_submitted`,
+  `auth_password_succeeded`, `auth_google_started` (`SignIn.tsx`), `access_code_join_submitted`
   (`JoinPanel.tsx`), `voucher_redeemed` (`RedeemPanel.tsx`),
   `checkout_card_started`, `checkout_eft_started` (`CheckoutPage.tsx`),
   `quiz_answered`, `lesson_completed` (`ArtifactView.tsx`). The two auth events
@@ -271,7 +290,9 @@ this section is the current state.
   Week 1 retention was 6 of 27, in line with the prior cohort. Check the entry path
   and host mix of the cohort before reading a rate as product behaviour.
 - **Session Replay is on and recording** (enabled PostHog-side, not in code).
-  Learner sessions are being recorded; if `/privacy` doesn't say so, it should.
+  Learner sessions are being recorded. `/privacy` does say so (checked
+  2026-12-07): its "When something breaks" item describes a record of what the
+  page was doing, with typed input masked. Keep the two in step.
 - **Self-driving was switched on 2026-09-03**: four scouts, error/health/support
   signal sources, inbox at
   <https://eu.posthog.com/project/264778/inbox>. It can open PRs at $15 flat each,
@@ -308,7 +329,13 @@ this section is the current state.
   on file**.
 - **No refunds** — no automated refund/dispute handling; manual Admin
   `revokeEntitlement` is the only safety valve.
-- **ZAR-only** pricing; buyer-side multi-currency display deferred.
+- **Charged in ZAR only, but shown regionally** (corrected 2026-12-07; this line
+  said "buyer-side multi-currency display deferred", which stopped being true on
+  2026-08-06). A seller may set a USD and/or EUR price per Edition; a buyer in
+  that region is shown it, plus the Rand that will actually hit the card
+  (`priceView` in `src/app/_components/priceDerive.ts`, conversion by
+  `chargeCents` in `convex/regions.ts`, the same function `startCheckout`
+  freezes onto the intent). Everyone else sees and pays the base Rand price.
 - **Signature gotchas** (`convex/payfast.ts`): PayFast's MD5 signature is over
   the fields **IN ORDER** (documented attribute order for outgoing, received
   order for an ITN) — **never alphabetical**. Convex serializes objects with
@@ -453,8 +480,9 @@ wrong deal, so both are here with the rule for which applies.
 
 - **Access Code** ([ADR 0031](../adr/0031-shared-capped-access-codes-and-nickname-seats.md),
   `convex/accessCodes.ts`, `/join`). The Seller mints **one shared, capped code** for
-  one Edition and states a **per-seat price**. A member joins with a self-chosen
-  **nickname and a PIN, never an email**, and each join consumes a **Seat**. The
+  one Edition and states a **per-seat price**. A member joins by typing **their
+  name and surname, never an email and (since 2026-08-27) no PIN**: an unknown
+  name takes a new **Seat**, a known name signs back into the Seat it holds. The
   Ledger row is written **when the Seller stops the code**, for the seats actually
   taken, so the total is unknown until the agreement ends. Use it when the
   organisation wants one thing to broadcast (a WhatsApp group, a public meeting) and
@@ -464,17 +492,24 @@ Facts about the second rail that are easy to get wrong:
 
 - **A `seats` row links a person to the organisation's cohort**, which ADR 0029
   refused and ADR 0031 deliberately reverses. It is the whole reason a superseding ADR
-  exists. What makes it defensible is that the handle is **self-chosen** and `/join`
-  says so in those words. **If any UI ever nudges members toward their real name, the
-  POPIA mitigation is gone** (a real name beside a political party's cohort is special
-  personal information under s26 via s1).
+  exists. ADR 0031 made it defensible with a **self-chosen nickname**, warning that
+  if any UI nudged members toward their real name the POPIA mitigation was gone (a
+  real name beside a political party's cohort is special personal information under
+  s26 via s1). **That mitigation was given up on 2026-08-27, by the owner's explicit
+  call** (commit `238c0b1`; reasoning at the top of `src/app/_components/JoinPanel.tsx`):
+  `/join` is now one box asking for the member's name and surname, real names
+  included, because the ceremony was losing the audience it protected. The consent
+  record was re-versioned in `convex/joinConsent.ts` rather than rewritten. ADR 0031
+  has not been superseded for this.
 - **The Entitlement a Seat mints carries no provenance**, exactly as a voucher seat's
   does not. `convex/accessCodes.test.ts` pins its key set, so adding an `accessCodeId`
   back fails a test rather than quietly ending the promise.
-- **The PIN is unrecoverable, forever, and there is no reset flow.** A reset needs a
-  second channel and the second channel is the email this rail exists to avoid.
-  Nobody has priced the support burden of this at the scale of a party's membership;
-  if it turns out to be constant, the rail needs a redesign rather than a patch.
+- **The name is the whole credential** (since 2026-08-27, when the PIN, its
+  rate limiter, `changePin` and the `pin-wrong`/`too-many-attempts` tags were
+  removed; see `convex/accessCodeAuth.ts`). Anybody holding the code who types an
+  existing member's name is signed into that member's Seat. The owner accepted that
+  for this audience, the way a shared classroom device is accepted. Seats created in
+  the PIN era sign in by name too; their old scrypt hash is simply never read.
 - **Both rails settle on the manual EFT path** in the admin portal's Payouts tab, and
   **the platform generates no invoice document**. The operator raises the invoice
   elsewhere from the queue line. PayFast has no invoicing product at all (a
@@ -482,17 +517,18 @@ Facts about the second rail that are easy to get wrong:
   zero hits), which is why.
 - **A Seat earns no Certificate, and this is ENFORCED** (`isEligible` in
   `convex/certificates.ts`), not merely documented. It was documented-only until
-  2026-08-26 and therefore did not work. Two reasons: a Certificate is losable with a
-  forgotten PIN and there is no recovery, and more sharply, a Certificate prints and
+  2026-08-26 and therefore did not work. Two reasons were given: a Certificate was
+  losable with a forgotten PIN (moot since the PIN went on 2026-08-27, though the code
+  comment still cites it), and more sharply, a Certificate prints and
   stores a name the learner types, which is the real name beside a cohort that the whole
   nickname mitigation exists to prevent. A Seat that adopted an email is still refused.
 - **The consent wording is versioned in `convex/joinConsent.ts` and is append only.**
   Editing an existing version rewrites what an already-joined member is recorded as
   having agreed to. `seats.consentVersion` resolves against it, and `/join` renders
   the translated form while the English there stays the record.
-- **`lucia` is a direct dependency for one import**, the scrypt that hashes a PIN.
-  `Password`'s own crypto cannot be borrowed: `ConvexCredentials()` hides its real
-  config under an internal `options` key.
+- **`lucia` is still a direct dependency in `package.json` but nothing imports it**
+  (verified 2026-12-07). Its one import, the scrypt that hashed a PIN, went with the
+  PIN on 2026-08-27 (`238c0b1`). It can be removed.
 
 ## Whitelabel LMS (the end goal)
 
@@ -522,8 +558,12 @@ disk as history only). The follow-on effort that grows the flag set is
     makes anything disappear.
   - **`selling` does not exist yet.** Selling is gated per-seller
     (`isReadySeller`) and deployment-wide (`PAYFAST_MODE`), with no tenant grain.
-    The flag is fully scoped and unbuilt at
-    [course-publishing ticket 11](../../.plan/maps/course-publishing/tickets/11-per-tenant-selling-flag.md).
+    The flag is fully scoped and unbuilt. (Updated 2026-12-07: the scope was
+    transferred on 2026-09-01 from
+    [course-publishing ticket 11](../../.plan/maps/course-publishing/tickets/11-per-tenant-selling-flag.md),
+    whose Question is still the full design, to
+    [tenant-feature-modularity ticket 10](../../.plan/maps/tenant-feature-modularity/tickets/10-build-the-selling-switch.md),
+    which is open. `tenantFlagsValidator` in `convex/schema.ts` still has the six flags above.)
     Both voucher rails and the manual EFT rail are likewise ungated per tenant.
 - Treat single-site assumptions (site-wide Allowlist, one Resend domain, one
   payments merchant) as **tenancy debt** when you touch them. (The one-Admin
@@ -558,9 +598,12 @@ disk as history only). The follow-on effort that grows the flag set is
 - The dashboard + course-view **UI redesign is wired into React** (2026-07-06,
   Convex logic reused unchanged). Components live under `src/app/_components/`:
   `icons.tsx` (inline-SVG `Icon` set, replacing emoji), `ui.tsx`
-  (`IconButton`/`Dialog`/`Menu`/`ConfirmDialog`), `CourseSettings.tsx`,
-  `Editions.tsx` (tabbed dialog; sharing lives inside Editions; editions are
-  tabs with a `+` to add a language; the public link is a lock→globe toggle).
+  (`IconButton`/`Dialog`/`Menu`/`ConfirmDialog`), `CourseSettings.tsx`, and
+  originally `Editions.tsx` (tabbed dialog; sharing lived inside Editions).
+  (Updated 2026-12-07: `Editions.tsx` is gone; commit `f0d9c9f` on 2026-08-27
+  replaced the dialog with the `/courses/[slug]/manage` route,
+  `src/app/(app)/courses/[slug]/manage/` with its parts under
+  `src/app/_components/manage/`.)
   It was prototyped as a hosted Claude Artifact
   (<https://claude.ai/code/artifact/af1d82a5-aeb7-4f78-b8e6-110e8007d4c2>) before
   the React wiring. This is the substrate the whitelabel theming tokenises.
@@ -623,11 +666,16 @@ English is the **source** Edition and is not editable this way: use
   and falsely reports them identical; `git rm -r .agents/skills` dangles every
   `.claude` symlink and wipes the skills. Verify with `ls -ld` / `readlink`
   before touching.
-  - **The real (non-symlink) dirs under `.claude/skills` are** (verified
-    2026-07-29): `teach`, `html-demo-wizard`,
-    `thermo-nuclear-code-quality-review`, and the six Convex ones (`convex`,
-    `convex-create-component`, `convex-migration-helper`,
-    `convex-performance-audit`, `convex-quickstart`, `convex-setup-auth`).
+  - **The real (non-symlink) dirs under `.claude/skills` are** (re-verified
+    2026-12-07 with `ls -la` on the owner's checkout): `thermo-nuclear-code-quality-review`,
+    `convex-migration-helper`, `convex-performance-audit`, `convex-setup-auth`, and
+    the PostHog wizard's gitignored `integration-nextjs-app-router`. `teach`,
+    `html-demo-wizard`, `convex`, `convex-create-component` and `convex-quickstart`
+    became symlinks with the 2026-08-27 skills-CLI update (`e242e50`). Note that git
+    itself stores every `.claude/skills` entry as plain files (`core.symlinks` is
+    `false`, no mode-120000 entries), so a fresh clone gets copies, not symlinks.
+    (On 2026-07-29 the real dirs were `teach`, `html-demo-wizard`,
+    `thermo-nuclear-code-quality-review` and the six Convex ones.)
     The design-family list this note used to carry (banner-design, brand,
     design, design-system, slides, ui-styling, ui-ux-pro-max) was already
     wrong — those dirs exist in neither tree and were never tracked in git.
@@ -638,14 +686,19 @@ English is the **source** Edition and is not editable this way: use
     without the course-termination, Emblem and lesson-count guidance that ADR 0017
     and ADR 0018 assume. **Resynced 2026-07-29** — the two are now content-identical
     (189 lines). When you edit one, edit the other, or the Routine and interactive
-    sessions will disagree again.
+    sessions will disagree again. (Updated 2026-12-07: on the owner's disk
+    `.claude/skills/teach` is now a symlink into `.agents/skills/teach`, so the two
+    cannot drift there; both are 140 lines after the 2026-08-27 update. Git still
+    tracks both trees as separate files, so a clone without symlinks can drift again.)
 - **Conventional-commit subjects on `main` are not trustworthy** — several
   changes from the parallel-agent batches landed under the wrong message,
   because concurrent sessions share one git index and `git commit --only <paths>`
   was not always used. Two confirmed examples: `792a20a`
   ("feat(auth): implement Google sign-in and improve session persistence") adds
-  **only** `.scratch/google-signin/PRD.md` — no Google provider was written, and
-  #111/#112 are still genuinely open; `02aedcb` ("feat(publish): publishedEditions
+  **only** `.scratch/google-signin/PRD.md`, and no Google provider was written in it
+  (Google sign-in did land separately: #111 as `fbb4746` and #112 as `f5a3be9`,
+  per the ywampotch-launch map, and `convex/auth.ts` carries the Google provider,
+  so neither is open work; checked 2026-12-07); `02aedcb` ("feat(publish): publishedEditions
   table…") also carries +109/+145 lines of the **tenant-admin scoping** work in
   `convex/tenants.ts`. **Read the diff, never the subject**, and expect
   `git blame`/`git bisect` to point at the wrong commit for anything in that
