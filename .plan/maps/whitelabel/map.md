@@ -47,13 +47,17 @@ cleared the six above. Sequencing them together worked; 18 and 23 remain.
 issues (07–23), per the CLAUDE.md pipeline: an agreed tenant/subdomain model, per-subdomain
 theming on a tokenised design system, per-tenant feature flags with backend enforcement, and an
 operator whitelabel dashboard. One task was carried in-map as execution: the four tenant
-subdomains live on my-course.app. Building the implementation issues (`/tdd` + `/ponytail`, one
-issue per session in dependency order) is the next work — not another `/wayfinder` session.
+subdomains live on my-course.app. The implementation issues were then built (`/tdd` +
+`/ponytail`, one issue per session in dependency order); updated 2026-12-07: all 25 tickets
+carry an `## Answer`, so none of that build is still ahead. What remains is the verification
+list at the top of this file.
 
 ## Notes
 
-- Tracker: local markdown (this directory). Blocking via `**Depends on:**` lines; a ticket is
-  claimed by adding `**Claimed:** <who/session>` under Status before working it.
+- Tracker: local markdown (this directory), in the chartr format of
+  `docs/agents/issue-tracker.md`. (Updated 2026-12-07: this bullet described the older
+  `**Depends on:**` / `**Claimed:**` body lines; every ticket here now carries `blocked_by`
+  frontmatter instead, and a claim is the `claimed_by` + `claimed_at` frontmatter pair.)
 - Skills per session: `/grilling` + `/domain-modeling` for grilling tickets, `/prototype` for
   prototype tickets, `/ponytail` posture throughout (four known tenants — no speculative platform).
 - **Constraints pinned by the user at charting (2026-07-15)** — treat as requirements, not open
