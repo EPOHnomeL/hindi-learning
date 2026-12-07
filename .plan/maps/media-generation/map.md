@@ -61,8 +61,10 @@ marketing demo** — each ending in an approach, lifecycle and format spec, not 
   [the demo ticket](tickets/03-scope-onboarding-and-marketing-video.md), at full reach). That
   binds anything on this map that ends in a video file, and it closes the hosting half of
   [rich-media/01](../authoring/tickets/06-video-and-audio-integration.md). It is **not yet
-  provisioned** and it is owed an ADR —
-  [ticket 04](../technical-foundation/tickets/15-adr-mux-as-the-video-rail.md).
+  provisioned** (still true on 2026-12-07: no `mux` dependency and no Mux code in the
+  tree). The ADR it was owed exists: [ADR 0033](../../../docs/adr/0033-mux-is-the-product-wide-video-rail.md),
+  written 2026-09-03 from
+  [ticket 04](../technical-foundation/tickets/15-adr-mux-as-the-video-rail.md) (updated 2026-12-07).
 - **Staleness on 03 was priced and accepted** (2026-08-07). The guided-tour-over-the-real-app
   alternative lost on a hard blocker, not on cost alone: two of the demo's nine beats are
   third-party redirects (Google OAuth, PayFast) that cannot be driven unattended, so a "real"
