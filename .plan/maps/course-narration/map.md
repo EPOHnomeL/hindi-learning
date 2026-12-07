@@ -158,6 +158,22 @@ as Progress.
   In-lesson only (leaving still stops playback), resume for the length of one
   visit in memory rather than in Progress, text highlighting ruled out. Decided
   against a prototype the owner opened, and built the same day.
+- **English moved off Kokoro, 2026-12-07** (the owner's instruction, after
+  hearing prophetic-school lesson 1 in Edge `en-US-AndrewMultilingualNeural` and
+  `en-US-AvaMultilingualNeural` against Kokoro `am_michael`). Andrew (male,
+  default) and Ava (female) replace Michael and Emma in every English course
+  (prophetic-school, growing-unto-glory, hearing-god-s-voice) and in the English
+  videos and Shorts, "for now". Free edge-tts now, the same unofficial endpoint
+  as Afrikaans, knowing the text goes to Microsoft; moving every Edge voice to
+  the paid, licensed Azure Speech service is
+  [ticket 04](tickets/04-edge-voices-to-azure-speech.md). Render:
+  `.narration/render_edge.py` (parallel, skips existing mp3s), about 9.6x real
+  time with 12 lessons in flight on 2026-12-07; one lesson alone renders slower
+  than real time. Edge ids carry no sex letter, so `NARRATION_VOICE_SEX` in
+  `convex/narrationVoices.ts` labels them. Switching the cast retires every
+  Kokoro English recording on deploy (`isCurrent`), and `saveUpload` refuses a
+  voice not in the cast, so English is silent from the deploy until the Edge
+  uploads land: push the code, then upload straight away.
 - [Replace the ElevenLabs render with uploaded Kokoro recordings, in two
   voices](tickets/02-kokoro-recordings-two-voices.md): nothing on the server
   calls a speech provider; the operator renders locally and pushes mp3s, and a
