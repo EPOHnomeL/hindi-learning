@@ -52,6 +52,10 @@ not: Lighthouse scores a Convex skeleton there, and that surface belongs to
   in `src/app`, but `(app)/courses/loading.tsx` and `share/loading.tsx` both exist. All
   three tickets are still open. Built is not resolved, and an unresolved ticket sitting
   over built code is exactly the trap CLAUDE.md's "verify the claim" section is about.
+  (Updated 2026-12-07: fixed on that map. Its 01 and 02 now record what is built and
+  what is still owed (a field reading; a human walk of a Hindi load), and its 03 to 06
+  carry Answers recording the 2026-09-09 builds. This bullet is history, not a live
+  warning.)
 - **Skills per session:** `/implement` with `/tdd` and a `/ponytail` posture. `pnpm
   typecheck` is the cheap whole-repo verification and needs no dev server. **Never
   start or stop a dev server**; the user runs their own on port 3000.

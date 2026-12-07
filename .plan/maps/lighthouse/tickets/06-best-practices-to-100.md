@@ -19,7 +19,10 @@ suggests will show up, read on 2026-09-21:
   the founder portrait. `dropFramelessNetworkRejection` exists in
   `src/lib/posthogBeforeSend.ts` specifically because frameless unhandled network
   rejections "recur on every flaky connection", which says such rejections are real and
-  routine. Suppressing them in error tracking does not stop Lighthouse seeing them in
+  routine. (Updated 2026-12-07: that quote is from the comment at the `before_send`
+  wiring in `src/app/PostHogClient.tsx`, not from `posthogBeforeSend.ts`, whose own
+  comment names the causes: an aborted fetch on lesson navigation and a service worker
+  `Response.error()`.) Suppressing them in error tracking does not stop Lighthouse seeing them in
   the console.
 - **The CSP audit.** `src/app/layout.tsx` emits two inline `script
   dangerouslySetInnerHTML` blocks and one inline `style id="tenant-theme"`. The inline
