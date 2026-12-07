@@ -255,7 +255,8 @@ this section is the current state.
     the Convex client (1.41.0) schedules that with a bare `void`, so a network blip
     at refresh time escaped as an unhandled rejection. `src/lib/authTokenRetry.ts`
     wraps the fetcher via a `ConvexReactClient` subclass in
-    `ConvexClientProvider.tsx`: three retries, then a clean `null`, reported as a
+    `ConvexClientProvider.tsx`: five retries over ~31s, each held while the browser
+    is offline (three over 7s until `384cd03`, 2026-12-02), then a clean `null`, reported as a
     handled exception tagged `auth_token_refresh_failed`. The service-worker fetch
     guard (`c2049dd`) and the frameless `before_send` filter (PR #122) were both
     correct fixes for *other* shapes and stay.
@@ -278,9 +279,29 @@ this section is the current state.
     tab left open across a deploy keeps old code, and that case is too rare to
     justify a version-poll or forced-reload mechanism. Do not add a second retry
     on top of `authTokenRetry.ts` for it.
-  - **Source maps on PostHog do not cover every deploy.** The frames above reported
-    "Could not find sourcemap" for chunks live on 2026-09-15, so when a stack is
-    unreadable, `curl` the chunk and read the column before assuming a library.
+  - **The 2026-12-02 offline hold is confirmed working** (verified 2026-12-07
+    against PostHog). Every `AuthTokenRefreshFailed` on record says "after 4
+    attempt(s)", the pre-`384cd03` count; the current code gives up after 6, and
+    no such event has arrived since 2026-12-02 08:24Z. Both issues were resolved
+    in PostHog that day. A 6-attempt event means the hold itself is failing.
+  - **No source maps reach PostHog at all** (verified 2026-12-07, superseding the
+    earlier "do not cover every deploy"). All 12 symbol sets in project 264778 are
+    `NoSourcemap` stubs with no uploaded file, and the 2026-12-07 production build
+    log shows no upload step, so `POSTHOG_API_KEY` / `POSTHOG_PROJECT_ID` are
+    almost certainly unset in Vercel (the agent's Vercel token cannot list env vars,
+    so this is inferred). pnpm's "Ignored build scripts: @posthog/cli" warning is
+    harmless: the CLI downloads its binary on first run. Until the vars are set,
+    when a stack is unreadable, `curl` the chunk and read the column before
+    assuming a library.
+  - **ChunkLoadError reports are mostly recoveries** (verified 2026-12-07, 14
+    events 2026-11-10 to 2026-12-04). Most carry `auto_reloaded: true` and the
+    visitor's later pageviews show the reload worked. Two shapes stayed dead: a tab
+    whose one-per-life reload was already spent met a later deploy (fixed
+    2026-12-07, the claim now expires after five minutes, `src/lib/chunk-error.ts`),
+    and a document from an older deploy asking for a chunk Vercel no longer serves
+    (webpack's `missing:` variant). The second is what Vercel Skew Protection
+    exists for; whether it is on could not be read through the Vercel MCP on
+    2026-12-07 (Settings → Advanced in the dashboard says).
 - **A retention or conversion drop in a weekly cohort is usually a share-link
   broadcast, not a regression.** Twice in September 2026 (interaction conversion,
   2026-09-16; Week 1 pageview retention, 2026-09-18) the scout flagged a drop and
