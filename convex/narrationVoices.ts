@@ -20,10 +20,13 @@
 // reader hides the picker for a one-voice cast). Afrikaans chosen by the owner on
 // 2026-12-03 after hearing it in the Afrikaans ad: Microsoft Edge's neural
 // af-ZA-WillemNeural (male), the first voice that is not Kokoro, which has no
-// Afrikaans. Its id is Edge's own, rendered by edge-tts (`read_aloud.py`). A language with no entry is not
-// narrated. The FIRST entry is what a learner hears before they have picked.
+// Afrikaans. Its id is Edge's own, rendered by edge-tts (`read_aloud.py`).
+// English moved off Kokoro on 2026-12-07 (the owner's instruction, after hearing
+// prophetic-school lesson 1 in both): Edge's en-US-AndrewMultilingualNeural (male)
+// and en-US-AvaMultilingualNeural (female) replace am_michael and bf_emma, rendered
+// by `.narration/render_edge.py`. A language with no entry is not narrated. The FIRST entry is what a learner hears before they have picked.
 export const NARRATION_VOICES_BY_LANG: Readonly<Record<string, readonly string[]>> = {
-  en: ["am_michael", "bf_emma"],
+  en: ["en-US-AndrewMultilingualNeural", "en-US-AvaMultilingualNeural"],
   hi: ["hm_omega", "hf_alpha"],
   es: ["em_alex", "em_santa"],
   fr: ["ff_siwis"],
@@ -33,13 +36,21 @@ export const NARRATION_VOICES_BY_LANG: Readonly<Record<string, readonly string[]
 // A cast whose voices differ by accent, not sex, is labelled by region. The value
 // is the reader's message key (messages/*.json, namespace Artifact). A voice not
 // listed here is labelled male or female from its Kokoro id.
+// An Edge id does not carry the voice's sex the way a Kokoro id does, so each Edge
+// voice in a cast says it here (from `edge-tts --list-voices`).
+export const NARRATION_VOICE_SEX: Readonly<Record<string, "m" | "f">> = {
+  "en-US-AndrewMultilingualNeural": "m",
+  "en-US-AvaMultilingualNeural": "f",
+  "af-ZA-WillemNeural": "m",
+};
+
 export const NARRATION_VOICE_REGION: Readonly<Record<string, "narrationVoiceLatinAmerica" | "narrationVoiceSpain">> = {
   em_alex: "narrationVoiceLatinAmerica",
   em_santa: "narrationVoiceSpain",
 };
 
 // The source (English) Edition's voices, which every caller used before Hindi.
-export const NARRATION_VOICES = ["am_michael", "bf_emma"] as const;
+export const NARRATION_VOICES = ["en-US-AndrewMultilingualNeural", "en-US-AvaMultilingualNeural"] as const;
 
 export function narrationVoices(lang: string): readonly string[] {
   return NARRATION_VOICES_BY_LANG[lang] ?? [];

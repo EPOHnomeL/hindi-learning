@@ -91,7 +91,7 @@ async function seedRecording(
       lessonKey,
       lang: "en",
       voiceId,
-      modelId: over.modelId ?? NARRATION_MODEL,
+      modelId: over.modelId ?? narrationModel(voiceId),
       sampleChars: over.sampleChars ?? 0,
       sourceStorageId,
       storageId,
@@ -368,7 +368,7 @@ test("an upload becomes a recording a learner can play", async () => {
   expect(await upload(t, { sourceStorageId: await bodyOf(t, topicId, "l1"), storageId })).toEqual({ ok: true });
   expect(await ask(asUser(t, owner))).toMatchObject({ eligible: true, voice: MICHAEL, voices: [MICHAEL] });
   const row = await t.run((ctx) => ctx.db.query("lessonAudio").first());
-  expect(row).toMatchObject({ lang: "en", voiceId: MICHAEL, modelId: NARRATION_MODEL, sampleChars: 0, chars: 1234, storageId });
+  expect(row).toMatchObject({ lang: "en", voiceId: MICHAEL, modelId: narrationModel(MICHAEL), sampleChars: 0, chars: 1234, storageId });
 });
 
 test("uploading a lesson again replaces the recording and bins the old file", async () => {
@@ -778,7 +778,7 @@ test("an Afrikaans holder hears the Edge recording, which carries Edge's model, 
   const row = await t.run((ctx) => ctx.db.query("lessonAudio").first());
   expect(row).toMatchObject({ lang: "af", voiceId: WILLEM, modelId: narrationModel(WILLEM) });
   expect(narrationModel(WILLEM)).not.toBe(NARRATION_MODEL);
-  expect(narrationModel(MICHAEL)).toBe(NARRATION_MODEL);
+  expect(narrationModel("am_michael")).toBe(NARRATION_MODEL);
 });
 
 test("purgeRetired keeps the Edge and the Kokoro recordings, and retires the Edge voice under Kokoro's model", async () => {

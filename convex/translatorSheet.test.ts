@@ -4,7 +4,9 @@ import { expect, test } from "vitest";
 import { api } from "./_generated/api";
 import schema from "./schema";
 import type { Id } from "./_generated/dataModel";
-import { NARRATION_MODEL } from "./narrationVoices";
+import { NARRATION_VOICES, narrationModel } from "./narrationVoices";
+
+const [ANDREW, AVA] = NARRATION_VOICES;
 
 // The Manage route's Translators tab (translator-sheet 02): one owner-gated
 // course-wide query for the per-Edition sheet, and the mutation that stores an
@@ -38,7 +40,7 @@ const recording = (t: T, topicId: Id<"topics">, lessonKey: string, lang: string,
   t.run(async (ctx) => {
     const storageId = await ctx.storage.store(new Blob(["mp3"], { type: "audio/mpeg" }));
     await ctx.db.insert("lessonAudio", {
-      topicId, lessonKey, lang, voiceId, modelId: NARRATION_MODEL, sourceStorageId: source, storageId, sampleChars: 0, chars: 10,
+      topicId, lessonKey, lang, voiceId, modelId: narrationModel(voiceId), sourceStorageId: source, storageId, sampleChars: 0, chars: 10,
     });
   });
 
@@ -70,11 +72,11 @@ test("counts live lessons, person-edited lessons, and fresh uploaded recordings 
     await ctx.db.insert("translations", { topicId, lang: "hi", kind: "reference", key: "glossary", htmlStorageId: edited, sourceHash: "h" });
   });
 
-  // English: two fresh recordings in am_michael, one STALE (made from a body the
+  // English: two fresh recordings in the first English voice, one STALE (made from a body the
   // lesson has moved on from), and one in a retired voice.
-  await recording(t, topicId, "0001", "en", "am_michael", bodies[0]);
-  await recording(t, topicId, "0002", "en", "am_michael", bodies[1]);
-  await recording(t, topicId, "0003", "en", "am_michael", bodies[0]);
+  await recording(t, topicId, "0001", "en", ANDREW, bodies[0]);
+  await recording(t, topicId, "0002", "en", ANDREW, bodies[1]);
+  await recording(t, topicId, "0003", "en", ANDREW, bodies[0]);
   await recording(t, topicId, "0001", "en", "some_pilot_voice", bodies[0]);
   // Hindi: one fresh recording of the edited lesson.
   await recording(t, topicId, "0001", "hi", "hm_omega", edited);
@@ -85,7 +87,7 @@ test("counts live lessons, person-edited lessons, and fresh uploaded recordings 
   const hi = sheet!.editions.find((e) => e.lang === "hi")!;
   expect(en.edited).toBe(3);
   expect(hi.edited).toBe(1);
-  expect(en.voices.map((v) => [v.voiceId, v.uploaded])).toEqual([["am_michael", 2], ["bf_emma", 0]]);
+  expect(en.voices.map((v) => [v.voiceId, v.uploaded])).toEqual([[ANDREW, 2], [AVA, 0]]);
   expect(en.voices[0]!.sampleUrl).toEqual(expect.any(String));
   expect(en.voices[1]!.sampleUrl).toBeNull();
   expect(hi.voices.map((v) => [v.voiceId, v.uploaded])).toEqual([["hm_omega", 1], ["hf_alpha", 0]]);

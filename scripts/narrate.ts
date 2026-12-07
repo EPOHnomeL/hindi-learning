@@ -41,6 +41,15 @@
 //   <read-aloud>\.venv-edge\Scripts\python.exe <read-aloud>\read_aloud.py ^
 //     .narration\prophetic-school.af\text ^
 //     --out .narration\prophetic-school.af\audio\af-ZA-WillemNeural --voice af-ZA-WillemNeural
+//
+// English is Edge too since 2026-12-07 (en-US-AndrewMultilingualNeural,
+// en-US-AvaMultilingualNeural), rendered by `.narration/render_edge.py`, which
+// splits each lesson at paragraphs and renders the pieces in parallel (Edge cuts
+// off whole-lesson requests):
+//
+//   python .narration\render_edge.py .narration\prophetic-school\text ^
+//     --out .narration\prophetic-school\audio\en-US-AndrewMultilingualNeural ^
+//     --voice en-US-AndrewMultilingualNeural
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

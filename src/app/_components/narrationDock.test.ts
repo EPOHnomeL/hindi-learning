@@ -223,8 +223,13 @@ describe("voiceLabel", () => {
   it("shows any other id as itself", () => {
     expect(voiceLabel("x", t)).toBe("x");
     expect(voiceLabel("custom", t)).toBe("custom");
-    // An Edge id's second letter is not a sex: "af-ZA-WillemNeural" is not female.
-    expect(voiceLabel("af-ZA-WillemNeural", t)).toBe("af-ZA-WillemNeural");
+    // An Edge id's second letter is not a sex: "en-US-SomeoneNeural" is not female.
+    expect(voiceLabel("en-US-SomeoneNeural", t)).toBe("en-US-SomeoneNeural");
+  });
+
+  it("labels an Edge voice by the sex its cast entry records", () => {
+    expect(voiceLabel("en-US-AndrewMultilingualNeural", t)).toBe("<narrationVoiceMale>");
+    expect(voiceLabel("en-US-AvaMultilingualNeural", t)).toBe("<narrationVoiceFemale>");
   });
 });
 

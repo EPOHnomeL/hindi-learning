@@ -8,7 +8,7 @@
 // and the dock renders in that window; `currentTime` can sit a frame past
 // `duration` at the end. Neither may reach the DOM as "NaN:NaN" or "width:101%".
 
-import { NARRATION_VOICE_REGION } from "../../../convex/narrationVoices";
+import { NARRATION_VOICE_REGION, NARRATION_VOICE_SEX } from "../../../convex/narrationVoices";
 
 // Is this a real number of seconds, or one of the placeholders an audio element
 // reports while it has nothing to say?
@@ -141,10 +141,10 @@ export function voiceLabel(
 ): string {
   const region = NARRATION_VOICE_REGION[voice];
   if (region) return t(region);
-  // Only a Kokoro id ("am_michael") carries the sex letter; an Edge id does not.
-  const kokoro = /^[a-z]([mf])_/.exec(voice);
-  if (kokoro?.[1] === "m") return t("narrationVoiceMale");
-  if (kokoro?.[1] === "f") return t("narrationVoiceFemale");
+  // A Kokoro id ("am_michael") carries the sex letter; an Edge id is looked up.
+  const sex = NARRATION_VOICE_SEX[voice] ?? /^[a-z]([mf])_/.exec(voice)?.[1];
+  if (sex === "m") return t("narrationVoiceMale");
+  if (sex === "f") return t("narrationVoiceFemale");
   return voice;
 }
 
