@@ -114,3 +114,30 @@ confirm a title, description and image, then write the `## Answer` from this not
   real unfurl, not from the emitted tags alone.
 - The three token-gated routes are still `noindex`, still `no-referrer`, and absent from
   the sitemap. Verified, not assumed.
+
+## Answer
+
+Built and verified on production 2026-12-07 (5687ffc, then 796b346). Evidence is measured,
+not inferred, for every line below.
+
+- **SEO 100 on all four URLs**, mobile and desktop, every one of 5 runs with the 01 harness
+  (`../assets/2026-12-07-05-seo/summary.md`). Before, from 01's baseline: 82 on `/`, 90 on
+  `/terms`, `/privacy` and `/refunds`. The steps: `htmlLimitedBots` puts the metadata in
+  `<head>` (e03cc70), and `joinPrompt` names its link in all six locales (d1c3e25).
+- **robots.txt and sitemap per host** (64259b5, route handlers over `src/lib/seo.ts`). The
+  sitemap lists `/`, `/terms`, `/privacy` and `/refunds` on the requesting host and nothing
+  else: every app route and `/share`, `/certificate`, `/poster` are excluded. robots.txt
+  allows everything and names that host's sitemap, so a crawler still fetches the token
+  routes and reads their `noindex`. Checked by `curl` on `www` and on `ywampotch`.
+- **Own descriptions:** each legal page has its own; `/` keeps the root one.
+- **Canonical:** the host as served. `https://www.my-course.app` (and `/terms` etc.) on www,
+  `https://ywampotch.my-course.app` on the tenant, checked by `curl`, inside `<head>`. The
+  bare domain never serves a page (Vercel 308s it to `www`), which is why c157b05 stopped
+  folding `www` onto it.
+- **Unfurl:** a real WhatsApp unfurl of `https://www.my-course.app/` shows "My Course", the
+  description and the app icon (`../assets/2026-12-07-05-seo/whatsapp-unfurl.png`, Jonathan,
+  2026-12-07). og:title and og:image follow the tenant ("YWAM Potch" and its own icon on
+  ywampotch, by `curl`; not unfurled there).
+- **Token routes unchanged:** `curl` of `/share`, `/certificate` and `/poster` with a dummy
+  token still returns `robots: noindex, nofollow` and `referrer: no-referrer`; none is in a
+  sitemap.
