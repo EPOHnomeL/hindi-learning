@@ -68,7 +68,10 @@ Dates are absolute. `[[links]]` in older notes have been resolved to sections he
 
 - **`my-course.app`** is the project's domain, registered via **Cloudflare**
   (2026-07-13). It (and `www`) are attached to the Vercel `hindi-learning`
-  project and serve the app directly; `SITE_URL` can be the apex. `SITE_URL` is
+  project. As measured on 2026-12-07, only `www` serves the app: the apex answers
+  every path with a Vercel 308 to `https://www.my-course.app`, so canonical URLs,
+  og:url and sitemaps must use `www`, never the apex. `SITE_URL` can be the apex
+  (the redirect still lands). `SITE_URL` is
   the single web-app origin for both PayFast return URLs and invite-email links —
   a tenant course's server-built links ride its own subdomain, derived as
   `<slug>.<base>` (base = `SITE_URL` host minus a leading `www`; `appUrl` in
