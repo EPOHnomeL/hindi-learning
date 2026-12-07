@@ -23,7 +23,7 @@ export function LocalePicker({ className }: { className?: string }) {
 
   return (
     <label
-      className={`inline-flex items-center gap-1.5 rounded-lg border border-line px-2 py-1 text-sm text-soft transition-colors focus-within:border-gold hover:text-accent ${className ?? ""}`}
+      className={`inline-flex items-center gap-1.5 rounded-lg border border-line px-2 py-1 text-sm text-soft transition-colors focus-within:border-gold focus-within:ring-2 focus-within:ring-gold/30 hover:text-accent ${className ?? ""}`}
     >
       <Icon name="globe" className="h-4 w-4 shrink-0" />
       <span className="sr-only">{t("language")}</span>

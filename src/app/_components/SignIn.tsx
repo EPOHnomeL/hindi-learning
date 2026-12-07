@@ -314,7 +314,7 @@ export function SignIn({ embedded = false }: { embedded?: boolean } = {}) {
           </>
           )}
           {flow !== "reset-verification" && (
-          <input name="email" type="email" placeholder={t("email")} autoComplete="email" required className="rounded-lg border border-line bg-card px-3 py-2.5 focus:border-gold focus:outline-none" />
+          <input name="email" type="email" placeholder={t("email")} autoComplete="email" required className="rounded-lg border border-line bg-card px-3 py-2.5 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30" />
           )}
           {!isReset && (
           // `current-password`, not `new-password`, even though this same field
@@ -323,7 +323,7 @@ export function SignIn({ embedded = false }: { embedded?: boolean } = {}) {
           // lets a returning visitor's password manager fill it. A browser still
           // offers to SAVE whatever a new visitor types. `minLength` mirrors the
           // provider's own rule so the browser can say so without a round-trip.
-          <input name="password" type="password" placeholder={t("password")} autoComplete="current-password" minLength={MIN_PASSWORD_LENGTH} required className="rounded-lg border border-line bg-card px-3 py-2.5 focus:border-gold focus:outline-none" />
+          <input name="password" type="password" placeholder={t("password")} autoComplete="current-password" minLength={MIN_PASSWORD_LENGTH} required className="rounded-lg border border-line bg-card px-3 py-2.5 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30" />
           )}
           {/* The door out of the lockout. Shown on the one door, because the form
               cannot know whether this visitor has a password to have forgotten;
@@ -356,7 +356,7 @@ export function SignIn({ embedded = false }: { embedded?: boolean } = {}) {
                 autoComplete="one-time-code"
                 required
                 placeholder={t("resetCode")}
-                className="rounded-lg border border-line bg-card px-3 py-2.5 tracking-[0.3em] focus:border-gold focus:outline-none"
+                className="rounded-lg border border-line bg-card px-3 py-2.5 tracking-[0.3em] focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30"
               />
               {/* `newPassword`, not `password`: it is the param name the Password
                   provider reads for the `reset-verification` flow. */}
@@ -367,7 +367,7 @@ export function SignIn({ embedded = false }: { embedded?: boolean } = {}) {
                 minLength={MIN_PASSWORD_LENGTH}
                 required
                 placeholder={t("newPassword")}
-                className="rounded-lg border border-line bg-card px-3 py-2.5 focus:border-gold focus:outline-none"
+                className="rounded-lg border border-line bg-card px-3 py-2.5 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30"
               />
             </>
           )}
