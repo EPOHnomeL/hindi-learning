@@ -34,9 +34,11 @@ not the feature.
   charter earlier the same day (an edge from ticket 14) was wrong on inspection: 14 is
   resolved and shipped, so its `blocked_by` gates nothing.
 
-- **Tracker:** local markdown (this directory). Blocking via `**Depends on:**` lines listing the
-  ticket numbers that must close first; a ticket is **claimed** by adding `**Claimed:** <who/session>`
-  under its Status before working it. Refer to tickets by **name**, not bare number.
+- **Tracker:** local markdown (this directory), in the chartr format of
+  `docs/agents/issue-tracker.md`. Refer to tickets by **name**, not bare number. (Updated
+  2026-12-07: this bullet described the older `**Depends on:**` / `**Claimed:**` body lines;
+  all 16 tickets here now carry `blocked_by` frontmatter, and a claim is the `claimed_by` +
+  `claimed_at` frontmatter pair.)
 - **Skills per session:** `/grilling` + `/domain-modeling` for the grilling tickets, `/prototype`
   for the catalogue ticket, `/ponytail` posture throughout (four known tenants — no speculative
   platform), `convex:convex-expert` to sanity-check any `convex/` data-model shape. `/tdd` is for the
@@ -193,7 +195,9 @@ not the feature.
 <!-- in-scope fog, too dim to ticket sharply yet -->
 
 - **Full app-UI (chrome) translation** ("the entire app translation going forward") — localizing the
-  interface itself (buttons, menus, nav, the reader frame). No i18n exists in the app today (English-only).
+  interface itself (buttons, menus, nav, the reader frame). No i18n existed in the app on 2026-07-18
+  (English-only); updated 2026-12-07: chrome i18n has since shipped, with six message catalogues
+  under `messages/` (`af`, `en`, `es`, `fr`, `hi`, `ur`).
   Large and only loosely coupled to publishing — **its own wayfinder effort/map**, not this one (user
   decision 2026-07-18, the three-way language split). **PROMOTED 2026-07-19:** resolving
   [ticket 07](tickets/07-language-scoped-access.md) surfaced that the *content-language* half was obsolete
