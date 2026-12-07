@@ -11,7 +11,10 @@ A **locked architecture + a build-ready spec** for **learner-facing** chrome i18
 **English (source) + Afrikaans, Spanish, French, Hindi** — every open decision (i18n layer,
 where the app-language setting lives, catalogue generation/storage, string extraction, catalogue
 surface) closed and captured, so an implementer can build without any wayfinding left to do.
-Shipping the code is the *next* effort, not this map.
+Shipping the code is the *next* effort, not this map. (Updated 2026-12-07: that code has shipped.
+`next-intl` is a dependency, the `userPrefs` table exists, the non-English catalogues and the
+parity gate landed 2026-07-20 in `b2a4887`, and `messages/` now holds six catalogues, Urdu
+included.)
 
 ## Notes
 
