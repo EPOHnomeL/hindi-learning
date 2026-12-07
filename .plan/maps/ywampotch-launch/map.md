@@ -48,7 +48,7 @@ history on a repo that now handles real money.
 | 08 | Fix the four known stale facts | [08](tickets/08-fix-known-stale-docs-and-tracker.md) | answered — four of five already fixed |
 | 09 | Shoprite-Send checkout — method chooser + step rail | [09](tickets/09-shoprite-send-checkout-method-chooser.md) | built `27ba5bd` |
 | 10 | Research — non-ZAR charging + buyer geo | [10](tickets/10-research-non-zar-charging-and-geo.md) | answered |
-| 11 | Regional pricing mechanism ($10/€10/R100) | [11](tickets/11-regional-pricing-mechanism.md) | answered — decided, **not built** |
+| 11 | Regional pricing mechanism ($10/€10/R100) | [11](tickets/11-regional-pricing-mechanism.md) | answered: decided here; built as 20 and 21 |
 | 12 | Checkout as a page — route + step model | [12](tickets/12-checkout-page-route-and-step-model.md) | answered |
 | 13 | Move the purchase out of `BuyDialog` onto the page | [13](tickets/13-move-purchase-out-of-buydialog.md) | built `f971945`, walked on prod (18) |
 | 14 | Phone-first pass — locked card and `SignIn` | [14](tickets/14-phone-first-pass-locked-card-and-signin.md) | built, walked on prod (18) |
@@ -99,6 +99,11 @@ rather than duplicating them locally and creating two sources of truth.
 plus `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET`, set **separately on dev and prod**.
 It also needs an acceptance criterion that post-dates the issue — see
 [spec § 1.2](spec.md), the ADR 0025 host-preservation check.
+
+(Updated 2026-12-07: both paragraphs above are history. #111 and #112 are built, as the
+table says (`fbb4746`, `f5a3be9`, both 2026-07-29), `convex/auth.ts` carries the Google
+provider, and GitHub issues were retired as a tracker on 2026-07-30, so nothing here is
+waiting on GitHub or on that build.)
 
 ## Decisions so far
 
@@ -285,7 +290,8 @@ and the operator has chosen its shape (a purchase variant of the Welcome panel).
   functional. The prod walk itself is the operator's and is split out as ticket
   18, The operator's prod walk — named in prose, not linked, because a
   `tickets/NN` link in a Decisions-so-far bullet reads to the parser as an entry
-  for that ticket, and 18 is open. It is linked from the Build order table above.
+  for that ticket, and 18 was open when this was written (it resolved 2026-09-01;
+  updated 2026-12-07). It is linked from the Build order table above.
 
 - [Regional pricing mechanism ($10/€10/R100)](./tickets/11-regional-pricing-mechanism.md) —
   **the $10 is price discrimination, not a translation**: R100 ≈ $5.50, so "$10 for
@@ -314,7 +320,8 @@ and the operator has chosen its shape (a purchase variant of the Welcome panel).
   the two would have contradicted. The freeze invariant needs **no new mechanism**:
   both rails already freeze from `editionPrice()`, so only the number reaching that
   insert changes, and the server computes it from the `country` argument — the client
-  never sends an amount. **Decided, NOT built**; the build is tickets 20 and 21.
+  never sends an amount. **Decided, NOT built**; the build is tickets 20 and 21
+  (both built since: `35eb877` and `dc9db73`, 2026-08-06; updated 2026-12-07).
 
 - [Build regional pricing — backend + geo](./tickets/20-regional-pricing-backend.md) —
   built `35eb877`, and **it is far smaller than 11 implied**: two pure functions
