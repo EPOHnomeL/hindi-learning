@@ -1141,7 +1141,7 @@ html[data-theme="dark"] .cert-card--showcase {
 
 /* Landing page motion (landing-page/01) — all CSS, no dependency. `.land-rise`
    is the hero entrance, staggered per element via --d; `.land-reveal` is a
-   scroll-driven fade+rise for sections further down, defined only inside
+   scroll-driven rise for sections further down, defined only inside
    @supports so browsers without animation-timeline just show the content.
    Both are suppressed under prefers-reduced-motion. */
 @keyframes land-rise {
@@ -1158,11 +1158,24 @@ html[data-theme="dark"] .cert-card--showcase {
   animation: land-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
   animation-delay: var(--d, 0ms);
 }
+/* The scroll reveal rises without fading (lighthouse/04, 2026-12-07). A view()
+   timeline holds anything just below the fold at its starting frame for as long
+   as nobody scrolls, so a fade left that text at near-zero opacity: Lighthouse
+   failed color-contrast on it at 1.05:1, and a reader who stops scrolling sees the
+   same ghost. Transform alone keeps the motion and the text at full contrast. */
+@keyframes land-reveal {
+  from {
+    transform: translateY(16px);
+  }
+  to {
+    transform: none;
+  }
+}
 @supports (animation-timeline: view()) {
   .land-reveal,
   .land-reveal-mid,
   .land-reveal-late {
-    animation: land-rise linear both;
+    animation: land-reveal linear both;
     animation-timeline: view();
   }
   .land-reveal {
