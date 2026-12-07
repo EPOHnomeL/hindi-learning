@@ -13,6 +13,8 @@ import { UsersTab } from "./UsersTab";
 import { Icon, type IconName } from "../icons";
 import { useMutationRun } from "../mutationRun";
 import { useExit } from "../ui";
+import { headerState } from "./publishDerive";
+import { PublishSheet } from "./PublishSheet";
 import { EditionBadges, EmptyPanel, Sheet, type Edition } from "./shared";
 import { AddLanguagePanel, SharingTab } from "./SharingTab";
 
@@ -35,7 +37,11 @@ type Tab = (typeof TABS)[number];
 // in twenty scripts is unreadable to them.
 export function ManageShell({ slug }: { slug: string }) {
   const t = useTranslations("Editions");
+  const tp = useTranslations("Publish");
   const data = useQuery(api.translate.editions, { topicSlug: slug });
+  // For the header's Live chip (a priced Edition counts as live). Convex dedupes
+  // it with SharingTab's and PublishSheet's copies.
+  const pricing = useQuery(api.market.editionPricing, { topicSlug: slug });
   const router = useRouter();
   const pathname = usePathname();
   const search = useSearchParams();
@@ -60,7 +66,7 @@ export function ManageShell({ slug }: { slug: string }) {
   };
   const setTab = (key: Tab) => navigate({ tab: key });
   const setLang = (code: string, mode: "push" | "replace" = "push") => navigate({ edition: code }, mode);
-  const [sheet, setSheet] = useState<null | "editions" | "add">(null);
+  const [sheet, setSheet] = useState<null | "editions" | "add" | "publish">(null);
   // A language we just kicked off translating, held until it appears in the
   // reactive query, then its edition opens (so the owner sees it start).
   const [pending, setPending] = useState<string | null>(null);
@@ -78,6 +84,19 @@ export function ManageShell({ slug }: { slug: string }) {
     setToastShown(true);
     toastTimer.current = setTimeout(() => setToastShown(false), 2200);
   };
+
+  // A successful publish, Take offline or "Open Sharing" unmounts the open
+  // <dialog> without close(), which skips the browser's focus restore and drops
+  // focus on <body>. Put it back on the header button that opened the sheet. The
+  // X and Esc paths already restored it, so they are left alone.
+  const publishButton = useRef<HTMLButtonElement>(null);
+  const prevSheet = useRef(sheet);
+  useEffect(() => {
+    if (prevSheet.current === "publish" && sheet === null && document.activeElement === document.body) {
+      publishButton.current?.focus();
+    }
+    prevSheet.current = sheet;
+  }, [sheet]);
 
   const editions = data?.editions ?? [];
 
@@ -99,6 +118,9 @@ export function ManageShell({ slug }: { slug: string }) {
   }, [editions, lang, pending]);
 
   const active = editions.find((e) => e.lang === lang) ?? null;
+  const live =
+    active !== null &&
+    headerState(active.published, active.publicToken, pricing?.some((p) => p.lang === active.lang) ?? false) === "live";
 
   const tabs: { key: Tab; icon: IconName; label: string }[] = [
     { key: "sharing", icon: "globe", label: t("tabSharing") },
@@ -135,6 +157,23 @@ export function ManageShell({ slug }: { slug: string }) {
               <span className="min-w-0 truncate">{active.name}</span>
               <EditionBadges edition={active} />
               <Icon name="chevron" className="h-3.5 w-3.5 shrink-0 text-soft" />
+            </button>
+          )}
+          {/* The guided Publish door (ADR 0038), on every tab. `editions` is
+              null for anyone but the owner, so only the owner sees it. */}
+          {data && active && (
+            <button
+              ref={publishButton}
+              type="button"
+              aria-haspopup="dialog"
+              aria-label={live ? tp("headerAriaLive") : tp("headerAriaDraft")}
+              onClick={() => setSheet("publish")}
+              className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg px-3 text-[0.78rem] font-medium transition-colors ${
+                live ? "border border-line bg-card text-ink hover:bg-hi" : "bg-accent text-white hover:bg-accent/90"
+              }`}
+            >
+              {live && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-good-b" aria-hidden />}
+              {live ? tp("headerLive") : tp("headerPublish")}
             </button>
           )}
         </div>
@@ -210,6 +249,24 @@ export function ManageShell({ slug }: { slug: string }) {
             }}
           />
         </Sheet>
+      )}
+      {sheet === "publish" && data && active && (
+        // Keyed per Edition: the flow seeds its plan once, so if `active` changes
+        // under an open sheet (the Edition is removed, a pending add lands, Back
+        // or Forward moves `?edition=`) it starts again from that Edition's facts.
+        <PublishSheet
+          key={active.lang}
+          topicSlug={slug}
+          data={data}
+          edition={active}
+          editionCount={editions.length}
+          notify={notify}
+          onClose={() => setSheet(null)}
+          onGoToSharing={() => {
+            setSheet(null);
+            setTab("sharing");
+          }}
+        />
       )}
 
       {toast && toastExit.mounted && (
