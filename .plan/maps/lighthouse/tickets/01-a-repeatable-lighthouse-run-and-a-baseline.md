@@ -1,6 +1,8 @@
 ---
 type: task
 blocked_by: []
+claimed_by: claude-lighthouse-01
+claimed_at: 2026-12-07T09:30:14+02:00
 ---
 # A repeatable Lighthouse run, and the baseline every other ticket is measured against
 
