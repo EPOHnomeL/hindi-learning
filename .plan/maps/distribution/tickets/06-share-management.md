@@ -9,6 +9,23 @@ blocked_by: []
 
 **Where it stands:** partial — pending-shares + idempotent multi-Viewer shareTopic shipped; listShares, unshareTopic, revoke/recipient-list UI, self-share refusal, and topic-delete cascade are NOT built
 
+**(Updated 2026-12-07, verified by reading the code.)** The line above is two steps stale. Only
+**self-share refusal** is still unbuilt:
+
+- **Roster and revoke ship** as `shares.listEditionAccess` and `shares.revokeShare`, now rendered
+  in the Manage route's Users tab (`src/app/_components/manage/UsersTab.tsx`), not
+  `Editions.tsx` as the 2026-07-10 comment says.
+- **The delete half is done, by refusal rather than cascade.** `deleteTopic`
+  (`convex/content/authoring.ts`, `c76931c`, 2026-09-21, the build of
+  [authoring/03](../../authoring/tickets/03-delete-button-for-courses.md)) counts accepted
+  `shares` in `courseHolders` and refuses with `courseHasHolders` while any exist, and deletes the
+  course's `pendingShares` rows itself. So no Viewer reference can dangle: the owner revokes first,
+  then deletes. `convex/course-delete.test.ts` ("deleteTopic refuses for a certificate, a share, or
+  a live listing") covers it.
+- **Self-share is still accepted.** `shareTopic` (`convex/shares.ts:95`) normalises the address
+  and looks it up, but never compares it with the owner's own email, and no client check exists
+  either. That guard, with its Convex-seam test, is the whole remaining scope.
+
 Vocabulary: [`CONTEXT.md`](../../../../CONTEXT.md) (**Share**, **Viewer**). Spec: `../PRD.md`.
 
 ## Want
@@ -59,6 +76,10 @@ share to the owner's own email, and the topic-delete share cascade is either bui
 alongside a topic-delete mutation or explicitly parked until
 [Delete button for courses](../../authoring/tickets/03-delete-button-for-courses.md) lands
 one. Both covered by Convex-seam tests.
+
+(Updated 2026-12-07: the delete-mutation half of this condition is met by `deleteTopic`'s
+refuse-while-shared guard and its test, see the update under Question. What remains is the
+self-share refusal and its test.)
 
 <!-- Migrated 2026-07-30 from GitHub issue #101 (filed 2026-07-24), when this repo retired
      its remote tracker; see docs/agents/issue-tracker.md. -->

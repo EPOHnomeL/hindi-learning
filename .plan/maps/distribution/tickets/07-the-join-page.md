@@ -39,6 +39,36 @@ The consent step comes **before** the nickname box. Consent obtained after the f
 
 ## Progress (not resolved: the browser walk is outstanding)
 
+**(Updated 2026-12-07, verified by reading the code: much of the Progress section below describes the
+page as it was on 2026-08-25, and the page changed under it within two days.)** Read this before the
+walk, or the walk will file false defects:
+
+- **Two steps, not three, and only one when the code comes on the link.** The agree/refuse consent
+  step went on 2026-08-26 (`b2e357d`): consent is now one sentence directly above the join button,
+  pinned to `convex/joinConsent.ts` by `messages/consent.test.ts`, with version and timestamp still
+  stored per Seat. `JoinPanel.tsx` has `type Step = "code" | "identity"`, and a linked code starts on
+  `identity`.
+- **The link param is `?voucher=`, not `?code=`** (`dbc2351`, 2026-08-27), and it is read on the
+  server in `src/app/join/page.tsx`, not after mount. `convexAuthNextjsMiddleware` eats `?code=`.
+- **No PIN, no new/returning toggle, no field hints** (`c6806c4` and `238c0b1`, 2026-08-27, "by the
+  owner's explicit call"). The identity step is one box, the member's name and surname
+  (`autoComplete="name"`): the server signs a known name back into its seat and takes a new seat for an
+  unknown one (`convex/accessCodeAuth.ts`). So the two "compliance sentences" in the Question and
+  the nickname and PIN bullets of Done when are **superseded by the owner's decision, not unbuilt**;
+  the reasoning is in the `JoinPanel.tsx` header comment and the consent record was re-versioned.
+- **Four refusal tags render now, not seven.** `messageFor` maps `access/code-unknown`,
+  `code-stopped`, `code-full` and `consent-required` to translated sentences; the PIN tags went with
+  the PIN and anything else falls through to a generic translated line, never a raw tag.
+- Still true: outside `(app)` on every host, success lands in the Edition via `AlreadyIn` reading
+  `accessCodes.mySeat`, and a signed-in ordinary account is told so. New since: a join arms the install
+  sheet for the course screen (`armInstallPrompt`, `784e0c2`, 2026-08-25), and a Seat can adopt an
+  email and password from `SeatSettings.tsx` (`1bad611`, 2026-08-25).
+
+What the walk should now check: a linked code going straight to the name box, a typed code, a return on
+a fresh profile by typing the same name, each of the four refusals on screen, and landing in the
+Edition. `1bad611`'s commit message says the operator asked for Seat adoption "after walking the
+rail", so somebody has used it, but no walk against this checklist is recorded anywhere in `.plan/`.
+
 **Built, typechecked, and it compiles as a real route** (`next build` lists
 `/join  6.03 kB  152 kB First Load JS`). **Not walked in a browser**, which is a Done-when condition,
 so this ticket stays open. Nothing was listening on port 3000 in this session and this repo's rule is

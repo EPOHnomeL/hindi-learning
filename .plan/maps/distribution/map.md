@@ -42,7 +42,10 @@ pass. What a course *contains* is `authoring`; whether a tenant may sell at all 
   anonymous provider so guest redemption does not exist (05 is real), and `shareTopic`
   (`convex/shares.ts:79`) still has **no guard against sharing to the owner's own
   email** (06 is real). Re-check before acting; the marketplace tickets that came here
-  were written up to three weeks ago.
+  were written up to three weeks ago. (Re-checked 2026-12-07: all three still hold.
+  `shareTopic` is now at `convex/shares.ts:95`. `convex/auth.ts` still has no Anonymous
+  provider, but it does now carry an email-less Seat branch and a guarded Seat adoption
+  branch for the Access Code rail, which ticket 05 should read first.)
 - **Ticket 07 is code-built and holds open for a walk.** `/join` exists
   (`src/app/join/page.tsx` plus `JoinPanel.tsx`), outside the `(app)` group and on every
   host with no tenant flag. Its own `## Progress` section says why it is still open: the
@@ -50,8 +53,12 @@ pass. What a course *contains* is `authoring`; whether a tenant may sell at all 
   unbuilt**, and a session that reads the checklist without the Progress section will
   file false defects: the separate agree/refuse consent step went on 2026-08-26 (consent
   is now the act of submitting, and the page is two steps, not three), and a code that
-  arrives on the link skips the code step entirely. The new/returning toggle is real and
-  deliberate; see that ticket's own reasoning.
+  arrives on the link skips the code step entirely. ~~The new/returning toggle is real and
+  deliberate; see that ticket's own reasoning.~~ (Corrected 2026-12-07: the toggle and
+  the PIN both went on 2026-08-27 in `238c0b1`, before this note was written. The
+  identity step is one box, the member's name, and the server signs a known name back
+  into its seat or takes a new seat for an unknown one. The nickname and PIN hints in
+  07's Done when are superseded with them. See 07's dated update.)
 - **The URL param is `voucher` and can never be `code`.** `convexAuthNextjsMiddleware`
   claims `?code=` on any HTML GET as an OAuth exchange and strips it. Recorded here
   because it cost that ticket two failed client-side attempts, and because anything else
@@ -60,11 +67,16 @@ pass. What a course *contains* is `authoring`; whether a tenant may sell at all 
   when demands real numbers rather than a guess. Those numbers are
   [technical-foundation/12](../technical-foundation/tickets/12-cost-instrumentation.md)
   (tokens per Routine run). The edge is cross-map, so it is prose here and not a
-  `blocked_by`, but do not open 01 before 12 has run.
-- **06's cascade half waits on a delete mutation.** The share cascade cannot be built
-  until a course can be deleted, which is
-  [authoring/03](../authoring/tickets/03-delete-button-for-courses.md). The self-share
-  guard is independent and ships now.
+  `blocked_by`, but do not open 01 before 12 has run. (Updated 2026-12-07: 12 has run.
+  It was resolved 2026-09-04 (`29a86af`): `generationRuns` now records
+  `inputTokens`/`outputTokens`/`model` and `routine.tokenUsageByTopic` sums them. Only
+  OpenRouter runs report real numbers; claude.ai Routine runs record none and land in
+  `runsWithoutUsage`, so 01 still has to reckon with mostly-unmeasured Claude authoring.)
+- ~~**06's cascade half waits on a delete mutation.**~~ (Updated 2026-12-07: it no longer
+  waits. `deleteTopic` shipped 2026-09-21 in `c76931c`
+  ([authoring/03](../authoring/tickets/03-delete-button-for-courses.md)) and refuses to
+  delete while any Share exists, deleting the course's `pendingShares` itself, so no
+  Viewer reference can dangle. Only the self-share guard is left on 06.)
 
 ## Where the tickets came from
 
@@ -114,6 +126,10 @@ cross-map, prose not edges:
   technical-foundation/14 (supersede ADR 0016)    ->  03's accuracy
 ```
 
+(Updated 2026-12-07: the first two cross-map constraints have cleared.
+technical-foundation/12 was resolved 2026-09-04 and authoring/03 shipped `deleteTopic`
+on 2026-09-21; see Notes. technical-foundation/14 is still open.)
+
 - **12 to 01** is the strongest of the three: 01's own Done when says the fork must
   close "against real cost-instrumentation numbers rather than blind".
 - **14 to 03**: 03 was already restated once on 2026-08-18 because both halves of its
@@ -155,6 +171,11 @@ _(none yet: chartered 2026-09-01.)_
   worktree at `hindi-learning-paid-marketplace` on `feat/paid-marketplace`, and the
   repo's convention is to commit straight to `main`. Deliberately floating: this is an
   operator's call about revenue risk, not a question any ticket here sharpens.
+  (Updated 2026-12-07: overtaken by events. The paid rail has been on `main` and live
+  since before 2026-08-18 (see 03), the `hindi-learning-paid-marketplace` worktree no
+  longer exists, and `feat/paid-marketplace` carries a single commit not on `main`
+  (`9776aec`, 2026-07-16). Nothing is left to float here; a charting session can drop
+  this patch.)
 
 ## Out of scope
 

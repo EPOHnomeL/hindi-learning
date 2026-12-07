@@ -75,6 +75,16 @@ The 2026-07-10 and 2026-07-12 comments below are both superseded. Re-verified on
   Prophetic School. The *default* host's `Landing.tsx` deliberately does not — its comment says
   there is "nothing to sell" there — so the shared-block-vs-per-tenant question in the folded
   context below is now half-answered by what shipped, and should be read as such.
+  (Corrected 2026-12-07: the "nothing to sell" comment in `Landing.tsx` is about
+  spoorpet.com, the brief the page was restructured against, whose form sits above the fold
+  "because it has nothing to sell"; it said the same on `bf04257`. It is not a statement
+  that the default host has nothing to sell. The fact underneath stands: `Landing.tsx`
+  still has no pricing or marketplace section, re-checked 2026-12-07 after its 2026-09-18
+  refresh, and `YwamPotch.tsx` still carries "Get Prophetic School".)
+
+(Updated 2026-12-07: "ticket 09" below is this ticket's pre-2026-09-01 numbering for
+[technical-foundation/14](../../technical-foundation/tickets/14-adr-superseding-0016-payfast-merchant-model.md),
+Supersede ADR 0016, which is still open.)
 
 **Practical consequence:** this ticket should not be worked before ticket 09 settles the money
 model, or the copy will be written against an ADR that is about to be superseded. That is a

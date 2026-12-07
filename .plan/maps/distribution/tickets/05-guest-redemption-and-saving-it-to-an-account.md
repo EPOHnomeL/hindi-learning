@@ -55,6 +55,28 @@ whether `ctx.auth` is populated inside `createOrUpdateUser` during a `signIn` ca
 already-authenticated client is exactly the kind of thing that is cheaper to observe than to reason
 about.
 
+**(Updated 2026-12-07: both traps now have a precedent in the tree, from the shared Access Code
+rail, ADR 0031.)** Verified by reading the code, not by running a deployment:
+
+- **Trap 1 is solved for the Seat provider and the pattern is reusable.** `createOrUpdateUser` in
+  `convex/auth.ts` now returns early with `ctx.db.insert("users", {})` (no `email` field at all)
+  when `provider.id === ACCESS_CODE_PROVIDER_ID`, before the email lookup, and
+  `convex/accessCodes.test.ts` drives three joins to pin it. There is still **no** Anonymous
+  provider and `/redeem` (`RedeemPanel.tsx`, last behaviour change 2026-08-18) still has no
+  guest path, so a guest branch would be a second clause of the same kind.
+- **Trap 2 has been answered, and it changes this ticket's Done when.** `1bad611` (2026-08-25)
+  built the guarded adoption branch this trap calls for: a signed-in, email-less row adopts a
+  fresh address on a password sign-in. It is **password only**, and the code comment and commit
+  message record why: the Google callback runs as an httpAction with no Convex identity, so
+  `getAuthUserId` is null there and there is nothing to adopt onto. So "a guest who later signs in
+  with Google keeps the same `users` row" (Done when, third bullet) is not reachable with the
+  current library; only the password half is.
+- **The ceremony complaint that started this ticket has a second, shipped answer for
+  organisation buyers:** a shared Access Code at `/join`
+  ([07](07-the-join-page.md)) takes a name and no email, and a Seat can later adopt an email and
+  password in `SeatSettings.tsx`. Whether single-use voucher redemption still needs a guest path
+  of its own is a decision for the operator, not something this note settles.
+
 ## Done when
 
 - `/redeem` offers "Continue as guest" beside the account options, and a code redeems onto that

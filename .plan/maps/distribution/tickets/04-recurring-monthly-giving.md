@@ -9,7 +9,7 @@ blocked_by: []
 
 ## Question
 
-[Donation functionality](03-donation-link-and-prompt.md) shipped **one-off donations
+[Donation functionality](../../marketplace/tickets/03-donation-link-and-prompt.md) shipped **one-off donations
 only**, and deferred recurring here on purpose. Monthly giving is the backbone of
 mission funding, so this is expected to come back — but it forces answers the
 one-off rail never had to give.

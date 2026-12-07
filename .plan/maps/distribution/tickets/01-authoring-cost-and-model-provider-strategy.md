@@ -56,12 +56,28 @@ and it should be answered together.
 - **Cost instrumentation** (ROADMAP Phase 0, item 6): capture real tokens-per-lesson
   per authoring run. This turns the costing *formula* into a real per-course number
   and is the data the funding decision waits on.
+- (Updated 2026-12-07: this prerequisite is built.
+  [technical-foundation/12](../../technical-foundation/tickets/12-cost-instrumentation.md)
+  was resolved 2026-09-04 (`29a86af`): `generationRuns` gains optional `inputTokens`,
+  `outputTokens` and `model`, and the sys-admin query `routine.tokenUsageByTopic` sums
+  them per Topic on the admin Generation tab. The catch for this decision: only
+  OpenRouter runs (`convex/openrouter.ts` `authorTopic`) report real numbers. The
+  claude.ai Routine cannot report its own tokens, so every Claude run lands in
+  `runsWithoutUsage` and reads as unmeasured, not free. Read the sums as floors.)
 
 ## Notes
 
 - This does **not** block the paygate spine (Stripe Connect wiring, the Entitlement
   model, the "Can Sell" grant, checkout). Those can ship while funding is monitored,
   because the funding choice affects *economics*, not the *access mechanics*.
+- (Updated 2026-12-07: the paygate spine shipped on PayFast with the platform as
+  merchant, plus a manual EFT rail (ADR 0026), not on Stripe Connect; there is no
+  `convex/stripe.ts`. So "Connect application fee" and "Sellers are independent
+  merchants" in the fork above describe ADR 0016, which no longer matches the rail.
+  Superseding it is
+  [technical-foundation/14](../../technical-foundation/tickets/14-adr-superseding-0016-payfast-merchant-model.md),
+  still open. The OpenRouter gateway named above already exists for authoring:
+  `convex/openrouterClient.ts`, since 2026-07-08.)
 
 ## Done when
 
