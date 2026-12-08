@@ -1,0 +1,59 @@
+{
+  "$comment": "The Lighthouse floor (lighthouse map, ticket 07). Every number is the achieved median of the source run, not an aspiration. Checked by scripts/lighthouse-check.mjs after every production deploy (.github/workflows/lighthouse.yml). accessibility, best-practices, seo and bytes fail the run; performance only warns.",
+  "source": "https://www.my-course.app on Vercel production 0b9af06, measured 2026-12-08T11:55:09.306Z, mobile, median of 5: .plan/maps/lighthouse/assets/2026-12-08-07-floor/summary.json",
+  "preset": "mobile",
+  "tolerance": {
+    "performancePoints": 10,
+    "bytesPercent": 2
+  },
+  "urls": {
+    "/": {
+      "categories": {
+        "performance": 67,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "bytes": {
+        "total": 549343,
+        "script": 307427
+      }
+    },
+    "/terms": {
+      "categories": {
+        "performance": 83,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "bytes": {
+        "total": 384402,
+        "script": 270964
+      }
+    },
+    "/privacy": {
+      "categories": {
+        "performance": 85,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "bytes": {
+        "total": 384683,
+        "script": 270970
+      }
+    },
+    "/refunds": {
+      "categories": {
+        "performance": 89,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "bytes": {
+        "total": 381928,
+        "script": 270962
+      }
+    }
+  }
+}

@@ -1,0 +1,60 @@
+# Holds the Lighthouse floor on production (lighthouse map, ticket 07).
+#
+# Runs after every successful Vercel Production deploy (Vercel posts a GitHub
+# deployment_status), weekly as a heartbeat, and by hand. It scores
+# https://www.my-course.app, the score of record, never the deploy's own
+# *.vercel.app URL, which sits behind Vercel SSO.
+#
+# Red means a deterministic floor broke: accessibility, best practices or SEO
+# below 100, or a URL's transfer bytes past budget. Performance is advisory (a
+# warning annotation), because it swings run to run. The job summary names the
+# URL, category and failing audit; the full reports are the run's artifact.
+name: lighthouse
+
+on:
+  deployment_status:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Base URL to score
+        default: https://www.my-course.app
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse
+  cancel-in-progress: true
+
+jobs:
+  floor:
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Score against the budget of the commit that was deployed.
+          ref: ${{ github.event.deployment.sha || github.sha }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Score the four public URLs (mobile, median of 3)
+        run: pnpm lighthouse "${{ inputs.base_url || 'https://www.my-course.app' }}" --runs 3 --preset mobile --out .lighthouse/ci
+      - name: Check against scripts/lighthouse-budget.json
+        run: node scripts/lighthouse-check.mjs .lighthouse/ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-${{ github.event.deployment.sha || github.sha }}
+          path: .lighthouse/ci
+          retention-days: 30

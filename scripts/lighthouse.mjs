@@ -79,7 +79,8 @@ for (const preset of presets) {
         "--output=json",
         `--output-path=${file}`,
         `--chrome-path=${chromePath}`,
-        "--chrome-flags=--headless=new",
+        // GitHub's Ubuntu runners block Chromium's user-namespace sandbox.
+        `--chrome-flags=--headless=new${process.env.CI ? " --no-sandbox" : ""}`,
         "--quiet",
       ];
       if (preset === "desktop") cli.push("--preset=desktop");
@@ -92,8 +93,12 @@ for (const preset of presets) {
       if (p === "/" && !JSON.stringify(lhr).includes(JSON.stringify(landingH1).slice(1, 21)))
         throw new Error(`${preset} / run ${r}: report does not contain the Landing h1, so it scored another page`);
       const scores = Object.fromEntries(CATS.map((c) => [c, Math.round(lhr.categories[c].score * 100)]));
+      // Transfer bytes per resource type (ticket 07's byte budget reads total and script).
+      const bytes = Object.fromEntries(
+        (lhr.audits["resource-summary"]?.details?.items ?? []).map((i) => [i.resourceType, i.transferSize]),
+      );
       console.log(`${preset} ${p} run ${r}: ${CATS.map((c) => scores[c]).join(" / ")}`);
-      results.push({ preset, path: p, run: r, file, lhr, scores });
+      results.push({ preset, path: p, run: r, file, lhr, scores, bytes });
     }
   }
 }
@@ -118,7 +123,13 @@ for (const preset of presets) {
         .filter((a) => a && a.score !== null && a.score < 0.9 && !["manual", "notApplicable", "informative"].includes(a.scoreDisplayMode))
         .map((a) => ({ category: cat, id: a.id, title: a.title, score: a.score, displayValue: a.displayValue ?? null })),
     );
-    summary.rows.push({ preset, path: p, benchmarkIndex: lhr.environment.benchmarkIndex, median: med, spread, medianRun: rep.run, finalUrl: lhr.finalDisplayedUrl, metrics, failing });
+    const bytes = Object.fromEntries(Object.keys(rep.bytes).map((k) => [k, median(rs.map((x) => x.bytes[k] ?? 0))]));
+    const topScripts = (lhr.audits["network-requests"]?.details?.items ?? [])
+      .filter((i) => i.resourceType === "Script")
+      .sort((a, b) => b.transferSize - a.transferSize)
+      .slice(0, 5)
+      .map((i) => ({ url: i.url, transferSize: i.transferSize }));
+    summary.rows.push({ preset, path: p, benchmarkIndex: lhr.environment.benchmarkIndex, median: med, spread, medianRun: rep.run, finalUrl: lhr.finalDisplayedUrl, metrics, bytes, topScripts, failing });
   }
 }
 writeFileSync(join(out, "summary.json"), JSON.stringify(summary, null, 2) + "\n");
@@ -140,6 +151,8 @@ const md = [
     `## ${r.preset} \`${r.path}\` (median run ${r.medianRun})`,
     "",
     `Host CPU benchmarkIndex ${r.benchmarkIndex}. Metrics: ${METRICS.map((m) => `${m} ${r.metrics[m]}`).join(", ")}.`,
+    "",
+    `Transfer bytes (median): total ${r.bytes.total}, script ${r.bytes.script}, font ${r.bytes.font}, document ${r.bytes.document}, image ${r.bytes.image}, third-party ${r.bytes["third-party"]}.`,
     "",
     ...(r.failing.length
       ? r.failing.map((f) => `- ${f.category}: \`${f.id}\` ${f.title}${f.displayValue ? ` (${f.displayValue})` : ""}`)
