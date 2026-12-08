@@ -1,6 +1,8 @@
 ---
 type: task
 blocked_by: [02, 03, 04, 05, 06]
+claimed_by: step-9-lighthouse-07
+claimed_at: 2026-12-08T13:44:03+02:00
 ---
 # The score cannot silently regress
 
