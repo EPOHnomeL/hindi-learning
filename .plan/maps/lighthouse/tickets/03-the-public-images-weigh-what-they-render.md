@@ -1,6 +1,8 @@
 ---
 type: task
 blocked_by: [01]
+claimed_by: lighthouse-03-founder-photo
+claimed_at: 2026-12-08T12:08:34+02:00
 ---
 # The public images weigh what they render
 
