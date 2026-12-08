@@ -2,16 +2,20 @@
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: var(--font-sans); color: var(--foreground); }
-  .title { color: var(--primary); font-size: 18px; font-weight: 600; margin: 0 0 12px; }
+  .title { color: var(--primary); font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+  .here { font-size: 14px; color: var(--muted-foreground); margin: 0 0 12px; }
+  .here b { color: var(--foreground); }
   .diagram { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
   svg { display: block; width: 100%; height: auto; }
   svg text { font-family: var(--font-sans); }
   .lbl { font-size: 13px; font-weight: 600; fill: var(--foreground); }
   .sub { font-size: 11.5px; fill: var(--muted-foreground); }
   .on { fill: var(--primary-foreground); }
+  .dim { fill: var(--muted-foreground); }
   .sec { font-size: 11px; font-weight: 600; letter-spacing: .06em; fill: var(--muted-foreground); }
   .gate { font-size: 11px; font-weight: 600; fill: var(--primary); }
   .box { fill: var(--card); stroke: var(--border); stroke-width: 1.5; }
+  .done { fill: var(--secondary); stroke: var(--border); stroke-width: 1.2; }
   .need { fill: var(--card); stroke: var(--primary); stroke-width: 1.8; }
   .now { fill: var(--primary); }
   .agent { fill: var(--card); stroke: var(--success); stroke-width: 1.8; }
@@ -20,58 +24,78 @@
   .lnP { stroke: var(--primary); stroke-width: 1.6; fill: none; }
 </style>
 <div class="title">How the work flows</div>
+<div class="here">You are at <b>step 6 of 10</b>. Step 3 renders in the background and comes back after work.</div>
 <div class="diagram">
-<svg viewBox="0 0 700 374" role="img" aria-label="Queue: 1 deploy done, 2 Lighthouse done, 3 English voices waiting on the render, 4 Lighthouse 05 rest, agent first, 5 accessibility walk needs you. Every step loops: agent works, you decide, settle.">
+<svg viewBox="0 0 700 458" role="img" aria-label="Queue: 1, 2, 4, 5 done. 3 English voices waits until after work. 6 console walk is now. 7 founder photo, 8 landing walks, 9 score guard need you. 10 teach bundle fix is agent only.">
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted-foreground)"/></marker>
     <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--primary)"/></marker>
   </defs>
 
   <text class="sec" x="0" y="14">THE QUEUE, IN ORDER (ONE AT A TIME)</text>
-  <rect class="agent" x="0" y="26" width="160" height="62" rx="8"/>
-  <text class="lbl" x="80" y="52" text-anchor="middle">1. Deploy: done</text>
-  <text class="sub" x="80" y="71" text-anchor="middle">pushed, source maps live</text>
-  <rect class="agent" x="180" y="26" width="160" height="62" rx="8"/>
-  <text class="lbl" x="260" y="52" text-anchor="middle">2. Lighthouse: done</text>
-  <text class="sub" x="260" y="71" text-anchor="middle">/ walked, PostHog deferred</text>
-  <rect class="agent" x="360" y="26" width="160" height="62" rx="8"/>
+  <rect class="done" x="0" y="26" width="160" height="62" rx="8"/>
+  <text class="lbl dim" x="80" y="52" text-anchor="middle">&#10003; 1. Deploy</text>
+  <text class="sub" x="80" y="71" text-anchor="middle">done</text>
+  <rect class="done" x="180" y="26" width="160" height="62" rx="8"/>
+  <text class="lbl dim" x="260" y="52" text-anchor="middle">&#10003; 2. Lighthouse</text>
+  <text class="sub" x="260" y="71" text-anchor="middle">done</text>
+  <rect class="wait" x="360" y="26" width="160" height="62" rx="8"/>
   <text class="lbl" x="440" y="52" text-anchor="middle">3. English voices</text>
-  <text class="sub" x="440" y="71" text-anchor="middle">agent rendering videos</text>
-  <rect class="agent" x="540" y="26" width="160" height="62" rx="8"/>
-  <text class="lbl" x="620" y="52" text-anchor="middle">4. Lighthouse 05: done</text>
-  <text class="sub" x="620" y="71" text-anchor="middle">SEO 100, unfurl checked</text>
-  <rect class="agent" x="0" y="110" width="160" height="62" rx="8"/>
-  <text class="lbl" x="80" y="136" text-anchor="middle">5. Accessibility: done</text>
-  <text class="sub" x="80" y="155" text-anchor="middle">100 on all four routes</text>
+  <text class="sub" x="440" y="71" text-anchor="middle">after work, rendering</text>
+  <rect class="done" x="540" y="26" width="160" height="62" rx="8"/>
+  <text class="lbl dim" x="620" y="52" text-anchor="middle">&#10003; 4. Lighthouse 05</text>
+  <text class="sub" x="620" y="71" text-anchor="middle">done</text>
+
+  <rect class="done" x="0" y="110" width="160" height="62" rx="8"/>
+  <text class="lbl dim" x="80" y="136" text-anchor="middle">&#10003; 5. Accessibility</text>
+  <text class="sub" x="80" y="155" text-anchor="middle">done</text>
+  <rect class="now" x="180" y="110" width="160" height="62" rx="8"/>
+  <text class="lbl on" x="260" y="136" text-anchor="middle">6. Console walk</text>
+  <text class="sub on" x="260" y="155" text-anchor="middle">NOW: agent walks, you OK</text>
+  <rect class="need" x="360" y="110" width="160" height="62" rx="8"/>
+  <text class="lbl" x="440" y="136" text-anchor="middle">7. Founder photo</text>
+  <text class="sub" x="440" y="155" text-anchor="middle">check the face crop, 3 min</text>
+  <rect class="need" x="540" y="110" width="160" height="62" rx="8"/>
+  <text class="lbl" x="620" y="136" text-anchor="middle">8. Landing walks</text>
+  <text class="sub" x="620" y="155" text-anchor="middle">tenant + offline, 10 min</text>
+
+  <rect class="need" x="0" y="194" width="160" height="62" rx="8"/>
+  <text class="lbl" x="80" y="220" text-anchor="middle">9. Score guard</text>
+  <text class="sub" x="80" y="239" text-anchor="middle">pick a runner, 5 min</text>
+  <rect class="agent" x="180" y="194" width="160" height="62" rx="8"/>
+  <text class="lbl" x="260" y="220" text-anchor="middle">10. Teach bundle fix</text>
+  <text class="sub" x="260" y="239" text-anchor="middle">agent only, push yes</text>
+
   <line class="ln" x1="160" y1="57" x2="178" y2="57" marker-end="url(#a)"/>
   <line class="ln" x1="340" y1="57" x2="358" y2="57" marker-end="url(#a)"/>
   <line class="ln" x1="520" y1="57" x2="538" y2="57" marker-end="url(#a)"/>
   <path class="ln" d="M620,88 L620,99 L80,99 L80,108" marker-end="url(#a)"/>
+  <line class="ln" x1="160" y1="141" x2="178" y2="141" marker-end="url(#a)"/>
+  <line class="ln" x1="340" y1="141" x2="358" y2="141" marker-end="url(#a)"/>
+  <line class="ln" x1="520" y1="141" x2="538" y2="141" marker-end="url(#a)"/>
+  <path class="ln" d="M620,172 L620,183 L80,183 L80,192" marker-end="url(#a)"/>
+  <line class="ln" x1="160" y1="225" x2="178" y2="225" marker-end="url(#a)"/>
 
-  <text class="sec" x="0" y="212">EVERY STEP RUNS THIS LOOP</text>
-  <rect class="agent" x="0" y="230" width="150" height="62" rx="8"/>
-  <text class="lbl" x="75" y="256" text-anchor="middle">Agent works</text>
-  <text class="sub" x="75" y="274" text-anchor="middle">builds, renders, measures</text>
+  <text class="sec" x="0" y="296">EVERY STEP RUNS THIS LOOP</text>
+  <rect class="agent" x="0" y="314" width="150" height="62" rx="8"/>
+  <text class="lbl" x="75" y="340" text-anchor="middle">Agent works</text>
+  <text class="sub" x="75" y="358" text-anchor="middle">builds, renders, measures</text>
+  <rect class="need" x="185" y="314" width="150" height="62" rx="8"/>
+  <text class="lbl" x="260" y="340" text-anchor="middle">You decide</text>
+  <text class="sub" x="260" y="358" text-anchor="middle">one question, by number</text>
+  <polygon points="420,310 470,345 420,380 370,345" class="box"/>
+  <text class="lbl" x="420" y="350" text-anchor="middle">Done?</text>
+  <rect class="agent" x="520" y="314" width="180" height="62" rx="8"/>
+  <text class="lbl" x="610" y="340" text-anchor="middle">Settle thread</text>
+  <text class="sub" x="610" y="358" text-anchor="middle">leaves your list, next step</text>
+  <line class="ln" x1="150" y1="345" x2="183" y2="345" marker-end="url(#a)"/>
+  <line class="ln" x1="335" y1="345" x2="368" y2="345" marker-end="url(#a)"/>
+  <line class="ln" x1="470" y1="345" x2="518" y2="345" marker-end="url(#a)"/>
+  <text class="sub" x="494" y="338" text-anchor="middle">yes</text>
+  <path class="lnP" d="M420,380 L420,408 L75,408 L75,378" marker-end="url(#ap)"/>
+  <text class="gate" x="248" y="402" text-anchor="middle">no: agent carries on with your answer</text>
 
-  <rect class="need" x="185" y="230" width="150" height="62" rx="8"/>
-  <text class="lbl" x="260" y="256" text-anchor="middle">You decide</text>
-  <text class="sub" x="260" y="274" text-anchor="middle">one question, by number</text>
-
-  <polygon points="420,226 470,261 420,296 370,261" class="box"/>
-  <text class="lbl" x="420" y="266" text-anchor="middle">Done?</text>
-
-  <rect class="agent" x="520" y="230" width="180" height="62" rx="8"/>
-  <text class="lbl" x="610" y="256" text-anchor="middle">Settle thread</text>
-  <text class="sub" x="610" y="274" text-anchor="middle">leaves your list, next step</text>
-
-  <line class="ln" x1="150" y1="261" x2="183" y2="261" marker-end="url(#a)"/>
-  <line class="ln" x1="335" y1="261" x2="368" y2="261" marker-end="url(#a)"/>
-  <line class="ln" x1="470" y1="261" x2="518" y2="261" marker-end="url(#a)"/>
-  <text class="sub" x="494" y="254" text-anchor="middle">yes</text>
-  <path class="lnP" d="M420,296 L420,324 L75,324 L75,294" marker-end="url(#ap)"/>
-  <text class="gate" x="248" y="318" text-anchor="middle">no: agent carries on with your answer</text>
-
-  <text class="sub" x="0" y="364">Filled = do this now. Main-colour outline = needs you. Green outline = agent work or done. Dashed = waiting.</text>
+  <text class="sub" x="0" y="448">Filled = you are here. Blue outline = needs you. Green outline = agent only. Grey with tick = done. Dashed = waiting.</text>
 </svg>
 </div>
 </body></html>
