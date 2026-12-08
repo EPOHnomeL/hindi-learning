@@ -48,9 +48,11 @@ const lhVersion = JSON.parse(readFileSync(resolve("node_modules/lighthouse/packa
 
 // 1. Signed out means signed out: a fresh context has no cookies, and the
 //    Landing's #get-started section only renders under <Unauthenticated>.
-//    Its h1 is then looked for in every `/` report, so Lighthouse's own run is
-//    checked too, not just this one.
-let landingH1;
+//    One of its h1/h2 headings is then looked for in every `/` report (as a
+//    node label, usually the LCP element's), so Lighthouse's own run is checked
+//    too. Any heading, not just the h1: on GitHub's runner the LCP element is
+//    "What a lesson looks like", and the h1 appears nowhere in the report.
+let landingHeadings;
 {
   const browser = await chromium.launch({ executablePath: chromePath });
   const ctx = await browser.newContext();
@@ -60,8 +62,8 @@ let landingH1;
   await page.waitForSelector("section#get-started", { timeout: 30000 }).catch(() => {
     throw new Error(`${base}/ did not render the signed-out Landing (no section#get-started)`);
   });
-  landingH1 = (await page.locator("h1").first().innerText()).trim();
-  console.log(`landing check: ${page.url()} rendered section#get-started, h1 "${landingH1}"`);
+  landingHeadings = (await page.locator("h1, h2").allInnerTexts()).map((t) => t.trim()).filter(Boolean);
+  console.log(`landing check: ${page.url()} rendered section#get-started, h1 "${landingHeadings[0]}"`);
   await browser.close();
 }
 
@@ -90,8 +92,9 @@ for (const preset of presets) {
       if (!existsSync(file)) throw new Error(`no report for ${preset} ${p} run ${r}`);
       const lhr = JSON.parse(readFileSync(file, "utf8"));
       if (lhr.runtimeError) throw new Error(`${preset} ${p} run ${r}: ${lhr.runtimeError.message}`);
-      if (p === "/" && !JSON.stringify(lhr).includes(JSON.stringify(landingH1).slice(1, 21)))
-        throw new Error(`${preset} / run ${r}: report does not contain the Landing h1, so it scored another page`);
+      const report = JSON.stringify(lhr);
+      if (p === "/" && !landingHeadings.some((h) => report.includes(JSON.stringify(h).slice(1, 21))))
+        throw new Error(`${preset} / run ${r}: report contains no Landing heading, so it scored another page`);
       const scores = Object.fromEntries(CATS.map((c) => [c, Math.round(lhr.categories[c].score * 100)]));
       // Transfer bytes per resource type (ticket 07's byte budget reads total and script).
       const bytes = Object.fromEntries(
