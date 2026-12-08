@@ -87,6 +87,10 @@ not: Lighthouse scores a Convex skeleton there, and that surface belongs to
   BP already 100 everywhere; signed-out cold loads of all four URLs walked 2026-12-08 with
   0 console errors; source maps go to PostHog only (`.map` 403), the audit still passes;
   CSP not built (informative, zero points).
+- [03, the founder photo](tickets/03-the-public-images-weigh-what-they-render.md):
+  only finding was desktop `/` "increase compression" (7 KiB); `founder.png` 2,346,006 B became
+  `founder.jpg` 148,823 B (1024x768, same left crop) served at q60, 17,178 B at w=384; production
+  re-score 2026-12-08 shows no image finding on any URL. Face framing confirmed by Jonathan.
 
 ## Not yet specified
 
