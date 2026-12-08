@@ -1,8 +1,6 @@
 ---
 type: task
 blocked_by: [02, 03, 04, 05, 06]
-claimed_by: step-9-lighthouse-07
-claimed_at: 2026-12-08T13:44:03+02:00
 ---
 # The score cannot silently regress
 
@@ -54,3 +52,95 @@ What to get right rather than guess:
   run-to-run tolerance it allows, and why, referring to the noise figure from 01.
 - The map's `## Not yet specified` patch about what the floor should cost a contributor is
   removed in the same commit, since this ticket is its answer.
+
+## Answer
+
+Built 2026-12-08 in `3ef28a4`. **Decided by Jonathan in a grilling the same day, all three as
+recommended:** a split gate, run by GitHub Actions after every production deploy, and no
+pre-merge gate on PRs. The deliberate failure was measured on a local build, not on
+production; the GitHub Actions path has not run yet, because nothing is pushed.
+
+**The instrument: a split gate, and why.** 01 measured the noise (2026-12-07): accessibility,
+best practices and SEO did not move once across 40 runs, while mobile performance swung up to
+17 points and desktop `/` 56, tracking host CPU load. The floor run below repeated it on
+production: the three deterministic categories were 100 on all 20 runs, performance ranged
+63 to 76 on `/` and 79 to 96 on `/terms`, and transfer bytes moved by under 0.02% (script on
+`/`: 307,390 to 307,442 B across the 3 runs of `../assets/2026-12-08-03/`). So:
+
+- **Hard fail** (the run goes red): accessibility, best practices or SEO below its floor on
+  any of the four URLs, or a URL's total or script transfer bytes more than **2%** over budget.
+  2% is about 100 times the measured byte noise, and on `/` it is about 6 KB of script, so
+  the 28 KB Dashboard chunk that 02 took off the landing could not come back unseen.
+- **Advisory** (a warning annotation, the run stays green): performance median more than
+  **10 points** under its floor. A hard performance gate on a single runner would go red on
+  noise, and a check everyone learns to re-run is worse than none (the Question's point).
+  The byte budget is the performance guard that does not flake: it catches the ordinary
+  import before it costs TBT.
+
+**Where it runs.** `.github/workflows/lighthouse.yml`, the repo's first workflow (there was no
+`.github/` and 0 Actions workflows before, checked 2026-12-08). It fires on the
+`deployment_status` Vercel already posts to GitHub when a deploy succeeds with environment
+`Production` (seen on `0b9af06` and `c96c57a`), weekly on Monday 04:17 UTC, and by hand with
+an optional base URL. It scores `https://www.my-course.app` (never the deploy's own
+`*.vercel.app` URL, which sits behind Vercel SSO), mobile preset, median of 3 runs, then runs
+`node scripts/lighthouse-check.mjs` against the budget of the deployed commit. The repo is
+public, so Actions minutes cost nothing and no credential was added. PageSpeed Insights was
+not used: it is an outside service with an unpinned Lighthouse version.
+
+**No PR gate, so no Vercel protection-bypass secret.** Most work commits straight to `main`,
+so post-deploy catches a regression one deploy late at worst. Revisit if PRs (they do happen:
+#133, #134, #137) become the normal path.
+
+**The floor, and where each number comes from.** `scripts/lighthouse-budget.json`, every
+number the achieved median of one run: production `0b9af06`, 2026-12-08T11:55Z, mobile, 5
+runs per URL (`../assets/2026-12-08-07-floor/`, summary plus the median report per URL). Its
+`source` field names that run.
+
+| URL | Perf (warns under) | A11y / BP / SEO | Total bytes | Script bytes |
+| --- | --- | --- | --- | --- |
+| `/` | 67 (57) | 100 / 100 / 100 | 549,343 | 307,427 |
+| `/terms` | 83 (73) | 100 / 100 / 100 | 384,402 | 270,964 |
+| `/privacy` | 85 (75) | 100 / 100 / 100 | 384,683 | 270,970 |
+| `/refunds` | 89 (79) | 100 / 100 / 100 | 381,928 | 270,962 |
+
+Desktop is not gated: its deterministic categories match mobile exactly, and its performance
+is the noisiest number 01 measured. Lighthouse's own `budget.json` was not used: Lighthouse
+13.6.0's CLI has no budget flag (`cli-flags.js` has no match for "budget", checked
+2026-12-08), so the byte budget is read from the `resource-summary` audit by our own check.
+The harness now records transfer bytes per resource type and the five largest scripts in
+every `summary.json`, and passes `--no-sandbox` to Chromium only when `CI` is set.
+
+**What a contributor sees when it fires.** One line per broken floor, as a GitHub error
+annotation and at the top of the job summary, followed by the full `summary.md`; every
+report is uploaded as the run's artifact for 30 days. Raising a floor or a budget is an edit
+to `scripts/lighthouse-budget.json` in the same commit, pointing `source` at the new run.
+
+**The deliberate failure (measured, local build, not production).** A throwaway branch
+`throwaway/lh07-regression-demo` (commit `3f7972c`, never pushed, deleted after) added to the
+Landing an icon-only button with no accessible name and a static `qrcode` import
+(`../assets/2026-12-08-07-demo/regression.diff`). Both builds ran with `next start -p 3100`
+in a separate worktree, never port 3000. Local transfer sizes differ from Vercel's, so the
+control build's own run set a local budget with the same tolerances
+(`local-control-budget.json`), and the control passed it (exit 0). The regressed build
+(First Load JS of `/` 278 to 287 kB) failed it, exit 1, output verbatim:
+
+```
+FAIL mobile http://localhost:3100/: accessibility 95 < 100; failing audits: button-name (Buttons do not have an accessible name)
+FAIL mobile http://localhost:3100/: script bytes 308,759 > 305,380 (budget 299,392 + 2%); audit resource-summary; largest scripts: http://localhost:3100/_next/static/chunks/e9f7b18f-d96197391728d56b.js 89,333, [four more]
+```
+
+The other three URLs passed, and performance on `/` (median 61, warning line 56) did not
+warn. Against production, the same check on the floor run exits 0. Six unit tests
+(`scripts/lighthouse-check.test.ts`) cover pass, each failure kind, the tolerance edge, the
+performance warning and a URL missing from the run.
+
+**Known limits, not fixed.**
+
+- The first real GitHub Actions run is unproven until this is pushed and the next production
+  deploy lands; read that run's log before trusting a green.
+- "Largest scripts" did not name the culprit in the demo: `qrcode` landed inside a page chunk
+  outside the top five. For a byte failure, compare the run's chunk list with the floor run's
+  reports in `../assets/2026-12-08-07-floor/mobile/`.
+- A gate after deploy means a regression is already live when it goes red. That is the price
+  of no bypass secret, chosen above.
+- Tenant hosts are not gated; that fog patch on the map is still open.

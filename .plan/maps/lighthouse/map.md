@@ -95,6 +95,10 @@ not: Lighthouse scores a Convex skeleton there, and that surface belongs to
   Dashboard is a dynamic chunk behind a server cookie check; First Load JS 288 to 277 kB (local);
   mobile `/` TBT 4,630 to 1,030 ms on production; no Dashboard chunk signed out, ywampotch landing and
   signed-in offline swap walked 2026-12-08; `OfflineHome` stays eager. Unused JS grew, now the posthog-js SDK.
+- [07, the floor holds](tickets/07-the-score-cannot-silently-regress.md):
+  GitHub Actions scores production after every deploy and weekly (mobile, median of 3); a11y/BP/SEO
+  below 100 or bytes over budget +2% fail, performance only warns 10 under; floor from production
+  `0b9af06` in `scripts/lighthouse-budget.json`; no PR gate, no bypass secret. Failure demonstrated locally.
 
 ## Not yet specified
 
@@ -107,12 +111,6 @@ not: Lighthouse scores a Convex skeleton there, and that surface belongs to
   tenants, and the worst one is the real number. 01's harness takes one base URL per
   invocation, so a tenant can be scored by hand; no tenant has been scored yet (as of
   2026-12-07), and whether one should join the score of record is undecided.
-- **What the floor in 07 should cost a contributor.** A budget that fails a build is
-  only worth having if the failure is actionable and rare. 01 measured the noise
-  (2026-12-07): accessibility, best practices and SEO did not move across 40 runs, so
-  they can take a hard floor; performance moved up to 17 points on mobile and 56 on
-  desktop `/` on a busy workstation, so a performance floor needs a median of several
-  runs on a quiet runner, or stays advisory. *clears-with: 07*
 
 ## Out of scope
 

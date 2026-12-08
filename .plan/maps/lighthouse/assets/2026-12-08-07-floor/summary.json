@@ -1,0 +1,536 @@
+{
+  "base": "https://www.my-course.app",
+  "lighthouse": "13.6.0",
+  "chromium": "C:\\Users\\lemon\\AppData\\Local\\ms-playwright\\chromium-1234\\chrome-win64\\chrome.exe",
+  "runs": 5,
+  "measuredAt": "2026-12-08T11:55:09.306Z",
+  "rows": [
+    {
+      "preset": "mobile",
+      "path": "/",
+      "benchmarkIndex": 953,
+      "median": {
+        "performance": 67,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "spread": {
+        "performance": [
+          63,
+          76
+        ],
+        "accessibility": [
+          100,
+          100
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          100,
+          100
+        ]
+      },
+      "medianRun": 4,
+      "finalUrl": "https://www.my-course.app/",
+      "metrics": {
+        "first-contentful-paint": "1.1 s",
+        "largest-contentful-paint": "3.5 s",
+        "total-blocking-time": "1,140 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "3.2 s",
+        "server-response-time": "Root document took 130 ms"
+      },
+      "bytes": {
+        "total": 549343,
+        "script": 307427,
+        "font": 188827,
+        "document": 28642,
+        "stylesheet": 20921,
+        "other": 3536,
+        "image": 0,
+        "media": 0,
+        "third-party": 0
+      },
+      "topScripts": [
+        {
+          "url": "https://www.my-course.app/_next/static/chunks/59ef1d6f-e48f8259e352a5ff.js",
+          "transferSize": 91511
+        },
+        {
+          "url": "https://www.my-course.app/_next/static/chunks/0767bc9f-96b019b37f925b2e.js",
+          "transferSize": 55994
+        },
+        {
+          "url": "https://www.my-course.app/_next/static/chunks/977-ce06a46334b66457.js",
+          "transferSize": 46200
+        },
+        {
+          "url": "https://www.my-course.app/_next/static/chunks/6867-8555e457711524db.js",
+          "transferSize": 26436
+        },
+        {
+          "url": "https://www.my-course.app/_next/static/chunks/6368-5c4f66fe51b70bb6.js",
+          "transferSize": 14330
+        }
+      ],
+      "failing": [
+        {
+          "category": "performance",
+          "id": "largest-contentful-paint",
+          "title": "Largest Contentful Paint",
+          "score": 0.64,
+          "displayValue": "3.5 s"
+        },
+        {
+          "category": "performance",
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.22,
+          "displayValue": "1,140 ms"
+        },
+        {
+          "category": "performance",
+          "id": "forced-reflow-insight",
+          "title": "Forced reflow",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0,
+          "displayValue": "Est savings of 20 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0,
+          "displayValue": "Est savings of 140 ms"
+        },
+        {
+          "category": "performance",
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0.04,
+          "displayValue": "580 ms"
+        },
+        {
+          "category": "performance",
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0,
+          "displayValue": "Est savings of 79 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "bootup-time",
+          "title": "Reduce JavaScript execution time",
+          "score": 0,
+          "displayValue": "1.5 s"
+        },
+        {
+          "category": "performance",
+          "id": "mainthread-work-breakdown",
+          "title": "Minimize main-thread work",
+          "score": 0,
+          "displayValue": "3.6 s"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "3 failure reasons"
+        }
+      ]
+    },
+    {
+      "preset": "mobile",
+      "path": "/terms",
+      "benchmarkIndex": 1542.5,
+      "median": {
+        "performance": 83,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "spread": {
+        "performance": [
+          79,
+          96
+        ],
+        "accessibility": [
+          100,
+          100
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          100,
+          100
+        ]
+      },
+      "medianRun": 3,
+      "finalUrl": "https://www.my-course.app/terms",
+      "metrics": {
+        "first-contentful-paint": "1.1 s",
+        "largest-contentful-paint": "1.1 s",
+        "total-blocking-time": "690 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "1.9 s",
+        "server-response-time": "Root document took 30 ms"
+      },
+      "bytes": {
+        "total": 384402,
+        "script": 270964,
+        "font": 61255,
+        "document": 27003,
+        "stylesheet": 20921,
+        "other": 4249,
+        "image": 0,
+        "media": 0,
+        "third-party": 0
+      },
+      "topScripts": [
+        {
+          "url": "https://www.my-course.app/_next/static/chunks/59ef1d6f-e48f8259e352a5ff.js",
+          "transferSize": 91497
+        },
+        {
+          "url": "https://www.my-course.app/_next/static/chunks/0767bc9f-96b019b37f925b2e.js",
+          "transferSize": 55981
+        },
+        {
+          "url": "https://www.my-course.app/_next/static/chunks/977-ce06a46334b66457.js",
+          "transferSize": 46256
+        },
+        {
+          "url": "https://www.my-course.app/_next/static/chunks/6867-8555e457711524db.js",
+          "transferSize": 26436
+        },
+        {
+          "url": "https://www.my-course.app/_next/static/chunks/6368-5c4f66fe51b70bb6.js",
+          "transferSize": 14329
+        }
+      ],
+      "failing": [
+        {
+          "category": "performance",
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.43,
+          "displayValue": "690 ms"
+        },
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 20 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0,
+          "displayValue": "Est savings of 140 ms"
+        },
+        {
+          "category": "performance",
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0.24,
+          "displayValue": "360 ms"
+        },
+        {
+          "category": "performance",
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 67 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "mainthread-work-breakdown",
+          "title": "Minimize main-thread work",
+          "score": 0,
+          "displayValue": "2.2 s"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "4 failure reasons"
+        }
+      ]
+    },
+    {
+      "preset": "mobile",
+      "path": "/privacy",
+      "benchmarkIndex": 1106,
+      "median": {
+        "performance": 85,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "spread": {
+        "performance": [
+          82,
+          94
+        ],
+        "accessibility": [
+          100,
+          100
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          100,
+          100
+        ]
+      },
+      "medianRun": 1,
+      "finalUrl": "https://www.my-course.app/privacy",
+      "metrics": {
+        "first-contentful-paint": "1.1 s",
+        "largest-contentful-paint": "1.1 s",
+        "total-blocking-time": "580 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "1.8 s",
+        "server-response-time": "Root document took 30 ms"
+      },
+      "bytes": {
+        "total": 384683,
+        "script": 270970,
+        "font": 61269,
+        "document": 27285,
+        "stylesheet": 20921,
+        "other": 4252,
+        "image": 0,
+        "media": 0,
+        "third-party": 0
+      },
+      "topScripts": [
+        {
+          "url": "https://www.my-course.app/_next/static/chunks/59ef1d6f-e48f8259e352a5ff.js",
+          "transferSize": 91497
+        },
+        {
+          "url": "https://www.my-course.app/_next/static/chunks/0767bc9f-96b019b37f925b2e.js",
+          "transferSize": 56014
+        },
+        {
+          "url": "https://www.my-course.app/_next/static/chunks/977-ce06a46334b66457.js",
+          "transferSize": 46203
+        },
+        {
+          "url": "https://www.my-course.app/_next/static/chunks/6867-8555e457711524db.js",
+          "transferSize": 26492
+        },
+        {
+          "url": "https://www.my-course.app/_next/static/chunks/6368-5c4f66fe51b70bb6.js",
+          "transferSize": 14326
+        }
+      ],
+      "failing": [
+        {
+          "category": "performance",
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.51,
+          "displayValue": "580 ms"
+        },
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 20 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0,
+          "displayValue": "Est savings of 40 ms"
+        },
+        {
+          "category": "performance",
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0.29,
+          "displayValue": "330 ms"
+        },
+        {
+          "category": "performance",
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 88 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "4 failure reasons"
+        }
+      ]
+    },
+    {
+      "preset": "mobile",
+      "path": "/refunds",
+      "benchmarkIndex": 1539.5,
+      "median": {
+        "performance": 89,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "spread": {
+        "performance": [
+          83,
+          96
+        ],
+        "accessibility": [
+          100,
+          100
+        ],
+        "best-practices": [
+          100,
+          100
+        ],
+        "seo": [
+          100,
+          100
+        ]
+      },
+      "medianRun": 5,
+      "finalUrl": "https://www.my-course.app/refunds",
+      "metrics": {
+        "first-contentful-paint": "1.1 s",
+        "largest-contentful-paint": "1.1 s",
+        "total-blocking-time": "430 ms",
+        "cumulative-layout-shift": "0",
+        "speed-index": "1.5 s",
+        "server-response-time": "Root document took 40 ms"
+      },
+      "bytes": {
+        "total": 381928,
+        "script": 270962,
+        "font": 61278,
+        "document": 24531,
+        "stylesheet": 20921,
+        "other": 4232,
+        "image": 0,
+        "media": 0,
+        "third-party": 0
+      },
+      "topScripts": [
+        {
+          "url": "https://www.my-course.app/_next/static/chunks/59ef1d6f-e48f8259e352a5ff.js",
+          "transferSize": 91498
+        },
+        {
+          "url": "https://www.my-course.app/_next/static/chunks/0767bc9f-96b019b37f925b2e.js",
+          "transferSize": 55983
+        },
+        {
+          "url": "https://www.my-course.app/_next/static/chunks/977-ce06a46334b66457.js",
+          "transferSize": 46231
+        },
+        {
+          "url": "https://www.my-course.app/_next/static/chunks/6867-8555e457711524db.js",
+          "transferSize": 26436
+        },
+        {
+          "url": "https://www.my-course.app/_next/static/chunks/6368-5c4f66fe51b70bb6.js",
+          "transferSize": 14326
+        }
+      ],
+      "failing": [
+        {
+          "category": "performance",
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.65,
+          "displayValue": "430 ms"
+        },
+        {
+          "category": "performance",
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 20 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "displayValue": null
+        },
+        {
+          "category": "performance",
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0,
+          "displayValue": "Est savings of 70 ms"
+        },
+        {
+          "category": "performance",
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0.42,
+          "displayValue": "280 ms"
+        },
+        {
+          "category": "performance",
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0.5,
+          "displayValue": "Est savings of 79 KiB"
+        },
+        {
+          "category": "performance",
+          "id": "bf-cache",
+          "title": "Page prevented back/forward cache restoration",
+          "score": 0,
+          "displayValue": "4 failure reasons"
+        }
+      ]
+    }
+  ]
+}

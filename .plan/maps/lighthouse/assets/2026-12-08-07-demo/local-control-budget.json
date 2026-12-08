@@ -1,0 +1,58 @@
+{
+  "source": "local control build of 42535e2 on :3100, 2026-12-08T12:01:36.803Z",
+  "preset": "mobile",
+  "tolerance": {
+    "performancePoints": 10,
+    "bytesPercent": 2
+  },
+  "urls": {
+    "/": {
+      "categories": {
+        "performance": 66,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "bytes": {
+        "total": 527518,
+        "script": 299392
+      }
+    },
+    "/terms": {
+      "categories": {
+        "performance": 84,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "bytes": {
+        "total": 351480,
+        "script": 264238
+      }
+    },
+    "/privacy": {
+      "categories": {
+        "performance": 89,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "bytes": {
+        "total": 352261,
+        "script": 264238
+      }
+    },
+    "/refunds": {
+      "categories": {
+        "performance": 86,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "bytes": {
+        "total": 346495,
+        "script": 264238
+      }
+    }
+  }
+}

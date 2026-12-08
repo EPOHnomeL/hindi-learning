@@ -1,0 +1,33 @@
+commit 3f7972c188f2d8c708cc611a5cce9c38b263f42a
+Author: EPOHnomeL <lemonjonathanvorster@gmail.com>
+Date:   Tue Dec 8 13:58:19 2026 +0200
+
+    demo(lighthouse): deliberate regression for ticket 07, never merge
+    
+    An icon-only button with no accessible name, and a static qrcode import
+    into the Landing.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/src/app/_components/Landing.tsx b/src/app/_components/Landing.tsx
+index 10c6876..d544baf 100644
+--- a/src/app/_components/Landing.tsx
++++ b/src/app/_components/Landing.tsx
+@@ -3,6 +3,7 @@
+ import { useTranslations } from "next-intl";
+ import Image from "next/image";
+ import { useState, type CSSProperties } from "react";
++import QRCode from "qrcode";
+ import { env } from "../../../env.js";
+ import { DonateSection } from "./DonateSection";
+ import { Icon, type IconName } from "./icons";
+@@ -164,6 +165,9 @@ export function Landing() {
+           <Brand />
+           <span className="flex items-center gap-2">
+             <ThemeToggle />
++            <button type="button" onClick={() => void QRCode.toDataURL(window.location.href)} className="rounded-lg p-2">
++              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" /></svg>
++            </button>
+             <a
+               href="#get-started"
+               className="rounded-lg border border-line bg-card/60 px-4 py-1.5 text-sm font-medium text-ink transition-colors hover:border-gold hover:text-accent"

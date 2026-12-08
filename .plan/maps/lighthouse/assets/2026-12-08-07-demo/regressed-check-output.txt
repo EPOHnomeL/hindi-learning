@@ -1,0 +1,5 @@
+FAIL mobile http://localhost:3100/: accessibility 95 < 100; failing audits: button-name (Buttons do not have an accessible name)
+FAIL mobile http://localhost:3100/: script bytes 308,759 > 305,380 (budget 299,392 + 2%); audit resource-summary; largest scripts: http://localhost:3100/_next/static/chunks/e9f7b18f-d96197391728d56b.js 89,333, http://localhost:3100/_next/static/chunks/38e00582-fbb749fff1bad361.js 54,795, http://localhost:3100/_next/static/chunks/4005-8ccde278142d6880.js 46,494, http://localhost:3100/_next/static/chunks/6980-cccc618207c1965f.js 25,563, http://localhost:3100/_next/static/chunks/6627-64eb5e7299d5a5fd.js 13,795
+
+2 floor(s) broken against .lighthouse/07-demo-budget.json
+exit=1
