@@ -115,6 +115,8 @@ export function Dashboard() {
         title: c.title,
         lessonCount: c.lessonCount,
         completedCount: c.completedCount,
+        // For the gold "complete" edge the offline card copies (installable-app 06).
+        complete: c.status === "completed",
       })),
     );
   }, [courses]);
