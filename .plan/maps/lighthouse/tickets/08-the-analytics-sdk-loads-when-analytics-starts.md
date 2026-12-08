@@ -31,8 +31,8 @@ keeps working.
 
 ## Answer
 
-Built 2026-12-08 in `ce369d9`. Measured on a local build and in unit tests; **not** walked in
-a browser and **not** scored on production yet (that needs a push, which waits on Jonathan).
+Built 2026-12-08 in `ce369d9`. Measured on a local build, in unit tests and on production (the
+post-deploy 07 run below); **not** walked in a browser.
 
 - **How.** `src/app/PostHogClient.tsx` now imports `posthog-js` as a type only. `initializePostHog()`
   sets the started flag, then `import("posthog-js")`, runs the same `init` config, and flushes the
@@ -54,17 +54,24 @@ a browser and **not** scored on production yet (that needs a push, which waits o
   fails (`convex/translate.test.ts`, "owner reads a translated Edition"), which fails the same
   with this change stashed, so it predates 08. `convex/routine.test.ts` failed once and passed
   on rerun.
-- **The 07 byte budget is not changed.** `scripts/lighthouse-budget.json` says its numbers are the
-  achieved median of a production run and says nothing about lowering them by hand when a win
-  lands, and this win has no production run yet. Inferred, not measured: script bytes on `/`
-  should fall by roughly the SDK's transfer size (02's Answer put the production chunk at 89 KiB),
-  from the 307,427 B budget toward 220 KB. **For Jonathan:** after the push, the post-deploy
-  Lighthouse run's `summary.json` gives the real figure; tighten `/`'s `script` and `total` to it,
-  with `source` pointing at that run, or the 2% guard on `/` stays about 89 KB loose.
+- **Production, measured.** Pushed with Jonathan's yes as part of `79eac0d..315a747`. The
+  post-deploy 07 run on `315a747` (GitHub Actions `48129791109`, 2026-12-08T18:27Z, mobile,
+  median of 3, passed) is kept in `../assets/2026-12-08-08-posthog-lazy/`. On `/`, script transfer
+  fell from 307,427 to 216,751 B and total from 549,343 to 458,695 B against the 07 floor run on
+  `0b9af06`. "Reduce unused JavaScript" fell from 79 KiB (02) to 20 KiB, and the SDK chunk
+  (`59ef1d6f-*.js`, 91,511 B in the floor run) is gone from the five largest scripts. Performance
+  on `/` was 97 (92 to 98), but this runner is far quieter than the workstation that set the floor
+  (benchmark 2,453 against 834 to 1,490), so that number is not comparable to 02's.
+- **The 07 byte budget for `/` is tightened**, in `e150607`, as the chief of
+  staff asked on 2026-12-08: `scripts/lighthouse-budget.json` `/` now holds total 458,695 and
+  script 216,751, and `source` names the run above for those two numbers only. Measured: the check
+  passes on the new run and fails on the old floor run (script 307,427 > 221,086, total 549,343 >
+  467,869), so the SDK coming back into the first load would turn the run red.
+- **Not tightened, noted:** `/terms`, `/privacy` and `/refunds` also fell on the same run, script
+  about 271 KB to 180 KB each (179,656 to 179,678 B), so their byte budgets are about 91 KB loose.
+  Out of this ticket's brief; a one-line edit per URL from the same run if wanted.
 - **Trade-off, inferred from the code, not observed.** On a page where analytics has not started,
   `global-error.tsx` now has to fetch the SDK chunk before it can report, and under deploy skew
   (the case it handles) that fetch can fail too, and the 250 ms beat before its reload may not
   cover the download. Routes outside the four deferred paths start analytics at mount, so there
   the SDK is usually already in by the time anything throws.
-- **Not done here:** the Lighthouse "Reduce unused JavaScript" figure on production `/` (28 then
-  79 KiB in 02) has not been re-scored; the next post-deploy 07 run is the measurement.
