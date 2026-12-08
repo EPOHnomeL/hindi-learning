@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { OUTPUT, bundleAuthoringAssets, renderAssetsModule } from "./bundle-authoring-assets";
+import { OUTPUT, TEACH_DOCS, bundleAuthoringAssets, renderAssetsModule } from "./bundle-authoring-assets";
 import { LESSON_FOOT, LESSON_HEAD, REFERENCE_HEAD, TEACH_INSTRUCTIONS } from "../convex/authoringAssets.generated";
 
 test("renderAssetsModule is deterministic and embeds every source verbatim", () => {
@@ -35,6 +35,12 @@ test("the committed bundle is what the bundler produces from today's sources", (
   // `readSource`; a stale generated file mismatches. Fix either by running
   // `pnpm bundle:authoring`.
   expect(bundleAuthoringAssets()).toBe(readFileSync(OUTPUT, "utf8"));
+});
+
+test("no bundled teach doc lives where the skills CLI can delete it", () => {
+  // `skills update` deleted a bundled source twice (e242e50, e3fb080). Every doc the
+  // product prompt reads must live in a directory this repo owns.
+  expect(TEACH_DOCS.filter((rel) => rel.startsWith(".agents/") || rel.startsWith(".claude/"))).toEqual([]);
 });
 
 test("a source the skills CLI has deleted is named, not swallowed", () => {

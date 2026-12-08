@@ -11,25 +11,25 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 // The teach instructions, in the order they compose into the system prompt. Paths
-// resolve against the repo root (`.agents/skills/teach/` is the real skill dir;
-// `.claude/skills` symlinks into it).
+// resolve against the repo root.
 //
 // Ownership matters here. `.agents/skills/teach/` is owned by the skills CLI, and
 // `npx skills update` deletes from it: `e242e50` (2026-08-27) removed `AUTHORING.md`
-// upstream and left this bundler unable to start for eleven days. So the authoring
-// *contract*, the one doc that is this repo's lesson mechanics rulebook rather than
-// upstream teaching judgement, now lives in `lessons/` beside the template and
-// partials it describes, where the CLI cannot reach it. The five below are the live
-// skill: copying them here would create exactly the drift this file exists to
-// prevent, so they stay pointed at the skill and `bundleAuthoringAssets` refuses
-// loudly if the CLI takes another one.
-const TEACH_DOCS = [
-  ".agents/skills/teach/SKILL.md",
+// and `e3fb080` (2026-12-07) removed `GLOSSARY-FORMAT.md`, each time leaving this
+// bundler unable to start. The product prompt is this repo's, not upstream's, so
+// every doc it bundles now lives in `lessons/` where the CLI cannot reach it:
+// `AUTHORING.md` since 2026-09-08, the rest under `lessons/teach/` since 2026-12-08
+// (copied from the skill as it stood before `e3fb080`, so that update's small edits
+// to SKILL.md and LEARNING-RECORD-FORMAT.md are not in the prompt). A skills update no
+// longer changes the prompt; to take upstream edits, diff `.agents/skills/teach/`
+// against `lessons/teach/` and copy across on purpose.
+export const TEACH_DOCS = [
+  "lessons/teach/SKILL.md",
   "lessons/AUTHORING.md",
-  ".agents/skills/teach/MISSION-FORMAT.md",
-  ".agents/skills/teach/LEARNING-RECORD-FORMAT.md",
-  ".agents/skills/teach/GLOSSARY-FORMAT.md",
-  ".agents/skills/teach/RESOURCES-FORMAT.md",
+  "lessons/teach/MISSION-FORMAT.md",
+  "lessons/teach/LEARNING-RECORD-FORMAT.md",
+  "lessons/teach/GLOSSARY-FORMAT.md",
+  "lessons/teach/RESOURCES-FORMAT.md",
 ] as const;
 const HEAD_PARTIAL = "lessons/_partials/head.html";
 const FOOT_PARTIAL = "lessons/_partials/foot.html";
