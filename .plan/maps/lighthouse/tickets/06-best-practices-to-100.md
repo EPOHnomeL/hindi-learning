@@ -1,6 +1,8 @@
 ---
 type: task
 blocked_by: [01]
+claimed_by: cos-step-6
+claimed_at: 2026-12-08T11:53:34+02:00
 ---
 # Best Practices to 100 on the four public routes
 
