@@ -43,7 +43,11 @@ Reached, except for one thing a human has to do on a real iPhone. See Notes.
   effort. Its record is the tickets, the spec and ADR 0030.
 - **Reopened 2026-12-08 for one build ticket, 06**, styling the Offline Catalogue to
   match the signed-in Dashboard after the human's phone walk of 05. It is execution,
-  like the rest of this map's tickets, and adds no decision to ADR 0030.
+  like the rest of this map's tickets, and adds no decision to ADR 0030. State on
+  2026-12-08: the human approved a side-by-side mockup, the code is in `0a3a7b9`
+  (typecheck and 359 component tests pass), but nobody has seen the real page yet
+  because no dev server was running, so 06 stays claimed with no Answer until the
+  human has looked at it offline.
 
 ## Decisions so far
 
