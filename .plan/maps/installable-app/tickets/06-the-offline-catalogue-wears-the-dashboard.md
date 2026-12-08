@@ -8,7 +8,7 @@ blocked_by: [05]
 
 The human walked the offline swap on their phone on 2026-12-08 (signed in, real airplane
 mode, production) and passed it, adding: "the styling of the offline page just doesnt
-match the home page". Asked which home he meant, they chose the **signed-in Dashboard**
+match the home page". Asked which home they meant, they chose the **signed-in Dashboard**
 (2026-12-08), the obvious reading since only a signed-in learner reaches the Offline
 Catalogue with anything in it.
 
