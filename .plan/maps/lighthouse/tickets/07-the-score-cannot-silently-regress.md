@@ -58,7 +58,7 @@ What to get right rather than guess:
 Built 2026-12-08 in `3ef28a4`. **Decided by Jonathan in a grilling the same day, all three as
 recommended:** a split gate, run by GitHub Actions after every production deploy, and no
 pre-merge gate on PRs. The deliberate failure was measured on a local build, not on
-production; the GitHub Actions path has not run yet, because nothing is pushed.
+production. The GitHub Actions path ran on 2026-12-08 after the push; see the first limit below.
 
 **The instrument: a split gate, and why.** 01 measured the noise (2026-12-07): accessibility,
 best practices and SEO did not move once across 40 runs, while mobile performance swung up to
@@ -136,8 +136,15 @@ performance warning and a URL missing from the run.
 
 **Known limits, not fixed.**
 
-- The first real GitHub Actions run is unproven until this is pushed and the next production
-  deploy lands; read that run's log before trusting a green.
+- **First GitHub Actions runs, 2026-12-08 (pushed with Jonathan's yes).** Run `48058390368`
+  on `47f1a42` aborted before scoring: the signed-out guard looked for the h1 in the report,
+  which is there only when the h1 is the LCP element, and on the runner the LCP element was
+  the "What a lesson looks like" heading (its final screenshot showed the Landing). Fixed in
+  `e85d620`: any Landing h1/h2 counts. Run `48059254315` on `e85d620` passed, floor held, in
+  3.5 minutes end to end (2 m 41 s of scoring). Its mobile performance was 98 to 100 on
+  every URL except one run of 69 on `/`: the runner is far quieter than the workstation that
+  set the floor, so the performance floors are loose. Raising them from a few runner medians
+  is a later call; they only warn either way.
 - "Largest scripts" did not name the culprit in the demo: `qrcode` landed inside a page chunk
   outside the top five. For a byte failure, compare the run's chunk list with the floor run's
   reports in `../assets/2026-12-08-07-floor/mobile/`.
