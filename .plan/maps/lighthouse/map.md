@@ -99,6 +99,9 @@ not: Lighthouse scores a Convex skeleton there, and that surface belongs to
   GitHub Actions scores production after every deploy and weekly (mobile, median of 3); a11y/BP/SEO
   below 100 or bytes over budget +2% fail, performance only warns 10 under; floor from production
   `0b9af06` in `scripts/lighthouse-budget.json`; no PR gate, no bypass secret. Failure demonstrated locally.
+- [08, posthog-js loads when analytics starts](tickets/08-the-analytics-sdk-loads-when-analytics-starts.md):
+  the SDK is a dynamic import behind a `posthog` wrapper that holds calls until it lands; First Load JS of
+  `/` 278 to 190 kB (local); production re-score and tightening `/`'s byte budget wait on the push.
 
 ## Not yet specified
 
