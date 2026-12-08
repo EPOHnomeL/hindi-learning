@@ -41,6 +41,9 @@ Reached, except for one thing a human has to do on a real iPhone. See Notes.
   it. Until that walk happens, "the app works on iPhone" is an untested claim.
 - The four tickets that stay here are resolved, so this map is closed as a planning
   effort. Its record is the tickets, the spec and ADR 0030.
+- **Reopened 2026-12-08 for one build ticket, 06**, styling the Offline Catalogue to
+  match the signed-in Dashboard after the human's phone walk of 05. It is execution,
+  like the rest of this map's tickets, and adds no decision to ADR 0030.
 
 ## Decisions so far
 
