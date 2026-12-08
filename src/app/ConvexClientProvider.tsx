@@ -3,7 +3,6 @@
 import { ConvexAuthNextjsProvider } from "@convex-dev/auth/nextjs";
 import { ConvexReactClient, useQuery } from "convex/react";
 import { ConvexQueryCacheProvider } from "convex-helpers/react/cache";
-import posthog from "posthog-js";
 import { type ReactNode, useEffect } from "react";
 import { ThemeProvider } from "./_components/ThemeContext";
 import { TenantProvider } from "./_components/TenantContext";
@@ -12,7 +11,7 @@ import { LocaleSync } from "~/i18n/locale-client";
 import type { TenantSlug } from "~/lib/tenant";
 import { api } from "../../convex/_generated/api";
 import { AuthTokenRefreshFailed, retryingTokenFetcher, sleepUntilOnline } from "~/lib/authTokenRetry";
-import { isPostHogInitialized, onPostHogReady } from "./PostHogClient";
+import { isPostHogInitialized, onPostHogReady, posthog } from "./PostHogClient";
 
 // The Convex client refreshes a signed-in learner's token through the fetcher the
 // auth provider hands `setAuth`, and it schedules that refresh with a bare `void`,

@@ -3,11 +3,10 @@
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
 import { useQueries, type RequestForQueries } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
-import posthog from "posthog-js";
 import { api } from "../../../convex/_generated/api";
 import type { TenantSlug } from "~/lib/tenant";
 import { claimSkewReload, sessionStore } from "~/lib/deploy-skew";
-import { isPostHogInitialized } from "../PostHogClient";
+import { isPostHogInitialized, posthog } from "../PostHogClient";
 
 // The resolved tenant (displayName, palette, logoUrl, faviconUrl, flags), or
 // `null` for the default site / an unseeded host. `undefined` while the client

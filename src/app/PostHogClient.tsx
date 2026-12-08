@@ -1,19 +1,25 @@
 "use client";
 
-import posthog from "posthog-js";
+import type { PostHog } from "posthog-js";
 import { useEffect } from "react";
 import { env } from "../../env.js";
 import { dropFramelessNetworkRejection } from "../lib/posthogBeforeSend";
 
+// posthog-js is loaded with a dynamic import when analytics starts, never
+// statically (lighthouse ticket 08): a static import put its ~89 KB chunk in the
+// first load of every public page, where Lighthouse counted it as unused because
+// the start itself is deferred (below). Code that reports anything imports the
+// `posthog` wrapper at the bottom of this file, not the SDK.
 let isInitialized = false;
+let sdk: PostHog | null = null;
 const readyListeners = new Set<() => void>();
 
-// Run `cb` once PostHog is initialised: now if it already is, else when
-// initializePostHog() succeeds. Returns an unsubscribe. Exists because init is
-// deferred on the public pages (below), so code that runs before it, like
-// identify for a signed-in learner on `/`, must wait rather than give up.
+// Run `cb` once the SDK is loaded and initialised: now if it already is, else
+// when it arrives. Returns an unsubscribe. Exists because init is deferred on the
+// public pages (below), so code that runs before it, like identify for a
+// signed-in learner on `/`, must wait rather than give up.
 export function onPostHogReady(cb: () => void) {
-  if (isInitialized) {
+  if (sdk) {
     cb();
     return () => {};
   }
@@ -43,50 +49,65 @@ export function initializePostHog() {
     return false;
   }
 
-  posthog.init(projectToken, {
-    api_host: host,
-    // NEXT_PUBLIC_POSTHOG_HOST is the managed reverse proxy (t.my-course.app),
-    // not a posthog.com host, so posthog-js cannot infer where the UI lives: its
-    // fallback rewrites `.i.posthog.com` to `.posthog.com` and otherwise reuses
-    // api_host verbatim, which would point the toolbar and every "view in
-    // PostHog" link at the proxy. Name the EU app host explicitly. Hardcoded
-    // because the region is a property of project 264778, not of the deploy.
-    ui_host: "https://eu.posthog.com",
-    defaults: "2026-01-30",
-    capture_exceptions: true,
-    // Core Web Vitals from the field (perceived-performance ticket 01). Until
-    // 2026-09-09 the only performance numbers this project had came from local
-    // production builds on a developer connection, which says nothing about a
-    // mid-range Android phone on South African mobile data. That is the
-    // population every perceived-performance ticket is actually for, so every
-    // one of them would otherwise resolve on "it should be faster" rather than
-    // "it is".
-    //
-    // `web_vitals` ONLY, and `network_timing` deliberately left off. Web vitals
-    // are page-level timings (LCP, INP, CLS) and carry no request contents;
-    // network_timing captures per-request resource timing, which is both a
-    // bigger payload and a different privacy question than the one `/privacy`
-    // answers today. If it is ever wanted, it needs its own line on that page.
-    //
-    // This adds NO person property. The identity commitment in
-    // `ConvexClientProvider.tsx` still holds: the Convex user document ID and
-    // nothing else, no email and no name.
-    capture_performance: { web_vitals: true },
-    // Drop frameless unhandled network rejections before they reach error
-    // tracking: they arrive with no stack, so they are untriageable and recur
-    // on every flaky connection.
-    before_send: dropFramelessNetworkRejection,
-    debug: process.env.NODE_ENV === "development",
-  });
+  // Set before the SDK arrives so the `isPostHogInitialized()` gates at the call
+  // sites let calls through; the wrapper below holds them until it lands.
   isInitialized = true;
-  for (const cb of readyListeners) cb();
-  readyListeners.clear();
+  void import("posthog-js").then(({ default: posthog }) => {
+    posthog.init(projectToken, {
+      api_host: host,
+      // NEXT_PUBLIC_POSTHOG_HOST is the managed reverse proxy (t.my-course.app),
+      // not a posthog.com host, so posthog-js cannot infer where the UI lives: its
+      // fallback rewrites `.i.posthog.com` to `.posthog.com` and otherwise reuses
+      // api_host verbatim, which would point the toolbar and every "view in
+      // PostHog" link at the proxy. Name the EU app host explicitly. Hardcoded
+      // because the region is a property of project 264778, not of the deploy.
+      ui_host: "https://eu.posthog.com",
+      defaults: "2026-01-30",
+      capture_exceptions: true,
+      // Core Web Vitals from the field (perceived-performance ticket 01). Until
+      // 2026-09-09 the only performance numbers this project had came from local
+      // production builds on a developer connection, which says nothing about a
+      // mid-range Android phone on South African mobile data. That is the
+      // population every perceived-performance ticket is actually for, so every
+      // one of them would otherwise resolve on "it should be faster" rather than
+      // "it is".
+      //
+      // `web_vitals` ONLY, and `network_timing` deliberately left off. Web vitals
+      // are page-level timings (LCP, INP, CLS) and carry no request contents;
+      // network_timing captures per-request resource timing, which is both a
+      // bigger payload and a different privacy question than the one `/privacy`
+      // answers today. If it is ever wanted, it needs its own line on that page.
+      //
+      // This adds NO person property. The identity commitment in
+      // `ConvexClientProvider.tsx` still holds: the Convex user document ID and
+      // nothing else, no email and no name.
+      capture_performance: { web_vitals: true },
+      // Drop frameless unhandled network rejections before they reach error
+      // tracking: they arrive with no stack, so they are untriageable and recur
+      // on every flaky connection.
+      before_send: dropFramelessNetworkRejection,
+      debug: process.env.NODE_ENV === "development",
+    });
+    sdk = posthog;
+    for (const cb of readyListeners) cb();
+    readyListeners.clear();
+  });
   return true;
 }
 
+// True once analytics has started, even if the SDK is still on its way.
 export function isPostHogInitialized() {
   return isInitialized;
 }
+
+// The SDK methods this app calls, held until the SDK is loaded and initialised.
+export const posthog = {
+  capture: (...a: Parameters<PostHog["capture"]>) => void onPostHogReady(() => sdk!.capture(...a)),
+  captureException: (...a: Parameters<PostHog["captureException"]>) =>
+    void onPostHogReady(() => sdk!.captureException(...a)),
+  identify: (...a: Parameters<PostHog["identify"]>) => void onPostHogReady(() => sdk!.identify(...a)),
+  reset: (...a: Parameters<PostHog["reset"]>) => void onPostHogReady(() => sdk!.reset(...a)),
+};
 
 // The four ungated pages a stranger lands on (lighthouse map, 2026-12-07). Here
 // PostHog waits for the visitor's first interaction, or DEFER_MS after load,

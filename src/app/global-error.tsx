@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import posthog from "posthog-js";
-import { initializePostHog } from "./PostHogClient";
+import { initializePostHog, posthog } from "./PostHogClient";
 import { claimChunkReload, isChunkLoadError, sessionStore } from "~/lib/chunk-error";
 
 export default function GlobalError({
