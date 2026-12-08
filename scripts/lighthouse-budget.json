@@ -1,6 +1,6 @@
 {
   "$comment": "The Lighthouse floor (lighthouse map, ticket 07). Every number is the achieved median of the source run, not an aspiration. Checked by scripts/lighthouse-check.mjs after every production deploy (.github/workflows/lighthouse.yml). accessibility, best-practices, seo and bytes fail the run; performance only warns.",
-  "source": "https://www.my-course.app on Vercel production 0b9af06, measured 2026-12-08T11:55:09.306Z, mobile, median of 5: .plan/maps/lighthouse/assets/2026-12-08-07-floor/summary.json",
+  "source": "https://www.my-course.app on Vercel production 0b9af06, measured 2026-12-08T11:55:09.306Z, mobile, median of 5: .plan/maps/lighthouse/assets/2026-12-08-07-floor/summary.json. Except / bytes, tightened by lighthouse ticket 08 to production 315a747, measured 2026-12-08T18:27:36.146Z, mobile, median of 3, GitHub Actions run 48129791109: .plan/maps/lighthouse/assets/2026-12-08-08-posthog-lazy/summary.json",
   "preset": "mobile",
   "tolerance": {
     "performancePoints": 10,
@@ -15,8 +15,8 @@
         "seo": 100
       },
       "bytes": {
-        "total": 549343,
-        "script": 307427
+        "total": 458695,
+        "script": 216751
       }
     },
     "/terms": {
