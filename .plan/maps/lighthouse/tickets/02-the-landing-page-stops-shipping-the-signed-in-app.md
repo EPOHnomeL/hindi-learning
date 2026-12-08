@@ -1,8 +1,6 @@
 ---
 type: task
 blocked_by: [01]
-claimed_by: cos-step-8-lighthouse-02
-claimed_at: 2026-12-08T13:37:30+02:00
 ---
 # The landing page stops shipping the signed-in app to strangers
 
@@ -71,8 +69,37 @@ a scroll, and untouched it starts 5.1 s after load; none of 20 Lighthouse runs f
 Mobile on production `3170958` (`../assets/2026-12-07-posthog/`): `/` 67 median (50 to
 85), `/terms` 82, `/privacy` 89, `/refunds` 83, on a host whose CPU benchmark sat mostly
 under 1,200; the quiet runs scored 85 on `/` and 99 on `/privacy`. `/` LCP holds at 3.5
-to 3.6 s in Lantern's simulation, so `/` is not shown at 90 on this machine. Still owed:
-a bespoke tenant landing walked, the offline swap walked, and a quiet-hardware reading.
+to 3.6 s in Lantern's simulation, so `/` is not shown at 90 on this machine.
+
+**Walked 2026-12-08 on production `0b9af06`, agent browser, incognito profile (no session
+cookie).** The Dashboard is two chunks, read off production's `app/page-4ab39308bebc233e.js`
+and webpack runtime: `9289-3180e347a80acc68.js` and `5857.4e4190742433913d.js` (the latter
+fetched by hand to confirm it holds the Dashboard, 28,316 B). The YwamPotch landing is
+`677.62e39c7df279da8b.js`.
+- *Signed-out `/` on `www.my-course.app`, walked:* the resource timing list after 9 s held
+  27 scripts, none of them 9289, 5857 or 677. This is the browser's own network record read
+  by script, not a DevTools panel screenshot. Landing h1 rendered.
+- *Bespoke tenant landing, walked:* `ywampotch.my-course.app/` (the only registry entry)
+  renders the YwamPotch page ("Discover your calling, walk in your creation design.",
+  "Evangelism. Training. Mercy.") with its sign-in form, fetches chunk 677 and neither
+  Dashboard chunk. `curl` of the same URL shows the YwamPotch headings in the server HTML;
+  the default Landing's headline appears there only inside the message catalogue payload.
+- *Offline swap, signed out, simulated:* forcing `navigator.onLine` false and dispatching
+  `offline` on the ywampotch page swapped the Landing for the Offline Catalogue ("You are
+  offline. Showing the last saved list." plus the empty state). This proves the swap is
+  wired in the production build; it is not a real network cut and not a signed-in learner.
+- *`OfflineHome` stays eager, decided 2026-12-08.* `public/sw.js` caches `/_next/static/*`
+  cache-first, but only what the browser has already fetched. A lazy `OfflineHome` chunk is
+  never fetched online (it renders only offline), so on the first offline boot it would be
+  missing from the cache and the swap would fail exactly when it is needed. Eager, it rides
+  in `app/page-*.js`, which every visit to `/` caches. Inferred from reading `sw.js`, not
+  walked with the chunk split out.
+- *Quiet-hardware reading: out of scope for 02, recorded 2026-12-08.* This workstation's CPU
+  benchmark is the noise source, and 07 owns the runner and its tolerance; the two quiet runs
+  above (80, 81, then 85 on `/`) are the best reading this machine gives.
+
+Still owed before the Answer: the offline swap for a **signed-in** learner on a real network
+cut (the human's account and device), after which this ticket can resolve.
 
 ## Done when
 
