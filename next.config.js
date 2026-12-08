@@ -21,6 +21,10 @@ const config = {
   // description" on all four public URLs. The root generateMetadata only awaits
   // the tenant lookup the layout already awaits, so this costs no extra trip.
   htmlLimitedBots: /.*/,
+  // The qualities next/image may request (lighthouse 03, 2026-12-08). The
+  // founder portrait asks for 60; 75 is the default every other Image gets.
+  // Next 15 warns on an unlisted quality and Next 16 refuses it.
+  images: { qualities: [60, 75] },
   experimental: {
     // Reuse a visited page's RSC payload for five minutes (2026-09-21). Every
     // route here is dynamic (the root layout reads headers() for the tenant), and

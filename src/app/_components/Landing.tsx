@@ -45,7 +45,7 @@ import { useTheme } from "./ThemeContext";
 //     (`NEXT_PUBLIC_SAMPLE_LESSON_URL`, else it scrolls to the tappable mocks);
 //   - the phone mocks moved up under the hero so the product peeks above the
 //     fold on desktop, and the quiz frame is tappable (PhoneMocks);
-//   - the founder quote is written and carries a portrait (`/images/founder.png`);
+//   - the founder quote is written and carries a portrait (`/images/founder.jpg`);
 //   - the FAQ opens on "why not just paste it into ChatGPT?".
 
 // Display copy lives in the "Landing" namespace; the constants hold only the
@@ -128,7 +128,7 @@ export function Landing() {
     ...[1, 2, 3, 4, 5].map((n) => ({ q: t(`faq.q${n}`), a: t(`faq.a${n}`) })),
   ];
 
-  // The portrait beside the founder quote. `public/images/founder.png` is the
+  // The portrait beside the founder quote. `public/images/founder.jpg` is the
   // slot; if it ever fails to load the aside drops away and the quote widens to
   // fill the row, which beats a broken-image icon beside a personal statement.
   const [portrait, setPortrait] = useState(true);
@@ -336,10 +336,15 @@ export function Landing() {
             portrait ? (
               <div className="relative mx-auto aspect-square w-full max-w-[16rem] overflow-hidden rounded-2xl border border-line bg-card shadow-sm">
                 <Image
-                  src="/images/founder.png"
+                  src="/images/founder.jpg"
                   alt={t("founder.byline")}
                   fill
                   sizes="(min-width: 1024px) 16rem, 60vw"
+                  // q60, not the default 75 (lighthouse 03, 2026-12-08): at 75
+                  // the desktop w=384 variant was 21 KB for 288x288 visible
+                  // pixels and Lighthouse's image-delivery audit fired "increase
+                  // compression"; q60 is 17 KB, under its 1/6 byte per pixel line.
+                  quality={60}
                   // The photo is a landscape selfie with the face in its left
                   // quarter, so a centred square crop cut it in half. Anchoring
                   // the crop left puts the face a third of the way in.
