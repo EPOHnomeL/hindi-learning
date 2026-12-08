@@ -83,6 +83,10 @@ not: Lighthouse scores a Convex skeleton there, and that surface belongs to
   `pnpm lighthouse <baseUrl>`; mobile baseline 2026-12-07 on production `22b4a93`:
   `/` 50/93/100/82, `/terms` 84/95/100/90, `/privacy` and `/refunds` 92/95/100/90
   (perf/a11y/BP/SEO). Only performance is noisy run to run.
+- [06, best practices and the console walk](tickets/06-best-practices-to-100.md):
+  BP already 100 everywhere; signed-out cold loads of all four URLs walked 2026-12-08 with
+  0 console errors; source maps go to PostHog only (`.map` 403), the audit still passes;
+  CSP not built (informative, zero points).
 
 ## Not yet specified
 
