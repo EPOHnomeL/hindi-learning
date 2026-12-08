@@ -1,6 +1,8 @@
 ---
 type: task
 blocked_by: [01]
+claimed_by: cos-step-8-lighthouse-02
+claimed_at: 2026-12-08T13:37:30+02:00
 ---
 # The landing page stops shipping the signed-in app to strangers
 
