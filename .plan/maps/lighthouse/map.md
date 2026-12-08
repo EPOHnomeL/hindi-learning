@@ -91,6 +91,10 @@ not: Lighthouse scores a Convex skeleton there, and that surface belongs to
   only finding was desktop `/` "increase compression" (7 KiB); `founder.png` 2,346,006 B became
   `founder.jpg` 148,823 B (1024x768, same left crop) served at q60, 17,178 B at w=384; production
   re-score 2026-12-08 shows no image finding on any URL. Face framing confirmed by Jonathan.
+- [02, the landing stops shipping the signed-in app](tickets/02-the-landing-page-stops-shipping-the-signed-in-app.md):
+  Dashboard is a dynamic chunk behind a server cookie check; First Load JS 288 to 277 kB (local);
+  mobile `/` TBT 4,630 to 1,030 ms on production; no Dashboard chunk signed out, ywampotch landing and
+  signed-in offline swap walked 2026-12-08; `OfflineHome` stays eager. Unused JS grew, now the posthog-js SDK.
 
 ## Not yet specified
 

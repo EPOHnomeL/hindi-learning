@@ -98,8 +98,8 @@ fetched by hand to confirm it holds the Dashboard, 28,316 B). The YwamPotch land
   benchmark is the noise source, and 07 owns the runner and its tolerance; the two quiet runs
   above (80, 81, then 85 on `/`) are the best reading this machine gives.
 
-Still owed before the Answer: the offline swap for a **signed-in** learner on a real network
-cut (the human's account and device), after which this ticket can resolve.
+The offline swap for a **signed-in** learner on a real network cut was walked by the human
+on 2026-12-08; see the Answer.
 
 ## Done when
 
@@ -114,3 +114,52 @@ cut (the human's account and device), after which this ticket can resolve.
   the Answer says which hosts were walked.
 - Going offline still swaps to the Offline Catalogue, and the Answer states what was
   decided about loading it eagerly and why.
+
+## Answer
+
+Resolved 2026-12-08. Built in `6ce470d` (server shell plus a dynamic Dashboard chunk),
+`bbf1197` (the `.cert-stage` backdrop held still on landing pages) and `3170958` (PostHog
+starts at first interaction or 5 s on the public paths). Each line below says whether it
+was walked or inferred.
+
+- **First Load JS of `/`:** 288 to 277 kB on a local `pnpm build` (2026-12-07, before and
+  after `6ce470d`), against the 282 kB baseline of the 2026-09-09 scan. Measured, local build.
+- **TBT, mobile `/` median run, production:** 4,630 ms at baseline (`22b4a93`, host CPU
+  benchmark 804) to 1,120 ms (`e35c7d9`, benchmark 1490) and 1,030 ms (`3170958`, benchmark
+  834.5). The last pair is on comparable host load. Measured with the 01 harness
+  (`../assets/2026-12-07-baseline/`, `-after/`, `-posthog/`); the drop is the sum of all
+  three commits, not 02's chunk split alone.
+- **"Reduce unused JavaScript", mobile `/`: not smaller, and the Done-when is not met as
+  written.** Baseline flagged 28 KiB (PostHog `surveys.js` only); after `3170958` it flags
+  79 KiB, all of it chunk `59ef1d6f-*.js` (89 KiB), which is the `posthog-js` SDK (274 KB
+  file, 72 `posthog` identifiers; read 2026-12-08). The Dashboard never appeared in this
+  finding, before or after. What changed is that the SDK still ships in the first load,
+  statically imported by ten modules (`PostHogClient`, `ConvexClientProvider`, `SignIn`,
+  `TenantContext` and others), while its start is now deferred past the Lighthouse window,
+  so its bytes count as unused. Making it a lazy import is a separate change from 02's
+  boundary and is left as a lead for whoever owns PostHog loading; not ticketed here.
+- **Signed-out `/` requests no Dashboard chunk:** walked 2026-12-08 on production `0b9af06`,
+  agent browser, incognito. The Dashboard is `9289-3180e347a80acc68.js` plus
+  `5857.4e4190742433913d.js` (read off the production page chunk and webpack runtime); the
+  resource timing record after 9 s held 27 scripts and neither of them.
+- **Signed-in load lands on the Dashboard with no new wait:** walked 2026-12-07 by the human
+  on `www.my-course.app` (production `e35c7d9`): skeleton HTML from the server, Dashboard
+  with all 35 course cards after reload, no Landing.
+- **Bespoke tenant landing still renders:** walked 2026-12-08 on `ywampotch.my-course.app`
+  (the only registry entry), production `0b9af06`, agent browser signed out: the YwamPotch
+  page and its sign-in form, server rendered, its own chunk 677 fetched, no Dashboard chunk.
+- **Offline swap:** walked 2026-12-08 by the human on their phone, signed in, real airplane
+  mode, production: the Dashboard, then on reopening offline the Offline Catalogue with his
+  saved courses and not the marketing page, then one reload back to the Dashboard on
+  reconnecting. Also simulated signed out by the agent on the ywampotch host the same day.
+- **`OfflineHome` stays eager, decided 2026-12-08.** `public/sw.js` caches `/_next/static/*`
+  cache-first but only once fetched. A lazy `OfflineHome` chunk is never fetched online, so
+  the first offline boot would find it missing and the swap would fail exactly when needed.
+  Eager, it rides in `app/page-*.js`, cached by every visit to `/`. Inferred from `sw.js`;
+  the human's offline walk exercised the eager path, not a split one.
+- **Quiet-hardware reading: out of scope for 02.** This workstation's CPU is the noise
+  source; 07 owns the runner and its tolerance. Best readings here: 80 and 81 on `e35c7d9`,
+  85 on `3170958`.
+- **Out of scope, noted 2026-12-08:** the human remarked that the offline page's styling does
+  not match the home page. Not restyled here; queued by the chief of staff as its own step
+  (offline page styling to match the home page).
