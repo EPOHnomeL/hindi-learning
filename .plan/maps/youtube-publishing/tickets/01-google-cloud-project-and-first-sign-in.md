@@ -1,6 +1,8 @@
 ---
 type: task
 blocked_by: []
+claimed_by: cos-step-14
+claimed_at: 2026-12-09T08:50:45+02:00
 ---
 # Google Cloud project and the channel's first sign-in
 
