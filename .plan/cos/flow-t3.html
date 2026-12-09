@@ -24,9 +24,9 @@
   .lnP { stroke: var(--primary); stroke-width: 1.6; fill: none; }
 </style>
 <div class="title">How the work flows</div>
-<div class="here">You are at <b>step 3</b>. Everything else is done.</div>
+<div class="here">You are at <b>step 13</b>. Step 3 waits for step 13 to decide how the upload works.</div>
 <div class="diagram">
-<svg viewBox="0 0 700 458" role="img" aria-label="Queue: 1, 2, 4, 5 done. 3 English voices waits until after work. 6 to 9 done. 10 teach bundle fix done. 11 offline page styling is now. 12 lazy PostHog is agent only. 10 teach bundle fix is agent only.">
+<svg viewBox="0 0 700 542" role="img" aria-label="Queue: 1, 2, 4, 5 done. 3 English voices waits until after work. 6 to 9 done. 10 teach bundle fix done. 11 offline page styling is now. 12 lazy PostHog is agent only. 10 teach bundle fix is agent only.">
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted-foreground)"/></marker>
     <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--primary)"/></marker>
@@ -39,9 +39,9 @@
   <rect class="done" x="180" y="26" width="160" height="62" rx="8"/>
   <text class="lbl dim" x="260" y="52" text-anchor="middle">&#10003; 2. Lighthouse</text>
   <text class="sub" x="260" y="71" text-anchor="middle">done</text>
-  <rect class="now" x="360" y="26" width="160" height="62" rx="8"/>
-  <text class="lbl on" x="440" y="52" text-anchor="middle">3. English voices</text>
-  <text class="sub on" x="440" y="71" text-anchor="middle">NOW: watch, then swap</text>
+  <rect class="wait" x="360" y="26" width="160" height="62" rx="8"/>
+  <text class="lbl" x="440" y="52" text-anchor="middle">3. English voices</text>
+  <text class="sub" x="440" y="71" text-anchor="middle">watch, swap after 13</text>
   <rect class="done" x="540" y="26" width="160" height="62" rx="8"/>
   <text class="lbl dim" x="620" y="52" text-anchor="middle">&#10003; 4. Lighthouse 05</text>
   <text class="sub" x="620" y="71" text-anchor="middle">done</text>
@@ -72,6 +72,10 @@
   <text class="lbl dim" x="620" y="220" text-anchor="middle">&#10003; 12. Lazy PostHog</text>
   <text class="sub" x="620" y="239" text-anchor="middle">done, floor tightened</text>
   <line class="ln" x1="520" y1="225" x2="538" y2="225" marker-end="url(#a)"/>
+  <path class="ln" d="M620,256 L620,267 L80,267 L80,276" marker-end="url(#a)"/>
+  <rect class="now" x="0" y="278" width="160" height="62" rx="8"/>
+  <text class="lbl on" x="80" y="304" text-anchor="middle">13. Auto YouTube</text>
+  <text class="sub on" x="80" y="323" text-anchor="middle">NOW: ideate the upload</text>
 
   <line class="ln" x1="160" y1="57" x2="178" y2="57" marker-end="url(#a)"/>
   <line class="ln" x1="340" y1="57" x2="358" y2="57" marker-end="url(#a)"/>
@@ -84,26 +88,26 @@
   <line class="ln" x1="160" y1="225" x2="178" y2="225" marker-end="url(#a)"/>
   <line class="ln" x1="340" y1="225" x2="358" y2="225" marker-end="url(#a)"/>
 
-  <text class="sec" x="0" y="296">EVERY STEP RUNS THIS LOOP</text>
-  <rect class="agent" x="0" y="314" width="150" height="62" rx="8"/>
-  <text class="lbl" x="75" y="340" text-anchor="middle">Agent works</text>
-  <text class="sub" x="75" y="358" text-anchor="middle">builds, renders, measures</text>
-  <rect class="need" x="185" y="314" width="150" height="62" rx="8"/>
-  <text class="lbl" x="260" y="340" text-anchor="middle">You decide</text>
-  <text class="sub" x="260" y="358" text-anchor="middle">one question, by number</text>
-  <polygon points="420,310 470,345 420,380 370,345" class="box"/>
-  <text class="lbl" x="420" y="350" text-anchor="middle">Done?</text>
-  <rect class="agent" x="520" y="314" width="180" height="62" rx="8"/>
-  <text class="lbl" x="610" y="340" text-anchor="middle">Settle thread</text>
-  <text class="sub" x="610" y="358" text-anchor="middle">leaves your list, next step</text>
-  <line class="ln" x1="150" y1="345" x2="183" y2="345" marker-end="url(#a)"/>
-  <line class="ln" x1="335" y1="345" x2="368" y2="345" marker-end="url(#a)"/>
-  <line class="ln" x1="470" y1="345" x2="518" y2="345" marker-end="url(#a)"/>
-  <text class="sub" x="494" y="338" text-anchor="middle">yes</text>
-  <path class="lnP" d="M420,380 L420,408 L75,408 L75,378" marker-end="url(#ap)"/>
-  <text class="gate" x="248" y="402" text-anchor="middle">no: agent carries on with your answer</text>
+  <text class="sec" x="0" y="380">EVERY STEP RUNS THIS LOOP</text>
+  <rect class="agent" x="0" y="398" width="150" height="62" rx="8"/>
+  <text class="lbl" x="75" y="424" text-anchor="middle">Agent works</text>
+  <text class="sub" x="75" y="442" text-anchor="middle">builds, renders, measures</text>
+  <rect class="need" x="185" y="398" width="150" height="62" rx="8"/>
+  <text class="lbl" x="260" y="424" text-anchor="middle">You decide</text>
+  <text class="sub" x="260" y="442" text-anchor="middle">one question, by number</text>
+  <polygon points="420,394 470,429 420,464 370,429" class="box"/>
+  <text class="lbl" x="420" y="434" text-anchor="middle">Done?</text>
+  <rect class="agent" x="520" y="398" width="180" height="62" rx="8"/>
+  <text class="lbl" x="610" y="424" text-anchor="middle">Settle thread</text>
+  <text class="sub" x="610" y="442" text-anchor="middle">leaves your list, next step</text>
+  <line class="ln" x1="150" y1="429" x2="183" y2="429" marker-end="url(#a)"/>
+  <line class="ln" x1="335" y1="429" x2="368" y2="429" marker-end="url(#a)"/>
+  <line class="ln" x1="470" y1="429" x2="518" y2="429" marker-end="url(#a)"/>
+  <text class="sub" x="494" y="422" text-anchor="middle">yes</text>
+  <path class="lnP" d="M420,464 L420,492 L75,492 L75,462" marker-end="url(#ap)"/>
+  <text class="gate" x="248" y="486" text-anchor="middle">no: agent carries on with your answer</text>
 
-  <text class="sub" x="0" y="448">Filled = you are here. Blue outline = needs you. Green outline = agent only. Grey with tick = done. Dashed = waiting.</text>
+  <text class="sub" x="0" y="532">Filled = you are here. Blue outline = needs you. Green outline = agent only. Grey with tick = done. Dashed = waiting.</text>
 </svg>
 </div>
 </body></html>
