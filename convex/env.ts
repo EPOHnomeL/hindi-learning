@@ -46,8 +46,13 @@ export function env() {
     isServer: true,
     // Name the offending var in the thrown message (the default is an opaque
     // "Invalid environment variables"), so a bad PAYFAST_MODE etc. is obvious.
-    onValidationError: (error) => {
-      const detail = error.issues.map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`).join("; ");
+    onValidationError: (issues) => {
+      const detail = issues
+        .map((i) => {
+          const path = (i.path ?? []).map((p) => String(typeof p === "object" ? p.key : p)).join(".");
+          return `${path || "(root)"}: ${i.message}`;
+        })
+        .join("; ");
       throw new Error(`Invalid PayFast env config — ${detail}`);
     },
   });

@@ -3,3 +3,11 @@
 # `Domain` and span every tenant subdomain. Per-tenant session isolation (ADR 0025)
 # made it unnecessary — sessions are host-only on upstream defaults — and removed
 # the chore of re-cutting the patch on every `@convex-dev/auth` bump.
+
+# Security overrides for transitive deps whose parents pin a vulnerable range
+# (pnpm audit, 2026-12-14). Drop each once its parent ships the fix itself.
+overrides:
+  next>postcss: ^8.5.35
+  exceljs>uuid: ^11.1.1
+  exceljs>unzipper: ^0.12.5
+  archiver-utils>glob: ^14.0.6
