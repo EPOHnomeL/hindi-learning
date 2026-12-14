@@ -10,6 +10,7 @@ import { learnerCompletion } from "./learners";
 import { preferEdition } from "./editionPreference";
 import { SOURCE_LANG } from "./sourceLang";
 import { narratedLessonKeys } from "./lessonAudio";
+import { livePublishedLangs } from "./publishedEditions";
 
 // The two Sharing-tab nudges (2026-09-21). Both are the same shape: the owner
 // presses a button, we work out who is sitting on something they never used, and
@@ -331,5 +332,86 @@ export const announceAudio = internalMutation({
       }
     }
     return { holders: holders.size, invited: invited.size, sent: !!apply };
+  },
+});
+
+// ---- the YouTube announcement (2026-12-14) -----------------------------------
+//
+// A one-off, like `announceAudio`: every learner of the course, started or not,
+// mailed their own Edition's YouTube video and asked to watch it and pass it on.
+//
+//   npx convex run nudges:announceVideos '{"topicSlug":"prophetic-school"}'                      # count
+//   npx convex run nudges:announceVideos '{"topicSlug":"prophetic-school","testTo":"me@x.com"}'  # one sample
+//   npx convex run nudges:announceVideos '{"topicSlug":"prophetic-school","apply":true}'         # send
+//
+// **Only a published Edition with a video.** The email asks people to share the
+// link, and the ad guide (docs/guides/course-ad/prophetic-school-ad.md) keeps an
+// unpublished Edition's ad Unlisted and unposted. A learner whose Edition is
+// unpublished or has no Ad link is counted under `skipped` and not mailed.
+export const announceVideos = internalMutation({
+  args: {
+    topicSlug: v.string(),
+    apply: v.optional(v.boolean()),
+    testTo: v.optional(v.string()),
+    testLang: v.optional(v.string()),
+  },
+  returns: v.object({
+    editions: v.array(
+      v.object({ lang: v.string(), learners: v.number(), mailed: v.boolean(), published: v.boolean(), video: v.boolean(), audio: v.boolean() }),
+    ),
+    sent: v.number(),
+  }),
+  handler: async (ctx, { topicSlug, apply, testTo, testLang }) => {
+    const topic = await topicBySlug(ctx, topicSlug);
+    if (!topic) throw new Error("topic not found");
+    const { completed, truncated } = await learnerCompletion(ctx, topic);
+    if (truncated) throw new Error("too much progress data to resolve the audience");
+    const published = await livePublishedLangs(ctx, topic._id);
+    const extras = extrasCache(ctx, topic._id);
+    const eligible = async (lang: string) => published.has(lang) && !!(await extras(lang)).videoUrl;
+
+    const byLang = new Map<string, string[]>();
+    const seen = new Set<string>();
+    for (const userId of completed.keys()) {
+      const user = await ctx.db.get(userId);
+      if (!user?.email || seen.has(user.email)) continue;
+      seen.add(user.email);
+      const lang = await editionFor(ctx, topic._id, userId);
+      byLang.set(lang, [...(byLang.get(lang) ?? []), user.email]);
+    }
+    const editions = [];
+    const mail: Recipient[] = [];
+    for (const [lang, emails] of [...byLang].sort()) {
+      const e = await extras(lang);
+      const ok = await eligible(lang);
+      if (ok) mail.push(...emails.map((email) => ({ email, lang })));
+      editions.push({ lang, learners: emails.length, mailed: ok, published: published.has(lang), video: !!e.videoUrl, audio: e.audio });
+    }
+
+    const owner = topic.ownerId ? await ctx.db.get(topic.ownerId) : null;
+    const send = async (to: Recipient[]) => {
+      for (const [i, { email, lang }] of to.entries()) {
+        await scheduleInvite(ctx, {
+          ...(await extras(lang)),
+          to: email,
+          kind: "videos",
+          topic,
+          editionLang: lang,
+          inviterEmail: owner?.email ?? "",
+          role: "viewer",
+          delayMs: i * REMINDER_SPACING_MS,
+        });
+      }
+      return to.length;
+    };
+    let sent = 0;
+    if (testTo) {
+      const lang = testLang ?? SOURCE_LANG;
+      if (!(await eligible(lang))) throw new Error(`"${lang}" is unpublished or has no video`);
+      sent = await send([{ email: testTo, lang }]);
+    } else if (apply) {
+      sent = await send(mail);
+    }
+    return { editions, sent };
   },
 });

@@ -26,7 +26,8 @@ export type InviteKind =
   | "reminder"
   | "translator"
   | "audio"
-  | "audio-invited";
+  | "audio-invited"
+  | "videos";
 
 export type InviteData = {
   courseTitle: string;
@@ -36,9 +37,9 @@ export type InviteData = {
   // The URL the button/link points at: the Edition deep link (granted /
   // role-changed) or the sign-up page (invited).
   link: string;
-  // The reminder only (2026-12-14): the Edition's YouTube video (its
-  // `editionLinks.adUrl`), and whether its lessons are narrated. Every other
-  // kind ignores both.
+  // The reminder and the videos email only (2026-12-14): the Edition's YouTube
+  // video (its `editionLinks.adUrl`), and whether its lessons are narrated.
+  // Every other kind ignores both.
   videoUrl?: string;
   audio?: boolean;
 };
@@ -126,10 +127,11 @@ function esc(s: string): string {
 
 // Turn the support address, and the video URL when there is one, into links in
 // an already-escaped note. Each appears at most once in a note.
-function linkify(escaped: string, accent: string, videoUrl?: string): string {
+function linkify(escaped: string, accent: string, urls: (string | undefined)[]): string {
   let out = escaped.replace(SUPPORT_EMAIL, `<a href="mailto:${SUPPORT_EMAIL}" style="color:${accent};">${SUPPORT_EMAIL}</a>`);
-  if (videoUrl) {
-    const u = esc(videoUrl);
+  for (const url of urls) {
+    if (!url) continue;
+    const u = esc(url);
     out = out.replace(u, `<a href="${u}" style="color:${accent};word-break:break-all;">${u}</a>`);
   }
   return out;
@@ -167,12 +169,28 @@ export function renderInviteEmail(kind: InviteKind, data: InviteData, brand: Bra
         ]
           .filter(Boolean)
           .join(" ")
-      : "";
+      : kind === "videos"
+        ? [
+            audio ? `You can listen to the lessons as well as read them: open a lesson and press play under its heading.` : "",
+            `Open the course any time: ${link}`,
+          ]
+            .filter(Boolean)
+            .join(" ")
+        : "";
   const note =
     kind === "audio" || kind === "audio-invited"
       ? `The audio is in English for now, and we are working on bringing it to the other languages. Questions, or trouble playing a lesson? Email ${SUPPORT_EMAIL}.`
       : reminderNote;
-  if (kind === "audio") {
+  // Where the button goes: the video for the videos email, else the course.
+  const ctaLink = kind === "videos" && videoUrl ? videoUrl : link;
+  if (kind === "videos") {
+    // Everyone who holds the course, started or not. Two asks: watch it, and
+    // pass it on. The course link sits in the note under it.
+    subject = `Watch “${courseTitle}” on YouTube, and pass it on`;
+    heading = "Watch it, then pass it on";
+    lead = `“${courseTitle}” now has a short video on YouTube in ${langName}. Watch it, and if the course has helped you, share the link with a friend, your small group or your church.`;
+    cta = "Watch on YouTube";
+  } else if (kind === "audio") {
     // A learner who already holds the course. Say what is new, where the button
     // is and that there is a choice of voice; nothing about how it was made.
     subject = `You can now listen to “${courseTitle}”`;
@@ -237,11 +255,11 @@ export function renderInviteEmail(kind: InviteKind, data: InviteData, brand: Bra
   const because =
     kind === "purchased"
       ? `You received this because you bought a course on ${BRAND}.`
-      : kind === "reminder" || kind === "audio"
+      : kind === "reminder" || kind === "audio" || kind === "videos"
       ? `You received this because you have access to a course on ${BRAND}.`
       : `You received this because someone shared a course with you on ${BRAND}.`;
 
-  const text = `${heading}\n\n${lead}\n\n${note ? `${note}\n\n` : ""}${cta}: ${link}\n\n${because}\n`;
+  const text = `${heading}\n\n${lead}\n\n${note ? `${note}\n\n` : ""}${cta}: ${ctaLink}\n\n${because}\n`;
 
   // Header: the tenant logo (absolute storage URL) when set, else the text
   // wordmark (the brand name in the accent colour) — the pre-whitelabel default.
@@ -252,7 +270,7 @@ export function renderInviteEmail(kind: InviteKind, data: InviteData, brand: Bra
   // Empty for every kind without a note, so those emails are byte-identical.
   const noteHtml = note
     ? `
-              <p style="margin:0 0 26px;font-size:14px;line-height:1.6;color:${C.muted};">${linkify(esc(note), C.accent, videoUrl)}</p>`
+              <p style="margin:0 0 26px;font-size:14px;line-height:1.6;color:${C.muted};">${linkify(esc(note), C.accent, [videoUrl, kind === "videos" ? link : undefined])}</p>`
     : "";
 
   const html = `<!-- invite email -->
@@ -272,11 +290,11 @@ export function renderInviteEmail(kind: InviteKind, data: InviteData, brand: Bra
               <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
                 <tr>
                   <td style="border-radius:8px;background:${C.accent};">
-                    <a href="${esc(link)}" style="display:inline-block;padding:13px 26px;font-family:${FONT};font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:8px;">${cta}</a>
+                    <a href="${esc(ctaLink)}" style="display:inline-block;padding:13px 26px;font-family:${FONT};font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:8px;">${cta}</a>
                   </td>
                 </tr>
               </table>
-              <p style="margin:26px 0 0;font-size:13px;line-height:1.5;color:${C.muted};">Or paste this link into your browser:<br><a href="${esc(link)}" style="color:${C.accent};word-break:break-all;">${esc(link)}</a></p>
+              <p style="margin:26px 0 0;font-size:13px;line-height:1.5;color:${C.muted};">Or paste this link into your browser:<br><a href="${esc(ctaLink)}" style="color:${C.accent};word-break:break-all;">${esc(ctaLink)}</a></p>
             </td>
           </tr>
           <tr>

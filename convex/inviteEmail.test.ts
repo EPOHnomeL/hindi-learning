@@ -132,3 +132,29 @@ describe("the reminder's video and audio", () => {
     }
   });
 });
+
+// The YouTube announcement (2026-12-14): every learner, their Edition's video.
+describe("the videos email", () => {
+  const data = {
+    ...base,
+    langName: "English",
+    link: "https://app.example.com/courses/prophetic-school",
+    videoUrl: "https://youtu.be/u6Xu-5lD5Vo",
+  };
+
+  test("the button is the video, and the course link is still there", () => {
+    const { subject, text, html } = renderInviteEmail("videos", data);
+    expect(subject).toContain("YouTube");
+    expect(text).toContain("share");
+    expect(html).toContain(`href="${data.videoUrl}"`);
+    expect(html).toContain(`href="${data.link}"`);
+    expect(text).toContain(data.link);
+    expect(text).not.toContain("owner@example.com");
+    expect(text).toContain("because you have access to a course");
+  });
+
+  test("mentions audio only when the Edition is narrated", () => {
+    expect(renderInviteEmail("videos", { ...data, audio: true }).text).toContain("press play");
+    expect(renderInviteEmail("videos", data).text).not.toContain("press play");
+  });
+});

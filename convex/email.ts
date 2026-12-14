@@ -58,6 +58,8 @@ export const sendInvite = internalAction({
       // (2026-11-27, nudges.announceAudio): holders, and invitees with no account.
       v.literal("audio"),
       v.literal("audio-invited"),
+      // The YouTube announcement (2026-12-14, nudges.announceVideos).
+      v.literal("videos"),
     ),
     courseTitle: v.string(),
     langName: v.string(),
