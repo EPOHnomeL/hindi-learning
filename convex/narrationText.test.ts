@@ -418,6 +418,50 @@ describe("speakable in Afrikaans", () => {
   });
 });
 
+describe("speakable in Urdu", () => {
+  // Every case is a pattern counted in the edited prophetic-school Urdu Edition on
+  // 2026-12-14, read by Edge's ur-PK voices, which say a bare "16:13" as a time.
+  const EN = String.fromCharCode(0x2013);
+  const DOT = String.fromCharCode(0x00b7);
+  const ARROW = String.fromCharCode(0x2192);
+
+  it("says chapter and verse in Urdu, in the order the page stores them", () => {
+    expect(speakable("یوحنا 16:13؛ لوقا 11:13", "ur")).toBe("یوحنا 16، آیت 13؛ لوقا 11، آیت 13");
+    expect(speakable(`آپ یوحنا 3:1-21پڑھ سکتے ہیں اور مرقس 16:15${EN}20 بھی`, "ur")).toBe(
+      "آپ یوحنا 3، آیات 1 سے 21 پڑھ سکتے ہیں اور مرقس 16، آیات 15 سے 20 بھی",
+    );
+  });
+
+  it("says lessons and pages in Urdu", () => {
+    expect(speakable("نعمتیں (L5-13)، ساتھی (L16-18)، (L7/L1) اور (L7 / L1) اور سبق (L22)", "ur")).toBe(
+      "نعمتیں (اسباق 5 سے 13)، ساتھی (اسباق 16 سے 18)، (سبق 7 یا 1) اور (سبق 7 یا 1) اور سبق (سبق 22)",
+    );
+    expect(speakable(`Holy Spirit Course ${DOT} p. 45 اور (صفحات 42${EN}43) اور pp. 91-93`, "ur")).toBe(
+      "Holy Spirit Course۔ صفحہ 45 اور (صفحات 42 سے 43) اور صفحات 91 سے 93",
+    );
+  });
+
+  it("says approximations, blanks, sums, slashes and emphasis in Urdu", () => {
+    expect(speakable("روزمرہ سننے کی مشق ~10 منٹ", "ur")).toBe("روزمرہ سننے کی مشق تقریباً 10 منٹ");
+    expect(speakable('لکھیں: "______، بوقت ______۔"', "ur")).toBe('لکھیں: "خالی جگہ، بوقت خالی جگہ۔"');
+    expect(speakable("اختیار = جوابدہی + ذمہ داری", "ur")).toBe("اختیار برابر ہے جوابدہی جمع ذمہ داری");
+    expect(speakable("روح القدس / نبوتی اسکول اور روح/نفس، یہ *پورا* کورس", "ur")).toBe(
+      "روح القدس، نبوتی اسکول اور روح یا نفس، یہ پورا کورس",
+    );
+  });
+
+  it("turns dots and arrows into Urdu pauses", () => {
+    expect(speakable(`کون سا ذریعہ؟ ${ARROW} L3 ${DOT} اسے پیش کریں ${ARROW} L4`, "ur")).toBe(
+      "کون سا ذریعہ؟، پھر سبق 3۔ اسے پیش کریں، پھر سبق 4",
+    );
+  });
+
+  it("never puts an English word into an Urdu script", () => {
+    const out = speakable(`یوحنا 3:16 ${DOT} L5 ${DOT} p. 2 ${DOT} ~10 ${DOT} a/b ${DOT} ___ ${ARROW} x`, "ur");
+    expect(out).not.toMatch(/\b(verse|Lesson|page|about|minutes|or|blank|then|Then|to)\b/);
+  });
+});
+
 describe("narrationFromHtml with browser whitespace", () => {
   it("reads a line break inside a paragraph as a space, and keeps paragraphs apart", () => {
     const html = "<p>हर एक\nसच्चे मसीही का।</p><p>दूसरा</p>";

@@ -24,13 +24,17 @@
 // English moved off Kokoro on 2026-12-07 (the owner's instruction, after hearing
 // prophetic-school lesson 1 in both): Edge's en-US-AndrewMultilingualNeural (male)
 // and en-US-AvaMultilingualNeural (female) replace am_michael and bf_emma, rendered
-// by `.narration/render_edge.py`. A language with no entry is not narrated. The FIRST entry is what a learner hears before they have picked.
+// by `.narration/render_edge.py`. Urdu added on 2026-12-14 (the owner asked for
+// it "as for Afrikaans and English"): Edge's Pakistani pair, ur-PK-AsadNeural
+// (male, default) and ur-PK-UzmaNeural (female), Pakistan being where most Urdu
+// readers are; Edge also has ur-IN-SalmanNeural and ur-IN-GulNeural. A language with no entry is not narrated. The FIRST entry is what a learner hears before they have picked.
 export const NARRATION_VOICES_BY_LANG: Readonly<Record<string, readonly string[]>> = {
   en: ["en-US-AndrewMultilingualNeural", "en-US-AvaMultilingualNeural"],
   hi: ["hm_omega", "hf_alpha"],
   es: ["em_alex", "em_santa"],
   fr: ["ff_siwis"],
   af: ["af-ZA-WillemNeural"],
+  ur: ["ur-PK-AsadNeural", "ur-PK-UzmaNeural"],
 };
 
 // A cast whose voices differ by accent, not sex, is labelled by region. The value
@@ -42,6 +46,8 @@ export const NARRATION_VOICE_SEX: Readonly<Record<string, "m" | "f">> = {
   "en-US-AndrewMultilingualNeural": "m",
   "en-US-AvaMultilingualNeural": "f",
   "af-ZA-WillemNeural": "m",
+  "ur-PK-AsadNeural": "m",
+  "ur-PK-UzmaNeural": "f",
 };
 
 export const NARRATION_VOICE_REGION: Readonly<Record<string, "narrationVoiceLatinAmerica" | "narrationVoiceSpain">> = {

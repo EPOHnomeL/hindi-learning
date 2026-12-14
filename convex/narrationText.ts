@@ -158,6 +158,7 @@ export function speakable(text: string, lang = "en"): string {
   if (lang === "es") return speakableSpanish(text);
   if (lang === "fr") return speakableFrench(text);
   if (lang === "af") return speakableAfrikaans(text);
+  if (lang === "ur") return speakableUrdu(text);
   return tidyLines(
     text
       // The authored cross-reference shorthand, in its paired forms, before the
@@ -358,6 +359,43 @@ function speakableAfrikaans(text: string): string {
       .replace(/[^\S\n]*→[^\S\n]*/g, ", dan ")
       .replace(/([?!.]), dan /g, "$1 Dan ")
       .replace(new RegExp(EN_DASH, "g"), "-"),
+  );
+}
+
+// The Urdu Edition, for the patterns counted in prophetic-school's 53 edited Urdu
+// lessons on 2026-12-14 (395 chapter-and-verse references, 635 middle dots, 468
+// "L7" lesson marks, 116 slashes, 48 arrows and tildes, 18 "p." page marks). Read
+// by Edge's ur-PK voices, which say a bare "16:13" as a time of day. The Hindi
+// rules in Urdu words: a hyphen between digits is a range. The references are
+// spoken in the order the page stores them, right or wrong.
+function speakableUrdu(text: string): string {
+  return tidyLines(
+    text
+      .replace(/\*+/g, "")
+      .replace(/\bch\.\s*/g, "باب ")
+      .replace(new RegExp(`\\bL(\\d+)\\s*${RANGE}\\s*L?(\\d+)\\b`, "g"), "اسباق $1 سے $2")
+      .replace(/\bL(\d+)\s*\/\s*L?(\d+)\b/g, "سبق $1 یا $2")
+      .replace(new RegExp(`(\\d+):(\\d+)\\s*${RANGE}\\s*(\\d+)`, "g"), "$1، آیات $2 سے $3 ")
+      .replace(/(\d+):(\d+)/g, "$1، آیت $2")
+      .replace(/\bpp\.\s*/g, "صفحات ")
+      .replace(/\bp\.\s*/g, "صفحہ ")
+      .replace(new RegExp(`(\\d)\\s*${RANGE}\\s*(\\d)`, "g"), "$1 سے $2")
+      .replace(/~\s*/g, "تقریباً ")
+      .replace(/_{3,}/g, "خالی جگہ")
+      .replace(/ = /g, " برابر ہے ")
+      .replace(/ \+ /g, " جمع ")
+      .replace(/ \/ /g, "، ")
+      .replace(/([\p{L}\d])\/(?=[\p{L}\d])/gu, "$1 یا ")
+      .replace(/\bL(\d+)\b/g, "سبق $1")
+      .replace(/§\s*/g, "حصہ ")
+      .replace(/[^\S\n]*·[^\S\n]*/g, "۔ ")
+      .replace(/(^|\n)[^\S\n]*→[^\S\n]*/g, "$1پھر ")
+      .replace(/[^\S\n]*→[^\S\n]*/g, "، پھر ")
+      .replace(new RegExp(EN_DASH, "g"), "-")
+      .replace(/ +([،۔؛)])/g, "$1")
+      .replace(/ {2,}/g, " ")
+      // A sentence that had already ended before a middle dot ends once.
+      .replace(/([۔.?!؟])\s*۔/g, "$1"),
   );
 }
 
