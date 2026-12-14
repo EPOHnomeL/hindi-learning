@@ -133,22 +133,46 @@ describe("the reminder's video and audio", () => {
   });
 });
 
-// The YouTube announcement (2026-12-14): every learner, their Edition's video.
+// The YouTube announcement (2026-12-14): every learner, their Edition's video,
+// the video as the hero and the four things that help it travel.
 describe("the videos email", () => {
   const data = {
     ...base,
     langName: "English",
     link: "https://app.example.com/courses/prophetic-school",
     videoUrl: "https://youtu.be/u6Xu-5lD5Vo",
+    channelUrl: "https://www.youtube.com/@ywampotch",
   };
 
-  test("the button is the video, and the course link is still there", () => {
-    const { subject, text, html } = renderInviteEmail("videos", data);
+  test("leads with the video: a linked thumbnail and a watch button", () => {
+    const { subject, html } = renderInviteEmail("videos", data);
     expect(subject).toContain("YouTube");
-    expect(text).toContain("share");
+    expect(html).toContain('src="https://i.ytimg.com/vi/u6Xu-5lD5Vo/maxresdefault.jpg"');
     expect(html).toContain(`href="${data.videoUrl}"`);
-    expect(html).toContain(`href="${data.link}"`);
+    expect(html.indexOf("i.ytimg.com")).toBeLessThan(html.indexOf("Subscribe"));
+  });
+
+  test("asks for subscribe, like, comment and share, each with a link", () => {
+    const { text, html } = renderInviteEmail("videos", data);
+    for (const word of ["Subscribe", "Like", "Comment", "Share"]) {
+      expect(text).toContain(word);
+      expect(html).toContain(word);
+    }
+    expect(html).toContain('href="https://www.youtube.com/@ywampotch?sub_confirmation=1"');
+    expect(html).toContain("https://wa.me/?text=");
+    expect(html).toContain(encodeURIComponent(data.videoUrl));
+  });
+
+  test("without a channel, Subscribe points at the video", () => {
+    const { html } = renderInviteEmail("videos", { ...data, channelUrl: undefined });
+    expect(html).not.toContain("sub_confirmation");
+    expect(html).toContain("Subscribe");
+  });
+
+  test("keeps the course link and the reason, and never names the owner", () => {
+    const { text, html } = renderInviteEmail("videos", data);
     expect(text).toContain(data.link);
+    expect(html).toContain(`href="${data.link}"`);
     expect(text).not.toContain("owner@example.com");
     expect(text).toContain("because you have access to a course");
   });

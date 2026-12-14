@@ -13,6 +13,20 @@ import type { Brand } from "./inviteEmail";
 
 const RESEND_URL = "https://api.resend.com/emails";
 
+// The channel a YouTube video is on, from YouTube's public oEmbed (no key), for
+// the videos email's one-click Subscribe. Best-effort: null on any failure, and
+// the email then points Subscribe at the video.
+async function youtubeChannel(videoUrl: string): Promise<string | null> {
+  try {
+    const res = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(videoUrl)}`);
+    if (!res.ok) return null;
+    const { author_url } = (await res.json()) as { author_url?: string };
+    return author_url?.startsWith("https://www.youtube.com/") ? author_url : null;
+  } catch {
+    return null;
+  }
+}
+
 export type ResendMessage = { to: string; subject: string; html: string; text: string };
 export type ResendOutcome = { sent: true } | { sent: false; skipped: true } | { sent: false; status: number; body: string };
 
@@ -91,7 +105,16 @@ export const sendInvite = internalAction({
 
     const { subject, html, text } = renderInviteEmail(
       kind,
-      { courseTitle, langName, inviterEmail, role, link, videoUrl, audio },
+      {
+        courseTitle,
+        langName,
+        inviterEmail,
+        role,
+        link,
+        videoUrl,
+        audio,
+        channelUrl: kind === "videos" && videoUrl ? ((await youtubeChannel(videoUrl)) ?? undefined) : undefined,
+      },
       brand,
     );
     // Ship before Resend is configured: log and no-op rather than throw.

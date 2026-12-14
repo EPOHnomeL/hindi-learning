@@ -42,6 +42,9 @@ export type InviteData = {
   // Every other kind ignores both.
   videoUrl?: string;
   audio?: boolean;
+  // The videos email only: the YouTube channel the video is on, for a one-click
+  // Subscribe. Absent, Subscribe points at the video instead.
+  channelUrl?: string;
 };
 
 export type RenderedEmail = { subject: string; html: string; text: string };
@@ -137,6 +140,13 @@ function linkify(escaped: string, accent: string, urls: (string | undefined)[]):
   return out;
 }
 
+// A YouTube video's full-size thumbnail, from a youtu.be, watch, shorts or embed
+// URL; null when the id cannot be read out of it.
+export function youtubeThumbnail(url: string): string | null {
+  const id = url.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{11})/)?.[1];
+  return id ? `https://i.ytimg.com/vi/${id}/maxresdefault.jpg` : null;
+}
+
 // "view" / "edit" — the access verb; and "Viewer" / "Editor" — the role noun.
 const access = (role: InviteData["role"]) => (role === "editor" ? "edit" : "view");
 const roleNoun = (role: InviteData["role"]) => (role === "editor" ? "Editor" : "Viewer");
@@ -150,7 +160,7 @@ const roleNoun = (role: InviteData["role"]) => (role === "editor" ? "Editor" : "
 // - "translator"   — an invited translator with no account; deep-link into
 //                    their Edition, whose URL renders sign-in in place (AppGate).
 export function renderInviteEmail(kind: InviteKind, data: InviteData, brand: Brand = DEFAULT_BRAND): RenderedEmail {
-  const { courseTitle, langName, inviterEmail, role, link, videoUrl, audio } = data;
+  const { courseTitle, langName, inviterEmail, role, link, videoUrl, audio, channelUrl } = data;
   const { name: BRAND, colors: C, logoUrl } = brand;
   const edition = `the ${langName} edition of “${courseTitle}”`;
 
@@ -188,8 +198,8 @@ export function renderInviteEmail(kind: InviteKind, data: InviteData, brand: Bra
     // pass it on. The course link sits in the note under it.
     subject = `Watch “${courseTitle}” on YouTube, and pass it on`;
     heading = "Watch it, then pass it on";
-    lead = `“${courseTitle}” now has a short video on YouTube in ${langName}. Watch it, and if the course has helped you, share the link with a friend, your small group or your church.`;
-    cta = "Watch on YouTube";
+    lead = `There is now a short video about “${courseTitle}” on YouTube, in ${langName}. Tap below to watch it.`;
+    cta = "▶  Watch the video";
   } else if (kind === "audio") {
     // A learner who already holds the course. Say what is new, where the button
     // is and that there is a choice of voice; nothing about how it was made.
@@ -259,7 +269,29 @@ export function renderInviteEmail(kind: InviteKind, data: InviteData, brand: Bra
       ? `You received this because you have access to a course on ${BRAND}.`
       : `You received this because someone shared a course with you on ${BRAND}.`;
 
-  const text = `${heading}\n\n${lead}\n\n${note ? `${note}\n\n` : ""}${cta}: ${ctaLink}\n\n${because}\n`;
+  // The videos email's four asks. Like and Comment can only open the video;
+  // Subscribe opens YouTube's subscribe prompt when the channel is known.
+  const asks =
+    kind === "videos" && videoUrl
+      ? [
+          { label: "🔔 Subscribe", url: channelUrl ? `${channelUrl}?sub_confirmation=1` : videoUrl },
+          { label: "👍 Like", url: videoUrl },
+          { label: "💬 Comment", url: videoUrl },
+          {
+            label: "📲 Share on WhatsApp",
+            url: `https://wa.me/?text=${encodeURIComponent(`Watch this: “${courseTitle}” ${videoUrl}`)}`,
+          },
+        ]
+      : [];
+  const askHeading = "Ten seconds that help a lot";
+  const askBody =
+    "Every subscribe, like, comment and share tells YouTube to show this video to more people, so the next person who needs this course can find it.";
+
+  const text = asks.length
+    ? `${heading}\n\n${lead}\n\nWatch the video: ${ctaLink}\n\n${askHeading}\n${askBody}\n\n${asks
+        .map((a) => `${a.label.replace(/^\S+ /, "")}: ${a.url}`)
+        .join("\n")}\n\n${note}\n\n${because}\n`
+    : `${heading}\n\n${lead}\n\n${note ? `${note}\n\n` : ""}${cta}: ${ctaLink}\n\n${because}\n`;
 
   // Header: the tenant logo (absolute storage URL) when set, else the text
   // wordmark (the brand name in the accent colour) — the pre-whitelabel default.
@@ -273,6 +305,46 @@ export function renderInviteEmail(kind: InviteKind, data: InviteData, brand: Bra
               <p style="margin:0 0 26px;font-size:14px;line-height:1.6;color:${C.muted};">${linkify(esc(note), C.accent, [videoUrl, kind === "videos" ? link : undefined])}</p>`
     : "";
 
+  const defaultCard = `
+              <h1 style="margin:0 0 14px;font-size:20px;line-height:1.3;font-weight:700;color:${C.heading};">${esc(heading)}</h1>
+              <p style="margin:0 0 ${note ? 14 : 26}px;font-size:16px;line-height:1.6;color:${C.body};">${esc(lead)}</p>${noteHtml}
+              <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+                <tr>
+                  <td style="border-radius:8px;background:${C.accent};">
+                    <a href="${esc(ctaLink)}" style="display:inline-block;padding:13px 26px;font-family:${FONT};font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:8px;">${cta}</a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:26px 0 0;font-size:13px;line-height:1.5;color:${C.muted};">Or paste this link into your browser:<br><a href="${esc(ctaLink)}" style="color:${C.accent};word-break:break-all;">${esc(ctaLink)}</a></p>`;
+
+  // The videos email: the video is the hero, then the four asks as buttons.
+  const thumb = videoUrl ? youtubeThumbnail(videoUrl) : null;
+  const askCell = (a: { label: string; url: string }) =>
+    `<td width="50%" style="padding:5px;"><a href="${esc(a.url)}" style="display:block;padding:12px 8px;border:2px solid ${C.accent};border-radius:8px;text-align:center;font-family:${FONT};font-size:14px;font-weight:600;color:${C.accent};text-decoration:none;">${esc(a.label)}</a></td>`;
+  const videosCard = () => `
+              <p style="margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:${C.accent};">New on YouTube</p>
+              <h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;font-weight:700;color:${C.heading};">${esc(heading)}</h1>
+              <p style="margin:0 0 20px;font-size:16px;line-height:1.6;color:${C.body};">${esc(lead)}</p>${
+                thumb
+                  ? `
+              <a href="${esc(ctaLink)}" style="display:block;text-decoration:none;"><img src="${esc(thumb)}" alt="${esc(`Watch “${courseTitle}” on YouTube`)}" width="416" style="display:block;width:100%;max-width:416px;height:auto;border:0;border-radius:10px;"></a>`
+                  : ""
+              }
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:16px 0 28px;">
+                <tr>
+                  <td align="center" style="border-radius:8px;background:${C.accent};">
+                    <a href="${esc(ctaLink)}" style="display:block;padding:16px 24px;font-family:${FONT};font-size:17px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:8px;">${cta}</a>
+                  </td>
+                </tr>
+              </table>
+              <h2 style="margin:0 0 8px;font-size:18px;line-height:1.3;font-weight:700;color:${C.heading};">${askHeading}</h2>
+              <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:${C.body};">${askBody}</p>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 24px;">
+                <tr>${askCell(asks[0]!)}${askCell(asks[1]!)}</tr>
+                <tr>${askCell(asks[2]!)}${askCell(asks[3]!)}</tr>
+              </table>
+              <p style="margin:0;font-size:14px;line-height:1.6;color:${C.muted};">${linkify(esc(note), C.accent, [link])}</p>`;
+
   const html = `<!-- invite email -->
 <div style="margin:0;padding:0;background:${C.page};">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(lead)}</div>
@@ -284,17 +356,9 @@ export function renderInviteEmail(kind: InviteKind, data: InviteData, brand: Bra
             <td style="padding:0 4px 20px;font-family:${FONT};font-size:19px;font-weight:700;letter-spacing:0.3px;color:${C.accent};">${wordmark}</td>
           </tr>
           <tr>
-            <td style="background:${C.card};border:1px solid ${C.border};border-radius:14px;padding:32px;font-family:${FONT};">
-              <h1 style="margin:0 0 14px;font-size:20px;line-height:1.3;font-weight:700;color:${C.heading};">${esc(heading)}</h1>
-              <p style="margin:0 0 ${note ? 14 : 26}px;font-size:16px;line-height:1.6;color:${C.body};">${esc(lead)}</p>${noteHtml}
-              <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
-                <tr>
-                  <td style="border-radius:8px;background:${C.accent};">
-                    <a href="${esc(ctaLink)}" style="display:inline-block;padding:13px 26px;font-family:${FONT};font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:8px;">${cta}</a>
-                  </td>
-                </tr>
-              </table>
-              <p style="margin:26px 0 0;font-size:13px;line-height:1.5;color:${C.muted};">Or paste this link into your browser:<br><a href="${esc(ctaLink)}" style="color:${C.accent};word-break:break-all;">${esc(ctaLink)}</a></p>
+            <td style="background:${C.card};border:1px solid ${C.border};border-radius:14px;padding:32px;font-family:${FONT};">${
+              asks.length ? videosCard() : defaultCard
+            }
             </td>
           </tr>
           <tr>
