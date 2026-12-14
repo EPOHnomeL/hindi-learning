@@ -131,14 +131,18 @@ as Progress.
   and `narrationDock.test.ts`, typechecked, and the first line of lesson 1
   confirmed spoken by Edge's word boundaries; NOT listened to by a person and
   NOT walked in a browser.
-- **Urdu is cast, 2026-12-14, NOT yet deployed or rendered** (the owner asked for
+- **Urdu is narrated, 2026-12-14** (the owner asked for
   Urdu audio "as for Afrikaans and English"). Edge's Pakistani pair:
   `ur-PK-AsadNeural` (male, default) and `ur-PK-UzmaNeural` (female); Edge also
   offers `ur-IN-SalmanNeural` and `ur-IN-GulNeural`. `speakable(text, "ur")` says
   the marks counted in the 53 edited Urdu lessons (530,210 characters) in Urdu;
   before it, Urdu fell through to the English rules. Commit `aa35d7c`. Evidence:
   5 tests in `narrationText.test.ts`, typechecked, and a lesson 1 sample rendered
-  in both voices; NOT listened to by a person.
+  in both voices; NOT listened to by a person. Deployed with the push of
+  `89fadb2`; production accepted all 106 uploads (53 lessons, both voices) that day, none
+  refused. Render: `.narration/render_edge.py`, one voice at a time. Edge refuses many
+  Urdu requests ("NoAudioReceived"): 12 in flight failed nearly every piece, 3 in flight
+  failed about one in three, and 9 lessons needed a second pass at `--jobs 1`.
   **Blocker found the same day: the Urdu Edition's Bible references are mostly
   reversed.** Of 395 chapter:verse references, 338 are the English lesson's with
   chapter and verse swapped (lesson 1 has "یوحنا 13:16" for John 16:13), 46 match,
