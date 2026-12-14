@@ -97,3 +97,38 @@ describe("the audio announcement", () => {
     }
   });
 });
+
+// The never-started reminder's second paragraph (2026-12-14): the Edition's
+// YouTube video when it has one, and audio when its lessons are narrated.
+describe("the reminder's video and audio", () => {
+  const data = { ...base, langName: "English", link: "https://app.example.com/courses/prophetic-school" };
+  const videoUrl = "https://youtu.be/u6Xu-5lD5Vo";
+
+  test("links the Edition's video, in text and as a link in the html", () => {
+    const { text, html } = renderInviteEmail("reminder", { ...data, videoUrl });
+    expect(text).toContain(videoUrl);
+    expect(text).toContain("YouTube");
+    expect(html).toContain(`href="${videoUrl}"`);
+  });
+
+  test("says the lessons can be listened to when the Edition is narrated", () => {
+    const { text } = renderInviteEmail("reminder", { ...data, audio: true });
+    expect(text).toContain("press play");
+    expect(text).not.toContain("YouTube");
+  });
+
+  test("with neither, the reminder renders exactly as before", () => {
+    expect(renderInviteEmail("reminder", { ...data, videoUrl: undefined, audio: false })).toEqual(
+      renderInviteEmail("reminder", data),
+    );
+    expect(renderInviteEmail("reminder", data).text).not.toContain("press play");
+  });
+
+  test("no other kind gains the video or the audio line", () => {
+    for (const kind of ["granted", "invited", "role-changed", "purchased", "translator"] as const) {
+      const { text } = renderInviteEmail(kind, { ...data, videoUrl, audio: true });
+      expect(text).not.toContain(videoUrl);
+      expect(text).not.toContain("press play");
+    }
+  });
+});

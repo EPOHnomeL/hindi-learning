@@ -9,6 +9,7 @@ import { grantsFor } from "./grants";
 import { learnerCompletion } from "./learners";
 import { preferEdition } from "./editionPreference";
 import { SOURCE_LANG } from "./sourceLang";
+import { narratedLessonKeys } from "./lessonAudio";
 
 // The two Sharing-tab nudges (2026-09-21). Both are the same shape: the owner
 // presses a button, we work out who is sitting on something they never used, and
@@ -131,6 +132,34 @@ export const nudgeAudience = query({
   },
 });
 
+// What a reminder in one Edition can point at beyond the course (2026-12-14): the
+// Edition's YouTube video, which is its Ad link on the Translators tab
+// (`editionLinks.adUrl`), and whether any of its lessons is narrated.
+type ReminderExtras = { videoUrl?: string; audio: boolean };
+
+async function reminderExtras(ctx: QueryCtx, topicId: Id<"topics">, lang: string): Promise<ReminderExtras> {
+  const link = await ctx.db
+    .query("editionLinks")
+    .withIndex("by_topic_lang", (q) => q.eq("topicId", topicId).eq("lang", lang))
+    .unique();
+  return {
+    videoUrl: link?.adUrl || undefined,
+    audio: (await narratedLessonKeys(ctx, topicId, lang)).size > 0,
+  };
+}
+
+// One lookup per Edition, not per recipient.
+function extrasCache(ctx: QueryCtx, topicId: Id<"topics">) {
+  const memo = new Map<string, Promise<ReminderExtras>>();
+  return (lang: string) => {
+    if (!memo.has(lang)) memo.set(lang, reminderExtras(ctx, topicId, lang));
+    return memo.get(lang)!;
+  };
+}
+
+// Sends a second apart, for the same reason as `AUDIO_SPACING_MS` below.
+const REMINDER_SPACING_MS = 1000;
+
 // Schedule one nudge email per recipient, after the mutation commits, each at its
 // own Edition. Returns how many were scheduled, which is what the tab reports.
 async function sendAll(
@@ -138,8 +167,11 @@ async function sendAll(
   recipients: Recipient[],
   opts: { kind: "reminder" | "translator"; topic: Doc<"topics">; inviterEmail: string },
 ): Promise<number> {
-  for (const { email, lang } of recipients) {
+  const extras = extrasCache(ctx, opts.topic._id);
+  for (const [i, { email, lang }] of recipients.entries()) {
     await scheduleInvite(ctx, {
+      ...(opts.kind === "reminder" ? await extras(lang) : {}),
+      delayMs: i * REMINDER_SPACING_MS,
       to: email,
       kind: opts.kind,
       topic: opts.topic,
@@ -163,6 +195,59 @@ export const remindNotStarted = mutation({
       topic,
       inviterEmail: ownerEmail,
     });
+  },
+});
+
+// The same reminder, run by the operator from the CLI (2026-12-14) instead of the
+// Sharing tab's button:
+//
+//   npx convex run nudges:remindNotStartedRun '{"topicSlug":"prophetic-school"}'                          # count
+//   npx convex run nudges:remindNotStartedRun '{"topicSlug":"prophetic-school","testTo":"me@x.com"}'      # one sample
+//   npx convex run nudges:remindNotStartedRun '{"topicSlug":"prophetic-school","apply":true}'             # send
+//
+// Without `apply` or `testTo` it sends nothing and reports, per Edition, how many
+// learners it would reach and whether their email carries a video and an audio
+// line. `testTo` mails one sample, at `testLang` (default the source Edition), to
+// that address and to nobody else, so the copy can be approved first.
+export const remindNotStartedRun = internalMutation({
+  args: {
+    topicSlug: v.string(),
+    apply: v.optional(v.boolean()),
+    testTo: v.optional(v.string()),
+    testLang: v.optional(v.string()),
+  },
+  returns: v.object({
+    editions: v.array(v.object({ lang: v.string(), learners: v.number(), video: v.boolean(), audio: v.boolean() })),
+    sent: v.number(),
+  }),
+  handler: async (ctx, { topicSlug, apply, testTo, testLang }) => {
+    const topic = await topicBySlug(ctx, topicSlug);
+    if (!topic) throw new Error("topic not found");
+    const { truncated } = await learnerCompletion(ctx, topic);
+    if (truncated) throw new Error("too much progress data to resolve the audience");
+    const owner = topic.ownerId ? await ctx.db.get(topic.ownerId) : null;
+    const recipients = await notStartedLearners(ctx, topic);
+    const extras = extrasCache(ctx, topic._id);
+
+    const byLang = new Map<string, number>();
+    for (const r of recipients) byLang.set(r.lang, (byLang.get(r.lang) ?? 0) + 1);
+    const editions = [];
+    for (const [lang, learners] of [...byLang].sort()) {
+      const e = await extras(lang);
+      editions.push({ lang, learners, video: !!e.videoUrl, audio: e.audio });
+    }
+
+    let sent = 0;
+    if (testTo) {
+      sent = await sendAll(ctx, [{ email: testTo, lang: testLang ?? SOURCE_LANG }], {
+        kind: "reminder",
+        topic,
+        inviterEmail: owner?.email ?? "",
+      });
+    } else if (apply) {
+      sent = await sendAll(ctx, recipients, { kind: "reminder", topic, inviterEmail: owner?.email ?? "" });
+    }
+    return { editions, sent };
   },
 });
 

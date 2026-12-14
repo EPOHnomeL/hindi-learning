@@ -64,6 +64,10 @@ export const sendInvite = internalAction({
     inviterEmail: v.string(),
     role: v.union(v.literal("viewer"), v.literal("editor")),
     link: v.string(),
+    // The reminder only (2026-12-14): the Edition's YouTube video and whether
+    // its lessons are narrated. Absent on every other kind.
+    videoUrl: v.optional(v.string()),
+    audio: v.optional(v.boolean()),
     // The inviter's tenant brand, resolved by the calling mutation from the shared
     // course's tenant (whitelabel issue 14 / ADR 0021): the tenant `displayName`,
     // its raw **light** theme tokens (the action derives the email palette from
@@ -78,12 +82,16 @@ export const sendInvite = internalAction({
     ),
   },
   returns: v.null(),
-  handler: async (_ctx, { to, kind, courseTitle, langName, inviterEmail, role, link, brand: brandArg }) => {
+  handler: async (_ctx, { to, kind, courseTitle, langName, inviterEmail, role, link, videoUrl, audio, brand: brandArg }) => {
     const brand: Brand | undefined = brandArg
       ? { name: brandArg.name, colors: paletteFromTokens(brandArg.light), logoUrl: brandArg.logoUrl }
       : undefined;
 
-    const { subject, html, text } = renderInviteEmail(kind, { courseTitle, langName, inviterEmail, role, link }, brand);
+    const { subject, html, text } = renderInviteEmail(
+      kind,
+      { courseTitle, langName, inviterEmail, role, link, videoUrl, audio },
+      brand,
+    );
     // Ship before Resend is configured: log and no-op rather than throw.
     const skipWarning = `sendInvite: RESEND_API_KEY / INVITE_FROM_EMAIL unset ${String.fromCharCode(0x2014)} skipping email`;
     try {

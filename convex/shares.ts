@@ -35,9 +35,12 @@ export async function scheduleInvite(
     // When to send, from now. A batch spaces its sends out with this so the
     // provider's per-second rate limit does not silently drop the tail of it.
     delayMs?: number;
+    // The reminder's video and narration lines (see `inviteEmail.ts`).
+    videoUrl?: string;
+    audio?: boolean;
   },
 ): Promise<void> {
-  const { to, kind, topic, editionLang, inviterEmail, role, delayMs = 0 } = opts;
+  const { to, kind, topic, editionLang, inviterEmail, role, delayMs = 0, videoUrl, audio } = opts;
   const path =
     kind === "invited"
       ? "/"
@@ -53,6 +56,8 @@ export async function scheduleInvite(
     inviterEmail,
     role,
     link,
+    videoUrl,
+    audio,
     // The invite carries the shared course's tenant brand (whitelabel issue 14).
     // The owner owns the topic, so its `tenantSlug` is the inviter's tenant (ADR
     // 0021); absent = default site → the action renders the house-branded email.

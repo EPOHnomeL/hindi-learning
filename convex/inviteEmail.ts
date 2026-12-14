@@ -36,6 +36,11 @@ export type InviteData = {
   // The URL the button/link points at: the Edition deep link (granted /
   // role-changed) or the sign-up page (invited).
   link: string;
+  // The reminder only (2026-12-14): the Edition's YouTube video (its
+  // `editionLinks.adUrl`), and whether its lessons are narrated. Every other
+  // kind ignores both.
+  videoUrl?: string;
+  audio?: boolean;
 };
 
 export type RenderedEmail = { subject: string; html: string; text: string };
@@ -119,6 +124,17 @@ function esc(s: string): string {
     .replace(/'/g, "&#39;");
 }
 
+// Turn the support address, and the video URL when there is one, into links in
+// an already-escaped note. Each appears at most once in a note.
+function linkify(escaped: string, accent: string, videoUrl?: string): string {
+  let out = escaped.replace(SUPPORT_EMAIL, `<a href="mailto:${SUPPORT_EMAIL}" style="color:${accent};">${SUPPORT_EMAIL}</a>`);
+  if (videoUrl) {
+    const u = esc(videoUrl);
+    out = out.replace(u, `<a href="${u}" style="color:${accent};word-break:break-all;">${u}</a>`);
+  }
+  return out;
+}
+
 // "view" / "edit" — the access verb; and "Viewer" / "Editor" — the role noun.
 const access = (role: InviteData["role"]) => (role === "editor" ? "edit" : "view");
 const roleNoun = (role: InviteData["role"]) => (role === "editor" ? "Editor" : "Viewer");
@@ -132,7 +148,7 @@ const roleNoun = (role: InviteData["role"]) => (role === "editor" ? "Editor" : "
 // - "translator"   — an invited translator with no account; deep-link into
 //                    their Edition, whose URL renders sign-in in place (AppGate).
 export function renderInviteEmail(kind: InviteKind, data: InviteData, brand: Brand = DEFAULT_BRAND): RenderedEmail {
-  const { courseTitle, langName, inviterEmail, role, link } = data;
+  const { courseTitle, langName, inviterEmail, role, link, videoUrl, audio } = data;
   const { name: BRAND, colors: C, logoUrl } = brand;
   const edition = `the ${langName} edition of “${courseTitle}”`;
 
@@ -140,12 +156,22 @@ export function renderInviteEmail(kind: InviteKind, data: InviteData, brand: Bra
   let heading: string;
   let lead: string;
   let cta: string;
-  // A second, quieter paragraph under the lead. Only the audio announcement has
-  // one; every other kind renders exactly as it did before it existed.
+  // A second, quieter paragraph under the lead. Only the audio announcement and
+  // a reminder with a video or narration have one; every other kind renders
+  // exactly as it did before it existed.
+  const reminderNote =
+    kind === "reminder"
+      ? [
+          audio ? `You can listen to the lessons as well as read them: open a lesson and press play under its heading.` : "",
+          videoUrl ? `Not sure where to begin? Watch the short video about the course on YouTube: ${videoUrl}` : "",
+        ]
+          .filter(Boolean)
+          .join(" ")
+      : "";
   const note =
     kind === "audio" || kind === "audio-invited"
       ? `The audio is in English for now, and we are working on bringing it to the other languages. Questions, or trouble playing a lesson? Email ${SUPPORT_EMAIL}.`
-      : "";
+      : reminderNote;
   if (kind === "audio") {
     // A learner who already holds the course. Say what is new, where the button
     // is and that there is a choice of voice; nothing about how it was made.
@@ -226,10 +252,7 @@ export function renderInviteEmail(kind: InviteKind, data: InviteData, brand: Bra
   // Empty for every kind without a note, so those emails are byte-identical.
   const noteHtml = note
     ? `
-              <p style="margin:0 0 26px;font-size:14px;line-height:1.6;color:${C.muted};">${esc(note).replace(
-                SUPPORT_EMAIL,
-                `<a href="mailto:${SUPPORT_EMAIL}" style="color:${C.accent};">${SUPPORT_EMAIL}</a>`,
-              )}</p>`
+              <p style="margin:0 0 26px;font-size:14px;line-height:1.6;color:${C.muted};">${linkify(esc(note), C.accent, videoUrl)}</p>`
     : "";
 
   const html = `<!-- invite email -->
