@@ -143,6 +143,11 @@ as Progress.
   refused. Render: `.narration/render_edge.py`, one voice at a time. Edge refuses many
   Urdu requests ("NoAudioReceived"): 12 in flight failed nearly every piece, 3 in flight
   failed about one in three, and 9 lessons needed a second pass at `--jobs 1`.
+  Lessons 4, 8 and 9 were still inline `html` (never saved in the editor), so 53 of 56
+  were narrated. The owner said the whole Urdu Edition is edited, so on 2026-12-14 each
+  inline body was uploaded unchanged as a blob and set with `backfill:setHtmlStorageId`
+  (what an editor save does, without restamping `sourceHash`). All 56 are now narrated
+  in both voices, 112 recordings on prod.
   **Blocker found the same day: the Urdu Edition's Bible references are mostly
   reversed.** Of 395 chapter:verse references, 338 are the English lesson's with
   chapter and verse swapped (lesson 1 has "یوحنا 13:16" for John 16:13), 46 match,
