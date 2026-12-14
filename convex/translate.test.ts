@@ -86,7 +86,7 @@ test("owner reads a translated Edition; unheld languages fall back to English", 
   expect(await a.query(api.content.reader.listLessons, { topicSlug: "hindi", lang: "es" })).toEqual([
     // `locked` is the server's paygate verdict (architecture-deepening/03); this
     // Edition is free, so nothing is withheld.
-    { key: "0001", seq: 1, title: "Lección 0001", locked: false },
+    { key: "0001", seq: 1, title: "Lección 0001", locked: false, hasAudio: false, minutes: null },
   ]);
   // English (source) is always available; its blob body is served as a content URL.
   expect(await a.query(api.content.reader.getLesson, { topicSlug: "hindi", key: "0001", lang: "en" })).toMatchObject({
