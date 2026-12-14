@@ -291,6 +291,41 @@ fandraisanao. (Add it to your home screen.)
 The Malagasy course title is 56 characters, too long for one line at the standard 80px,
 so the build shrinks any title over 48 characters to fit (60px here).
 
+### Urdu (narrated cut, added 2026-12-14; VO Edge `ur-PK-AsadNeural`; clips `ur-PK-AsadNeural` then `ur-PK-UzmaNeural`)
+
+Built 2026-12-14 at the owner's request ("translate the marketing video in urdu with these
+voices"), 89.0 s, -18.0 dB mean, at `brag-output/prophetic-school-standard/ur/brag.mp4`.
+Right to left: `cfg.cjs` gives `dir: 'rtl'`, so the page is `dir="rtl"`, letter spacing is
+off (it breaks Arabic joining), the italic accent is upright, and scene 2 is mirrored
+(phone on the left, captions on the right; otherwise the zoomed phone covers the
+right-aligned captions). The face is the app's own Noto Naskh Arabic (`--font-noto-naskh`).
+`build.cjs` also splits sentences at the Urdu full stop and question mark (۔ ؟).
+
+The Urdu Edition is **not published** (no `publishedEditions` row on prod, no price,
+checked 2026-12-14), so the ad has no price, no "First lesson free" and no URL, as French
+and Hindi had, and must not be posted before the Edition is published. Hindi was published
+by 2026-12-14, so the languages scene lists six. Clips: Asad 6.05 to 13.89 s, Uzma 14.53 to
+25.03 s of lesson 1, cut at `silencedetect` pauses.
+
+**The phone shows "یوحنا 13:16" (twice) where the English has John 16:13.** The Urdu
+Edition's references are mostly reversed (see `.plan/maps/course-narration/map.md`). The
+ad shows the lesson as it is; fix the Edition and rebuild.
+
+| # | Voice-over | Gloss |
+|---|---|---|
+| 1 | روح القدس کے ساتھ اپنے تعلق کو بڑھانا۔ اب اردو میں۔ | ... Now in Urdu. |
+| 2 | چھپن اسباق: خدا کی آواز سننا، روح کی نعمتوں کو جاننا، اور ہر روز اُس کے ساتھ چلنا۔ | Fifty-six lessons: hearing God's voice, knowing the gifts of the Spirit, and walking with Him every day. |
+| 3 | ایک وقت میں ایک سبق۔ کلامِ مقدس کا ایک حصہ، ایک مشق، تقریباً دس منٹ۔ | One lesson at a time. A passage of Scripture, one practice, about ten minutes. |
+| 11 (after 3) | اپنی رفتار سے پڑھیے: کلامِ مقدس، تعلیم، اور آزمانے کے لیے ایک مشق۔ | Read at your own pace: the Scripture, the teaching, and a practice to try. |
+| 4 | ہر سبق جانچتا ہے کہ آپ نے کیا سیکھا: چار سوال، اور ہر جواب کی وضاحت۔ | Every lesson checks what you learned: four questions, and an explanation of every answer. |
+| 5 | اور اسباق سنے بھی جا سکتے ہیں۔ پلے دبائیے۔ | And the lessons can be heard too. Press play. |
+| 6 | مرد یا خاتون کی آواز چنیے۔ سننا وہیں سے جاری رہتا ہے۔ | Choose a male or female voice. Listening carries on from the same place. |
+| 7 | ترپن اسباق دونوں آوازوں میں۔ اور کورس وہیں کھلتا ہے جہاں آپ نے چھوڑا تھا۔ | Fifty-three lessons in both voices. And the course opens where you left off. |
+| 9 | یہ کورس انگریزی، افریکانز، ملاگاسی، ڈچ، ہسپانوی اور ہندی میں بھی ہے۔ اور کئی زبانیں جلد آ رہی ہیں۔ | The course is also in English, Afrikaans, Malagasy, Dutch, Spanish and Hindi. And many languages are coming soon. |
+| 10 | روح القدس کے ساتھ اپنے تعلق کو بڑھانا۔ اردو ایڈیشن۔ | ... Urdu Edition. |
+
+Captions are in `cfg.cjs` (`ur`). Not checked by an Urdu speaker yet (2026-12-14).
+
 ## Per-language facts (prod, 2026-12-03)
 
 | | Title | Lessons / narrated | Published | Price on prod | Cut | Price in the ad | URL in the ad |
