@@ -131,6 +131,22 @@ as Progress.
   and `narrationDock.test.ts`, typechecked, and the first line of lesson 1
   confirmed spoken by Edge's word boundaries; NOT listened to by a person and
   NOT walked in a browser.
+- **Urdu is cast, 2026-12-14, NOT yet deployed or rendered** (the owner asked for
+  Urdu audio "as for Afrikaans and English"). Edge's Pakistani pair:
+  `ur-PK-AsadNeural` (male, default) and `ur-PK-UzmaNeural` (female); Edge also
+  offers `ur-IN-SalmanNeural` and `ur-IN-GulNeural`. `speakable(text, "ur")` says
+  the marks counted in the 53 edited Urdu lessons (530,210 characters) in Urdu;
+  before it, Urdu fell through to the English rules. Commit `aa35d7c`. Evidence:
+  5 tests in `narrationText.test.ts`, typechecked, and a lesson 1 sample rendered
+  in both voices; NOT listened to by a person.
+  **Blocker found the same day: the Urdu Edition's Bible references are mostly
+  reversed.** Of 395 chapter:verse references, 338 are the English lesson's with
+  chapter and verse swapped (lesson 1 has "یوحنا 13:16" for John 16:13), 46 match,
+  11 match neither. Ranges come out scrambled ("1 یوحنا 1:4-2" for 1 John 4:1-2).
+  A browser lays them out as stored (checked in a standalone `dir="rtl"` render, not the reader), so
+  the page is wrong too, not only the audio. Narration speaks the stored order, so
+  fix the Edition text before the full render; a pull silences any mp3 whose
+  lesson changed.
 - **George's recordings were purged from production on 2026-11-25** (3 rows, on
   the owner's yes). The rule below still holds for anything retired later.
 - **Retired recordings stay in storage until purged.** `npx convex run
@@ -191,10 +207,7 @@ as Progress.
   before it gets one: nobody has asked to listen across lessons yet.
 - **Urdu, and Editions beyond the five narrated.** Hindi, Spanish, French and
   Afrikaans are decided and narrated (see Notes; corrected 2026-12-07, this
-  bullet had still listed French and Afrikaans as undecided). Urdu has no voice
-  in `NARRATION_VOICES_BY_LANG` and no Kokoro voice of its own; the measured
-  options and their licences are in `docs/narration-tts-by-language.html`.
-  Nobody has decided whether Urdu gets audio, or whether narration is a
+  bullet had still listed French and Afrikaans as undecided). Urdu was cast on 2026-12-14 (see Notes). Nobody has decided whether narration is a
   per-tenant opt-in.
 - **Does listening count as Progress?** A learner who hears a lesson end to end has
   arguably completed it, and the reader currently only ticks on advance.
