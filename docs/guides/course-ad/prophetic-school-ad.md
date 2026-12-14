@@ -294,7 +294,7 @@ so the build shrinks any title over 48 characters to fit (60px here).
 ### Urdu (narrated cut, added 2026-12-14; VO Edge `ur-PK-AsadNeural`; clips `ur-PK-AsadNeural` then `ur-PK-UzmaNeural`)
 
 Built 2026-12-14 at the owner's request ("translate the marketing video in urdu with these
-voices"), 89.0 s, -18.0 dB mean, at `brag-output/prophetic-school-standard/ur/brag.mp4`.
+voices"), rebuilt the same day once all 56 lessons were narrated: 89.4 s, -17.5 dB mean, at `brag-output/prophetic-school-standard/ur/brag.mp4`.
 Right to left: `cfg.cjs` gives `dir: 'rtl'`, so the page is `dir="rtl"`, letter spacing is
 off (it breaks Arabic joining), the italic accent is upright, and scene 2 is mirrored
 (phone on the left, captions on the right; otherwise the zoomed phone covers the
@@ -320,7 +320,7 @@ ad shows the lesson as it is; fix the Edition and rebuild.
 | 4 | ہر سبق جانچتا ہے کہ آپ نے کیا سیکھا: چار سوال، اور ہر جواب کی وضاحت۔ | Every lesson checks what you learned: four questions, and an explanation of every answer. |
 | 5 | اور اسباق سنے بھی جا سکتے ہیں۔ پلے دبائیے۔ | And the lessons can be heard too. Press play. |
 | 6 | مرد یا خاتون کی آواز چنیے۔ سننا وہیں سے جاری رہتا ہے۔ | Choose a male or female voice. Listening carries on from the same place. |
-| 7 | ترپن اسباق دونوں آوازوں میں۔ اور کورس وہیں کھلتا ہے جہاں آپ نے چھوڑا تھا۔ | Fifty-three lessons in both voices. And the course opens where you left off. |
+| 7 | تمام چھپن اسباق دونوں آوازوں میں۔ اور کورس وہیں کھلتا ہے جہاں آپ نے چھوڑا تھا۔ | All fifty-six lessons in both voices. And the course opens where you left off. |
 | 9 | یہ کورس انگریزی، افریکانز، ملاگاسی، ڈچ، ہسپانوی اور ہندی میں بھی ہے۔ اور کئی زبانیں جلد آ رہی ہیں۔ | The course is also in English, Afrikaans, Malagasy, Dutch, Spanish and Hindi. And many languages are coming soon. |
 | 10 | روح القدس کے ساتھ اپنے تعلق کو بڑھانا۔ اردو ایڈیشن۔ | ... Urdu Edition. |
 
