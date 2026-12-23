@@ -51,8 +51,14 @@ layer.
 request with no Convex Auth cookie gets the sign-in screen, or the public course and lesson, in
 the HTML (`src/lib/session-server.ts`, `src/lib/guestPreload.ts`, `AppGate.tsx`). In a local
 throttled benchmark, largest paint went from 2,884 to 836 ms on `/settings` and from 4,232 to
-1,524 ms on a public lesson. **Signed-in surfaces are untouched**, so the question above, the `lang`
-matching included, is still open for them.)
+1,524 ms on a public lesson. **Signed-in surfaces** are built there too, for `/`, `/settings`, the reader and
+`/manage` (`src/lib/seed-server.ts`, `src/lib/useQuery.tsx`). The `lang` risk above did not
+hold: `useEditionLang` reads only `?lang` from the URL, which the server has, and a query whose
+arguments differ just waits for the live answer. Measured in a signed-in browser on an unthrottled
+connection against two local production builds, median of 5, time until the content is in the page:
+dashboard 1,996 to 426 ms, lesson 1,513 to 334, reference 1,473 to 344, manage 1,398 to 514,
+settings 1,415 to 251. The cost is the first byte, from about 25 to 250-300 ms, capped by a 1 s
+deadline. No field numbers from ticket 01 were used, so the ticket stays open for the operator.)
 
 ## Done when
 
