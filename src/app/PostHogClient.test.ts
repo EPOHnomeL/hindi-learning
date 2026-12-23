@@ -16,12 +16,8 @@ vi.mock("posthog-js", () => {
   sdk.imported = true;
   return { default: sdk };
 });
-vi.mock("../../env.js", () => ({
-  env: {
-    NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: "phc_test",
-    NEXT_PUBLIC_POSTHOG_HOST: "https://t.example",
-  },
-}));
+vi.stubEnv("NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN", "phc_test");
+vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://t.example");
 
 async function freshClient() {
   vi.resetModules();

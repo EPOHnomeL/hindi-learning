@@ -2,7 +2,6 @@
 
 import type { PostHog } from "posthog-js";
 import { useEffect } from "react";
-import { env } from "../../env.js";
 import { dropFramelessNetworkRejection } from "../lib/posthogBeforeSend";
 
 // posthog-js is loaded with a dynamic import when analytics starts, never
@@ -34,8 +33,11 @@ export function initializePostHog() {
     return true;
   }
 
-  const projectToken = env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
-  const host = env.NEXT_PUBLIC_POSTHOG_HOST;
+  // Read straight from process.env, which Next inlines at build. Importing env.js
+  // here put zod in the first load of every page to re-check values that
+  // next.config.js has already validated at build.
+  const projectToken = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
+  const host = process.env.NEXT_PUBLIC_POSTHOG_HOST;
 
   if (!projectToken || !host) {
     if (process.env.NODE_ENV === "development") {
@@ -117,27 +119,33 @@ export const posthog = {
 // product is for. The cost is deliberate and small: a visitor who leaves inside
 // DEFER_MS without touching the page is not counted, and replay starts a moment
 // late. Web vitals are unaffected, since the observers read buffered entries.
-// Every other route initialises immediately, as before.
+// Every other route starts it once the page has loaded and the main thread is
+// idle, or on the first interaction (2026-12-23). It used to start during
+// hydration, where the SDK competed with the reader for the first paint. The
+// interaction listeners run on pointerdown and keydown, so they start analytics
+// before the click handler that wants to capture something.
 const DEFERRED_PATHS = new Set(["/", "/terms", "/privacy", "/refunds"]);
 const DEFER_MS = 5000;
+const IDLE_TIMEOUT_MS = 2000;
 const INTERACTIONS = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
 
 export function PostHogClient() {
   useEffect(() => {
-    if (!DEFERRED_PATHS.has(window.location.pathname)) {
-      initializePostHog();
-      return;
-    }
+    const deferred = DEFERRED_PATHS.has(window.location.pathname);
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let idle: number | undefined;
     const start = () => {
       cleanup();
       initializePostHog();
     };
     const arm = () => {
-      timer = setTimeout(start, DEFER_MS);
+      // Safari has no requestIdleCallback.
+      if (!deferred && "requestIdleCallback" in window) idle = requestIdleCallback(start, { timeout: IDLE_TIMEOUT_MS });
+      else timer = setTimeout(start, deferred ? DEFER_MS : IDLE_TIMEOUT_MS);
     };
     function cleanup() {
       clearTimeout(timer);
+      if (idle !== undefined) cancelIdleCallback(idle);
       window.removeEventListener("load", arm);
       for (const e of INTERACTIONS) window.removeEventListener(e, start);
     }
