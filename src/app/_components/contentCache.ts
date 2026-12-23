@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 // Resolve a read seam's content body to the HTML string to render. An inline
 // `html` body (transition rows) is returned as-is; a `contentUrl` (content blob,
-// .scratch/html-blob-storage) is fetched — `fetch` honours the HTTP cache, so a
+// .scratch/html-blob-storage) is fetched; `fetch` honours the HTTP cache, so a
 // re-open/refresh of an already-read body is served from disk with no network.
 // Returns `undefined` while the query is loading OR a blob fetch is in flight
 // (caller shows a loading state), `null` when the query found nothing or the
