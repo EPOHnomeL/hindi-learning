@@ -4,6 +4,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { requireOwnedTopic, requireTopic } from "./topicAccess";
 import { scheduleInvite } from "./shares";
+import type { InviteKind } from "./inviteEmail";
 import { shareRole } from "./shareGrants";
 import { grantsFor } from "./grants";
 import { learnerCompletion } from "./learners";
@@ -106,11 +107,13 @@ async function pendingTranslators(ctx: QueryCtx, topicId: Id<"topics">): Promise
   return out;
 }
 
-// Owner-only: resolve the Topic the nudge is about, or throw.
-async function ownedTopic(ctx: QueryCtx, topicSlug: string): Promise<{ topic: Doc<"topics">; ownerEmail: string }> {
-  const { userId, topic } = await requireOwnedTopic(ctx, topicSlug);
-  const owner = await ctx.db.get(userId);
-  return { topic, ownerEmail: owner?.email ?? "" };
+// The course an operator run is about, with who is on it. Refuses past the scan cap:
+// a run mails people, and an audience from a partial scan is a guess.
+async function runAudience(ctx: QueryCtx, topicSlug: string) {
+  const topic = await requireTopic(ctx, topicSlug);
+  const { completed, truncated } = await learnerCompletion(ctx, topic);
+  if (truncated) throw new Error("too much progress data to resolve the audience");
+  return { topic, completed };
 }
 
 // How many people each nudge would reach, for the button subtitles and the
@@ -123,7 +126,7 @@ export const nudgeAudience = query({
   args: { topicSlug: v.string() },
   returns: v.object({ notStarted: v.number(), translators: v.number(), truncated: v.boolean() }),
   handler: async (ctx, { topicSlug }) => {
-    const { topic } = await ownedTopic(ctx, topicSlug);
+    const { topic } = await requireOwnedTopic(ctx, topicSlug);
     const { truncated } = await learnerCompletion(ctx, topic);
     return {
       notStarted: (await notStartedLearners(ctx, topic)).length,
@@ -158,44 +161,49 @@ function extrasCache(ctx: QueryCtx, topicId: Id<"topics">) {
   };
 }
 
-// Sends a second apart, for the same reason as `AUDIO_SPACING_MS` below.
-const REMINDER_SPACING_MS = 1000;
+// Sends are a second apart. Resend's default limit is a couple of requests a
+// second and `email.sendInvite` only logs a refusal, so a batch scheduled all at
+// once would lose its tail without anybody noticing.
+const SPACING_MS = 1000;
 
-// Schedule one nudge email per recipient, after the mutation commits, each at its
-// own Edition. Returns how many were scheduled, which is what the tab reports.
-async function sendAll(
+// The kinds whose copy has a line for the Edition's video and narration.
+const WITH_EXTRAS: InviteKind[] = ["reminder", "videos"];
+
+// Schedule one email per entry, after the mutation commits, each at its own
+// Edition and in the name of the course's owner. The one way anything in this
+// module sends. Returns how many were scheduled, which is what the tab reports.
+async function mailAll(
   ctx: MutationCtx,
-  recipients: Recipient[],
-  opts: { kind: "reminder" | "translator"; topic: Doc<"topics">; inviterEmail: string },
+  topic: Doc<"topics">,
+  mail: (Recipient & { kind: InviteKind })[],
 ): Promise<number> {
-  const extras = extrasCache(ctx, opts.topic._id);
-  for (const [i, { email, lang }] of recipients.entries()) {
+  const owner = topic.ownerId ? await ctx.db.get(topic.ownerId) : null;
+  const extras = extrasCache(ctx, topic._id);
+  for (const [i, { email, lang, kind }] of mail.entries()) {
     await scheduleInvite(ctx, {
-      ...(opts.kind === "reminder" ? await extras(lang) : {}),
-      delayMs: i * REMINDER_SPACING_MS,
+      ...(WITH_EXTRAS.includes(kind) ? await extras(lang) : {}),
+      delayMs: i * SPACING_MS,
       to: email,
-      kind: opts.kind,
-      topic: opts.topic,
+      kind,
+      topic,
       editionLang: lang,
-      inviterEmail: opts.inviterEmail,
+      inviterEmail: owner?.email ?? "",
       // A learner holds a read seat; a pending translator was invited to edit.
-      role: opts.kind === "reminder" ? "viewer" : "editor",
+      role: kind === "translator" ? "editor" : "viewer",
     });
   }
-  return recipients.length;
+  return mail.length;
 }
+
+const asKind = (kind: InviteKind, recipients: Recipient[]) => recipients.map((r) => ({ ...r, kind }));
 
 // Remind every learner on this course who has completed nothing. Owner-only.
 export const remindNotStarted = mutation({
   args: { topicSlug: v.string() },
   returns: v.number(),
   handler: async (ctx, { topicSlug }) => {
-    const { topic, ownerEmail } = await ownedTopic(ctx, topicSlug);
-    return await sendAll(ctx, await notStartedLearners(ctx, topic), {
-      kind: "reminder",
-      topic,
-      inviterEmail: ownerEmail,
-    });
+    const { topic } = await requireOwnedTopic(ctx, topicSlug);
+    return await mailAll(ctx, topic, asKind("reminder", await notStartedLearners(ctx, topic)));
   },
 });
 
@@ -222,10 +230,7 @@ export const remindNotStartedRun = internalMutation({
     sent: v.number(),
   }),
   handler: async (ctx, { topicSlug, apply, testTo, testLang }) => {
-    const topic = await requireTopic(ctx, topicSlug);
-    const { truncated } = await learnerCompletion(ctx, topic);
-    if (truncated) throw new Error("too much progress data to resolve the audience");
-    const owner = topic.ownerId ? await ctx.db.get(topic.ownerId) : null;
+    const { topic } = await runAudience(ctx, topicSlug);
     const recipients = await notStartedLearners(ctx, topic);
     const extras = extrasCache(ctx, topic._id);
 
@@ -239,13 +244,9 @@ export const remindNotStartedRun = internalMutation({
 
     let sent = 0;
     if (testTo) {
-      sent = await sendAll(ctx, [{ email: testTo, lang: testLang ?? SOURCE_LANG }], {
-        kind: "reminder",
-        topic,
-        inviterEmail: owner?.email ?? "",
-      });
+      sent = await mailAll(ctx, topic, asKind("reminder", [{ email: testTo, lang: testLang ?? SOURCE_LANG }]));
     } else if (apply) {
-      sent = await sendAll(ctx, recipients, { kind: "reminder", topic, inviterEmail: owner?.email ?? "" });
+      sent = await mailAll(ctx, topic, asKind("reminder", recipients));
     }
     return { editions, sent };
   },
@@ -257,12 +258,8 @@ export const remindPendingTranslators = mutation({
   args: { topicSlug: v.string() },
   returns: v.number(),
   handler: async (ctx, { topicSlug }) => {
-    const { topic, ownerEmail } = await ownedTopic(ctx, topicSlug);
-    return await sendAll(ctx, await pendingTranslators(ctx, topic._id), {
-      kind: "translator",
-      topic,
-      inviterEmail: ownerEmail,
-    });
+    const { topic } = await requireOwnedTopic(ctx, topicSlug);
+    return await mailAll(ctx, topic, asKind("translator", await pendingTranslators(ctx, topic._id)));
   },
 });
 
@@ -282,20 +279,11 @@ export const remindPendingTranslators = mutation({
 // would open the course and find no play control. So: every account that HOLDS
 // the English Edition, and every address INVITED to it that has no account yet.
 // A translated Edition's holders and invited translators are left out.
-//
-// Sends are a second apart. Resend's default limit is a couple of requests a
-// second and `email.sendInvite` only logs a refusal, so a batch scheduled all
-// at once would lose its tail without anybody noticing.
-const AUDIO_SPACING_MS = 1000;
-
 export const announceAudio = internalMutation({
   args: { topicSlug: v.string(), apply: v.optional(v.boolean()) },
   returns: v.object({ holders: v.number(), invited: v.number(), sent: v.boolean() }),
   handler: async (ctx, { topicSlug, apply }) => {
-    const topic = await requireTopic(ctx, topicSlug);
-    const { completed, truncated } = await learnerCompletion(ctx, topic);
-    // Same refusal as the reminder: an audience from a partial scan is a guess.
-    if (truncated) throw new Error("too much progress data to resolve the audience");
+    const { topic, completed } = await runAudience(ctx, topicSlug);
 
     const holders = new Set<string>();
     for (const userId of completed.keys()) {
@@ -313,21 +301,8 @@ export const announceAudio = internalMutation({
     }
 
     if (apply) {
-      const owner = topic.ownerId ? await ctx.db.get(topic.ownerId) : null;
-      const mail = [
-        ...[...holders].map((to) => ({ to, kind: "audio" as const })),
-        ...[...invited].map((to) => ({ to, kind: "audio-invited" as const })),
-      ];
-      for (const [i, m] of mail.entries()) {
-        await scheduleInvite(ctx, {
-          ...m,
-          topic,
-          editionLang: SOURCE_LANG,
-          inviterEmail: owner?.email ?? "",
-          role: "viewer",
-          delayMs: i * AUDIO_SPACING_MS,
-        });
-      }
+      const at = (emails: Set<string>) => [...emails].map((email) => ({ email, lang: SOURCE_LANG }));
+      await mailAll(ctx, topic, [...asKind("audio", at(holders)), ...asKind("audio-invited", at(invited))]);
     }
     return { holders: holders.size, invited: invited.size, sent: !!apply };
   },
@@ -360,9 +335,7 @@ export const announceVideos = internalMutation({
     sent: v.number(),
   }),
   handler: async (ctx, { topicSlug, apply, testTo, testLang }) => {
-    const topic = await requireTopic(ctx, topicSlug);
-    const { completed, truncated } = await learnerCompletion(ctx, topic);
-    if (truncated) throw new Error("too much progress data to resolve the audience");
+    const { topic, completed } = await runAudience(ctx, topicSlug);
     const published = await livePublishedLangs(ctx, topic._id);
     const extras = extrasCache(ctx, topic._id);
     const eligible = async (lang: string) => published.has(lang) && !!(await extras(lang)).videoUrl;
@@ -385,29 +358,13 @@ export const announceVideos = internalMutation({
       editions.push({ lang, learners: emails.length, mailed: ok, published: published.has(lang), video: !!e.videoUrl, audio: e.audio });
     }
 
-    const owner = topic.ownerId ? await ctx.db.get(topic.ownerId) : null;
-    const send = async (to: Recipient[]) => {
-      for (const [i, { email, lang }] of to.entries()) {
-        await scheduleInvite(ctx, {
-          ...(await extras(lang)),
-          to: email,
-          kind: "videos",
-          topic,
-          editionLang: lang,
-          inviterEmail: owner?.email ?? "",
-          role: "viewer",
-          delayMs: i * REMINDER_SPACING_MS,
-        });
-      }
-      return to.length;
-    };
     let sent = 0;
     if (testTo) {
       const lang = testLang ?? SOURCE_LANG;
       if (!(await eligible(lang))) throw new Error(`"${lang}" is unpublished or has no video`);
-      sent = await send([{ email: testTo, lang }]);
+      sent = await mailAll(ctx, topic, asKind("videos", [{ email: testTo, lang }]));
     } else if (apply) {
-      sent = await send(mail);
+      sent = await mailAll(ctx, topic, asKind("videos", mail));
     }
     return { editions, sent };
   },
