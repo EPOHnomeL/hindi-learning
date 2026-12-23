@@ -4,6 +4,7 @@ import { InstallSheet } from "~/app/_components/InstallSheet";
 import { seedAppRoute } from "~/lib/seed-server";
 import { preloadGuest, requestUrl } from "~/lib/guestPreload";
 import { isSignedOutRequest } from "~/lib/session-server";
+import { getCourseTenant } from "~/lib/tenant-server";
 
 // Every route in this group is behind the auth gate (ADR 0012). The ungated
 // public share route (issue 07) will live OUTSIDE this group.
@@ -19,6 +20,9 @@ import { isSignedOutRequest } from "~/lib/session-server";
 // still gate it.
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const signedOut = await isSignedOutRequest();
+  // The course layout below needs this, and cannot start until this one is done.
+  const route = guestRoute((await requestUrl())?.pathname ?? "");
+  if (route) void getCourseTenant(route.slug);
   return (
     <AppGate
       signedOut={signedOut}

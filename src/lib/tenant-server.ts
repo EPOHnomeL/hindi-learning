@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { headers } from "next/headers";
 import { fetchQuery } from "convex/nextjs";
 import { resolveTenantSlug, TENANT_SLUG_HEADER, type TenantSlug } from "./tenant";
@@ -18,9 +19,9 @@ export async function getTenantSlug(): Promise<TenantSlug | null> {
 // first server-side Convex fetch in the app. Returns `null` for the default site
 // (no tenant slug) — callers skip the theme override and render the shipped
 // defaults. Both server consumers call it (the root layout for the no-flash
-// palette, `generateMetadata` for the favicon); the per-request read is one tiny
-// indexed lookup, so it stays uncached in this pass (decision 03 #5 / issue 11).
-export async function getTenantView() {
+// palette, `generateMetadata` for the favicon). `cache` shares one lookup between
+// them within a request; nothing is kept across requests (2026-12-23).
+export const getTenantView = cache(async () => {
   const slug = await getTenantSlug();
   if (!slug) return null;
   try {
@@ -33,4 +34,18 @@ export async function getTenantView() {
     console.error(`getTenantView: failed to resolve theme for tenant "${slug}"`, err);
     return null;
   }
-}
+});
+
+// The canonical tenant of a course, for the cross-host redirect in the course
+// layout. Next only starts that layout once the (app) layout above it is done, so
+// the (app) layout asks first and `cache` hands the course layout the same answer.
+export const getCourseTenant = cache(async (slug: string): Promise<TenantSlug | null> => {
+  try {
+    return (await fetchQuery(api.content.reader.topicTenant, { slug })) as TenantSlug | null;
+  } catch (err) {
+    // Best-effort safety net: a transient Convex error must not block the page.
+    // Degrade to no redirect and let the request render on the host it landed on.
+    console.error(`getCourseTenant: failed to resolve canonical host for "${slug}"`, err);
+    return null;
+  }
+});

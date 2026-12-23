@@ -1,7 +1,6 @@
 import { headers } from "next/headers";
-import { fetchQuery } from "convex/nextjs";
-import { api } from "../../../../../convex/_generated/api";
-import { canonicalRedirect, type TenantSlug } from "~/lib/tenant";
+import { canonicalRedirect } from "~/lib/tenant";
+import { getCourseTenant } from "~/lib/tenant-server";
 import { CourseShell } from "~/app/_components/CourseShell";
 import { CrossHostRedirect } from "~/app/_components/CrossHostRedirect";
 import { RouteMessages } from "~/i18n/RouteMessages";
@@ -26,15 +25,7 @@ export default async function CourseLayout({
 
   const url = (await headers()).get("x-url");
   if (url) {
-    let tenant: TenantSlug | null = null;
-    try {
-      tenant = (await fetchQuery(api.content.reader.topicTenant, { slug })) as TenantSlug | null;
-    } catch (err) {
-      // Best-effort safety net: a transient Convex error must not block the page.
-      // Degrade to no redirect and let the request render on the host it landed on.
-      console.error(`CourseLayout: failed to resolve canonical host for "${slug}"`, err);
-    }
-    const target = canonicalRedirect(url, tenant);
+    const target = canonicalRedirect(url, await getCourseTenant(slug));
     // Bounce via a client-side history replace (not a server redirect) so the
     // back button returns to the previous subdomain, not this wrong-host URL that
     // would immediately bounce forward again (issue 18 / ADR 0022 §3).
