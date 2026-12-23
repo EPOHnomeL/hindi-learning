@@ -9,7 +9,7 @@ import { topicBySlug } from "./topicAccess";
 import { assertOrganisation, billDeal, freshDealCode, logDealPayment, ownDeal, unsettledDeals } from "./bulkDeal";
 import { getSeller, sellerStatusOf } from "./sellerStatus";
 import { mintCode, normaliseCode } from "./voucherCode";
-import { isCallerAdmin } from "./whitelist";
+import { requireAdmin } from "./whitelist";
 
 // The **seller-minted voucher rail** (ADR 0029, the vouchers map's spec.md). An
 // organisation buys N seats on one Edition and will not hand over its members'
@@ -267,7 +267,7 @@ export const pendingBatches = query({
     }),
   ),
   handler: async (ctx) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     // An ABSENT `paymentRef` is the queue, the same shape the Ledger row's
     // `unpaid` status has, read from the side the sysadmin acts on. The
     // index-not-filter discipline and the cap are `unsettledDeals`', shared with
@@ -327,7 +327,7 @@ export const logBatchPayment = mutation({
     // the Access Code rail already gated first. The double check costs one index
     // read on an admin-only path and means the shared writer can never be reached
     // ungated from a future rail.
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const batch = await ctx.db.get(batchId);
     if (!batch) throw new Error("that batch does not exist");
     // The blank-reference refusal, the idempotency and the unpaid-to-owed flip are

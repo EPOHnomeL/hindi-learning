@@ -2,7 +2,7 @@ import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { QueryCtx } from "./_generated/server";
 import { assertAdmin } from "./adminSecret";
-import { isCallerAdmin } from "./whitelist";
+import { requireAdmin } from "./whitelist";
 import { tenantFlagsValidator, tenantThemeValidator } from "./schema";
 import { DEFAULT_TENANT_FLAGS } from "./tenantFlags";
 import { DEFAULT_TENANT_THEME, assertThemeTokens } from "./tenantTheme";
@@ -23,7 +23,7 @@ export const listTenants = query({
   args: {},
   returns: v.array(v.object({ slug: v.string(), displayName: v.string() })),
   handler: async (ctx) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const rows = await ctx.db.query("tenants").collect();
     return rows
       .map((r) => ({ slug: r.slug, displayName: r.displayName }))
@@ -42,7 +42,7 @@ export const createTenant = mutation({
   args: { slug: v.string(), displayName: v.string() },
   returns: v.object({ slug: v.string() }),
   handler: async (ctx, { slug, displayName }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const normalisedSlug = slug.trim().toLowerCase();
     if (!/^[a-z0-9-]+$/.test(normalisedSlug)) {
       throw new Error("Slug must be lower-case letters, numbers, and hyphens only.");
@@ -108,7 +108,7 @@ export const tenantReferenceCounts = query({
   args: { tenantSlug: v.string() },
   returns: v.object({ courses: v.number(), members: v.number(), users: v.number() }),
   handler: async (ctx, { tenantSlug }) => {
-    if (!(await isCallerAdmin(ctx, tenantSlug))) throw new Error("forbidden");
+    await requireAdmin(ctx, tenantSlug);
     return tenantReferences(ctx, tenantSlug);
   },
 });
@@ -128,7 +128,7 @@ export const removeTenant = mutation({
   args: { tenantSlug: v.string() },
   returns: v.null(),
   handler: async (ctx, { tenantSlug }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const { courses, members, users } = await tenantReferences(ctx, tenantSlug);
     if (courses + members + users > 0) {
       throw new Error("This tenant still has courses or members assigned — clear them first.");

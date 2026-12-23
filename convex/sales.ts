@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { query } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
-import { isCallerAdmin } from "./whitelist";
+import { requireAdmin } from "./whitelist";
 import { translatedTitle } from "./edition";
 import type { Doc } from "./_generated/dataModel";
 
@@ -70,7 +70,7 @@ export const report = query({
     }),
   ),
   handler: async (ctx, { from, to }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
 
     // Range-scan the built-in creation-time index for the window: `from`
     // inclusive, `to` exclusive, either open. An unbounded call reads the whole
@@ -147,7 +147,7 @@ export const byDay = query({
     }),
   ),
   handler: async (ctx, { from, to }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
 
     const inWindow = await ctx.db
       .query("ledger")

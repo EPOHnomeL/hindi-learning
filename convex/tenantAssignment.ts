@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { normaliseEmail } from "./shareGrants";
-import { isCallerAdmin } from "./whitelist";
+import { isCallerAdmin, requireAdmin } from "./whitelist";
 
 // Allocating courses and members to a tenant: the tenant panel's Courses and
 // Members sections, and the tenant-admin grant. Split out of `tenants.ts` by
@@ -49,7 +49,7 @@ export const courseAssignment = query({
     available: v.array(v.object({ topicId: v.id("topics"), title: v.string() })),
   }),
   handler: async (ctx, { tenantSlug }) => {
-    if (!(await isCallerAdmin(ctx, tenantSlug))) throw new Error("forbidden");
+    await requireAdmin(ctx, tenantSlug);
     const assignedRows = await ctx.db
       .query("topics")
       .withIndex("by_tenant", (q) => q.eq("tenantSlug", tenantSlug))
@@ -77,7 +77,7 @@ export const assignCourse = mutation({
   args: { tenantSlug: v.string(), topicId: v.id("topics") },
   returns: v.null(),
   handler: async (ctx, { tenantSlug, topicId }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const topic = await ctx.db.get(topicId);
     if (!topic) throw new Error("course not found");
     if (topic.tenantSlug && topic.tenantSlug !== tenantSlug) {
@@ -96,7 +96,7 @@ export const unassignCourse = mutation({
   args: { tenantSlug: v.string(), topicId: v.id("topics") },
   returns: v.null(),
   handler: async (ctx, { tenantSlug, topicId }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const topic = await ctx.db.get(topicId);
     if (!topic) throw new Error("course not found");
     if (topic.tenantSlug !== tenantSlug) throw new Error("That course isn't assigned to this tenant.");
@@ -127,7 +127,7 @@ export const memberAssignment = query({
     available: v.array(v.object({ email: v.string() })),
   }),
   handler: async (ctx, { tenantSlug }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const byEmail = (a: { email: string }, b: { email: string }) => a.email.localeCompare(b.email);
     const ownRows = await ctx.db
       .query("whitelist")
@@ -154,7 +154,7 @@ export const assignMember = mutation({
   args: { tenantSlug: v.string(), email: v.string() },
   returns: v.null(),
   handler: async (ctx, { tenantSlug, email }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const row = await ctx.db
       .query("whitelist")
       .withIndex("by_email", (q) => q.eq("email", normaliseEmail(email)))
@@ -176,7 +176,7 @@ export const unassignMember = mutation({
   args: { tenantSlug: v.string(), email: v.string() },
   returns: v.null(),
   handler: async (ctx, { tenantSlug, email }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const row = await ctx.db
       .query("whitelist")
       .withIndex("by_email", (q) => q.eq("email", normaliseEmail(email)))
@@ -204,7 +204,7 @@ export const setTenantAdmin = mutation({
   args: { tenantSlug: v.string(), email: v.string(), makeAdmin: v.boolean() },
   returns: v.null(),
   handler: async (ctx, { tenantSlug, email, makeAdmin }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const row = await ctx.db
       .query("whitelist")
       .withIndex("by_email", (q) => q.eq("email", normaliseEmail(email)))

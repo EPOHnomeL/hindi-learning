@@ -4,7 +4,7 @@ import { mutation } from "./_generated/server";
 import type { QueryCtx } from "./_generated/server";
 import { tenantFlagsValidator } from "./schema";
 import { isReadySeller } from "./sellerStatus";
-import { isCallerAdmin } from "./whitelist";
+import { requireAdmin } from "./whitelist";
 import { requireTenant, tenantBySlug } from "./tenantRow";
 
 // Whitelabel feature flags (issue 04 / 17). Split out of `edition.ts` (then `lib.ts`) by
@@ -76,7 +76,7 @@ export const setTenantFlags = mutation({
   },
   returns: v.null(),
   handler: async (ctx, { tenantSlug, flags }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const tenant = await requireTenant(ctx, tenantSlug);
     // `donations` is the one flag with a precondition (ADR 0027): it may not be
     // switched ON unless a `donationPayee` is set AND that payee is a ready

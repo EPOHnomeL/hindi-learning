@@ -4,7 +4,7 @@ import type { MutationCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { assertAdmin } from "./adminSecret";
 import { assertEmblemImage } from "./emblem";
-import { isCallerAdmin } from "./whitelist";
+import { requireAdmin } from "./whitelist";
 import { tenantFlagsValidator, tenantThemeValidator } from "./schema";
 import { requireTenant, tenantBySlug } from "./tenantRow";
 
@@ -157,7 +157,7 @@ export const updateTenantTheme = mutation({
   },
   returns: v.null(),
   handler: async (ctx, { tenantSlug, theme }) => {
-    if (!(await isCallerAdmin(ctx, tenantSlug))) throw new Error("forbidden");
+    await requireAdmin(ctx, tenantSlug);
     await repaintTenant(ctx, tenantSlug, theme);
     return null;
   },
@@ -218,7 +218,7 @@ export const updateTenantMotto = mutation({
   args: { tenantSlug: v.string(), motto: v.string() },
   returns: v.null(),
   handler: async (ctx, { tenantSlug, motto }) => {
-    if (!(await isCallerAdmin(ctx, tenantSlug))) throw new Error("forbidden");
+    await requireAdmin(ctx, tenantSlug);
     const tenant = await requireTenant(ctx, tenantSlug);
 
     const trimmed = motto.trim();
@@ -250,7 +250,7 @@ export const setTenantAsset = mutation({
   },
   returns: v.null(),
   handler: async (ctx, { tenantSlug, asset, storageId, contentType }) => {
-    if (!(await isCallerAdmin(ctx, tenantSlug))) throw new Error("forbidden");
+    await requireAdmin(ctx, tenantSlug);
     await setBrandAsset(ctx, tenantSlug, { asset, storageId, contentType });
     return null;
   },

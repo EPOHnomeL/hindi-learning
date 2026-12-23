@@ -133,9 +133,11 @@ export async function isCallerUncapped(ctx: MutationCtx | QueryCtx): Promise<boo
 }
 
 // The Admin authorization boundary: every Admin-only function calls this first.
-// Unscoped, so it gates on sys admin (its historical meaning).
-async function requireAdmin(ctx: MutationCtx | QueryCtx): Promise<void> {
-  if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+// Unscoped it admits a sys admin only; given a tenant's slug it also admits that
+// tenant's own admin. Exactly `isCallerAdmin`'s two questions, asked as a refusal.
+// Not `adminSecret.assertAdmin`, which checks PUBLISH_SECRET and knows no caller.
+export async function requireAdmin(ctx: MutationCtx | QueryCtx, tenantSlug?: string): Promise<void> {
+  if (!(await isCallerAdmin(ctx, tenantSlug))) throw new Error("forbidden");
 }
 
 // The admitted emails and their Admin flag, for the portal (Admin-only).

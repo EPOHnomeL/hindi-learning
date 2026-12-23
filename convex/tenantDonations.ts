@@ -2,7 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { isReadySeller } from "./sellerStatus";
 import { normaliseEmail } from "./shareGrants";
-import { isCallerAdmin } from "./whitelist";
+import { requireAdmin } from "./whitelist";
 import { requireTenant, tenantBySlug } from "./tenantRow";
 
 // Who a tenant's donation income is owed to (ADR 0027): the sys admin's read
@@ -17,7 +17,7 @@ export const donationPayeeEmail = query({
   args: { tenantSlug: v.string() },
   returns: v.union(v.string(), v.null()),
   handler: async (ctx, { tenantSlug }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const tenant = await tenantBySlug(ctx, tenantSlug);
     if (!tenant?.donationPayee) return null;
     return (await ctx.db.get(tenant.donationPayee))?.email ?? null;
@@ -41,7 +41,7 @@ export const setDonationPayee = mutation({
   args: { tenantSlug: v.string(), email: v.optional(v.string()) },
   returns: v.null(),
   handler: async (ctx, { tenantSlug, email }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const tenant = await requireTenant(ctx, tenantSlug);
 
     if (!email?.trim()) {

@@ -15,7 +15,7 @@ import { editionChip, editionLabel } from "./languages";
 import { preferEdition } from "./editionPreference";
 import { appUrl, buildCheckoutFields, platformFeeBps, processUrl, sellingEnabled } from "./payfast";
 import { oncePerPayment, purchasableEdition, recordMoneyEvent } from "./moneyEvent";
-import { isCallerAdmin } from "./whitelist";
+import { requireAdmin } from "./whitelist";
 import { chargeCents, regionForCountry } from "./regions";
 
 // Paid marketplace (ADR 0016, PayFast rail — .scratch/payfast-payments) — the
@@ -225,7 +225,7 @@ export const grantEntitlement = mutation({
   args: { email: v.string(), topicSlug: v.string(), lang: v.string() },
   returns: v.null(),
   handler: async (ctx, { email, topicSlug, lang }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const topic = await topicBySlug(ctx, topicSlug);
     if (!topic) throw new Error("topic not found");
     const user = await ctx.db
@@ -246,7 +246,7 @@ export const revokeEntitlement = mutation({
   args: { email: v.string(), topicSlug: v.string(), lang: v.string() },
   returns: v.null(),
   handler: async (ctx, { email, topicSlug, lang }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const topic = await topicBySlug(ctx, topicSlug);
     if (!topic) throw new Error("topic not found");
     const user = await ctx.db
