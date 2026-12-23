@@ -12,7 +12,7 @@ import { langInfo, nonSourceEditionName } from "../../../convex/languages";
 import { Frame, NarrationDock, useCardTarget, useContentHtml, useLessonNarration } from "./ArtifactView";
 import { Brand } from "./Brand";
 import { checkoutLink, useEditionLang } from "./editionUrl";
-import { guestArgs, guestHref, guestRoute, guestScope, type GuestSource } from "./guestSource";
+import { guestArgs, guestHref, guestRoute, guestScope, type GuestPreload, type GuestSource } from "./guestSource";
 import { LessonFootCard } from "./LessonFoot";
 import { FinishCard, FullCourseCard, FullCourseHint, SignUpCard } from "./CourseInvite";
 import { readCarry } from "./guestCarry";
@@ -56,6 +56,7 @@ const DONE_KEY = "hindi:guest-done";
 type GuestCtx = {
   src: GuestSource;
   course: GuestCourse;
+  initialLesson: GuestPreload["lesson"];
   completed: ReadonlySet<string>;
   markComplete: (lessonKey: string) => void;
 };
@@ -73,24 +74,24 @@ function Centered({ children }: { children: React.ReactNode }) {
 // The persistent sidebar + pane shell, fixed by the URL token. Fetches the
 // course bundle once; an unknown/revoked token renders a friendly dead-end.
 //
-// `initial` is the same bundle fetched on the server (`share/[token]/layout.tsx`),
-// so the shell is in the HTML and does not wait for JS and the Convex socket. The
+// `preloaded` is the same bundle fetched on the server (lib/guestPreload.ts), so the shell is in the HTML and does not wait for JS and the Convex socket. The
 // live subscription replaces it when it lands, so a revoke still reaches the Guest.
 export function PublicCourseShell({
   src,
-  initial,
+  preloaded,
   children,
 }: {
   src: GuestSource;
-  initial?: GuestCourse | null;
+  preloaded?: GuestPreload;
   children: React.ReactNode;
 }) {
   const t = useTranslations("Reader");
   const live = useQuery(api.public.publicCourse, guestArgs(src));
-  const course = live === undefined ? initial : live;
   // The Guest's per-device state is scoped to the Edition they are reading, on
   // whichever entrance they came in by (guestSource.ts).
   const scope = guestScope(src);
+  const initial = preloaded?.scope === scope ? preloaded : undefined;
+  const course = live === undefined ? initial?.course : live;
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const navHidden = useHideOnScroll();
@@ -150,7 +151,7 @@ export function PublicCourseShell({
   const showWelcome = firstOpen === true && !dismissed && !isRef;
 
   return (
-    <Ctx.Provider value={{ src, course, completed, markComplete }}>
+    <Ctx.Provider value={{ src, course, completed, markComplete, initialLesson: initial?.lesson }}>
       <div className="flex min-h-dvh flex-col md:h-screen md:flex-row md:overflow-hidden">
         <header
           // Reduced motion (fluid-interface 05): a cross-fade rather than a slide.
@@ -327,16 +328,15 @@ function ThemeToggle() {
 // `/share/[token]` — redirect to the first Lesson, mirroring CourseIndex.
 export function PublicCourseIndex({ src }: { src: GuestSource }) {
   const t = useTranslations("Reader");
-  const course = useQuery(api.public.publicCourse, guestArgs(src));
+  // From the shell this renders inside, which already settled loading and "not public".
+  const { course } = useGuestCourse();
   const router = useRouter();
-  const first = course ? firstLessonKey(course.lessons) : null;
+  const first = firstLessonKey(course.lessons);
   const firstHref = first ? guestHref(src, `/lessons/${first}`) : null;
   useEffect(() => {
     if (firstHref) router.replace(firstHref);
   }, [firstHref, router]);
 
-  if (course === undefined) return <ReaderSkeleton />;
-  if (course === null) return <Centered>{t("linkUnavailable")}</Centered>;
   if (course.lessons.length === 0) return <Centered>{t("noLessonsPublished")}</Centered>;
   // Redirecting straight into a Lesson — mimic the reader, not a bare line.
   return <ReaderSkeleton />;
@@ -345,8 +345,9 @@ export function PublicCourseIndex({ src }: { src: GuestSource }) {
 export function PublicLessonPane({ src, lessonKey }: { src: GuestSource; lessonKey: string }) {
   const t = useTranslations("Reader");
   const { theme } = useTheme();
-  const { course, completed, markComplete } = useGuestCourse();
-  const lesson = useQuery(api.public.publicLesson, { ...guestArgs(src), key: lessonKey });
+  const { course, completed, markComplete, initialLesson } = useGuestCourse();
+  const live = useQuery(api.public.publicLesson, { ...guestArgs(src), key: lessonKey });
+  const lesson = live === undefined && initialLesson?.key === lessonKey ? initialLesson.data : live;
   const html = useContentHtml(lesson);
   // Narration for a Guest (2026-11-27): the same control and player bar as the
   // signed-in reader, wherever the server says this Guest may hear the lesson.
@@ -593,17 +594,21 @@ export function PublicReferencePane({ src, refKey }: { src: GuestSource; refKey:
 // Everything else, a private course, an unpublished one, a published free one
 // with no Public link, resolves to null here and the visitor is asked to create
 // an account. The rule lives in convex/guestEntrance.ts.
-export function PublicCourseFallback() {
+//
+// `preloaded` is the server's answer to the same question (the (app) layout), so a
+// public course is in the HTML rather than behind the auth check and two queries.
+export function PublicCourseFallback({ preloaded }: { preloaded?: GuestPreload }) {
   const pathname = usePathname() ?? "";
   const lang = useEditionLang();
   const route = guestRoute(pathname);
   const src: GuestSource | null = route ? { slug: route.slug, lang } : null;
-  const course = useQuery(api.public.publicCourse, src ? guestArgs(src) : "skip");
+  const live = useQuery(api.public.publicCourse, src ? guestArgs(src) : "skip");
   if (!route || !src) return <SignIn />;
+  const course = live === undefined && preloaded?.scope === guestScope(src) ? preloaded.course : live;
   if (course === undefined) return <CourseSkeleton />;
   if (course === null) return <SignIn />;
   return (
-    <PublicCourseShell src={src}>
+    <PublicCourseShell src={src} preloaded={preloaded}>
       {route.kind === "index" ? (
         <PublicCourseIndex src={src} />
       ) : route.kind === "lesson" ? (

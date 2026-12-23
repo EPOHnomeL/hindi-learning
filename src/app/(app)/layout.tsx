@@ -1,5 +1,8 @@
 import { AppGate } from "~/app/_components/AppGate";
+import { guestRoute } from "~/app/_components/guestSource";
 import { InstallSheet } from "~/app/_components/InstallSheet";
+import { preloadGuest, requestUrl } from "~/lib/guestPreload";
+import { isSignedOutRequest } from "~/lib/session-server";
 
 // Every route in this group is behind the auth gate (ADR 0012). The ungated
 // public share route (issue 07) will live OUTSIDE this group.
@@ -13,11 +16,24 @@ import { InstallSheet } from "~/app/_components/InstallSheet";
 // is the only bookmark that survives them closing the tab. Armed is a permission to
 // ask on one screen, not a bypass: the standalone check and the 30-day dismissal
 // still gate it.
-export default function AppLayout({ children }: { children: React.ReactNode }) {
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const signedOut = await isSignedOutRequest();
   return (
-    <AppGate>
+    <AppGate signedOut={signedOut} guest={signedOut ? await guestCourse() : undefined}>
       {children}
       <InstallSheet armed />
     </AppGate>
+  );
+}
+
+// A stranger on a course URL may be looking at a public course, so fetch it with
+// the page instead of after JS, the auth check and the socket (guestPreload.ts).
+async function guestCourse() {
+  const url = await requestUrl();
+  const route = url && guestRoute(url.pathname);
+  if (!route) return undefined;
+  return preloadGuest(
+    { slug: route.slug, lang: url.searchParams.get("lang") || null },
+    route.kind === "lesson" ? route.key : null,
   );
 }
