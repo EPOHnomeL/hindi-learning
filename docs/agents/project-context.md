@@ -10,9 +10,12 @@ Dates are absolute. `[[links]]` in older notes have been resolved to sections he
 ## Environments & deploy
 
 - **Vercel deploys on push to `main`.** The GitHub integration builds a
-  production deployment on every push to `main` (there is no in-repo
-  `vercel.json`/`vercel.ts` and no `.github/workflows`; the wiring lives on
-  Vercel's side). (Updated 2026-12-07: the Vercel CLI IS now installed on the
+  production deployment on every push to `main` (there is no `.github/workflows`;
+  the wiring lives on Vercel's side). **`vercel.json`, added 2026-12-23, holds only
+  the function region: `dub1` (Dublin), because Convex prod is in `eu-west-1`
+  (Ireland).** Before that, functions ran in `iad1` (Virginia) and each page crossed
+  the Atlantic to read its data. Hobby allows one region. Check it on a response's
+  `X-Vercel-Id` header, whose second part is the function region. (Updated 2026-12-07: the Vercel CLI IS now installed on the
   owner's machine, a pnpm global, `vercel --version` 56.2.0, but the checkout has
   no `.vercel/` link, so it is not bound to this project. The MCP route below
   still works without it.)
@@ -696,6 +699,11 @@ English is the **source** Edition and is not editable this way: use
 
 ## Repo gotchas
 
+- **A phone back from the background can hold a dead Convex connection** (2026-12-23).
+  The socket still looks open, and the client waits up to 60 s of silence before it
+  reconnects, so a course appears to hang. `src/lib/liveSocket.ts` replaces the socket
+  when the page returns after 20 s without a message. If "courses don't load" is
+  reported again, check that first.
 - **`.claude/skills/<skill>` shared entries are directory symlinks into
   `.agents/skills/<skill>`** — not duplicates. `diff -rq` follows the symlinks
   and falsely reports them identical; `git rm -r .agents/skills` dangles every
