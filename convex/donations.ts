@@ -7,6 +7,7 @@ import { isReadySeller } from "./sellerStatus";
 import { appUrl, buildCheckoutFields, processUrl, payfastAmountField, sellingEnabled } from "./payfast";
 import { oncePerPayment, recordMoneyEvent } from "./moneyEvent";
 import { USD_ZAR_RATE, zarCentsFromUsdCents } from "./rates";
+import { tenantBySlug } from "./tenantRow";
 
 // The **donation rail** (ADR 0027) — the other way money enters the platform.
 // A Guest on a tenant's landing page types a dollar amount, is charged Rand
@@ -65,10 +66,7 @@ export async function donationTarget(
   ctx: QueryCtx,
   tenantSlug: string,
 ): Promise<{ tenant: Doc<"tenants">; payeeId: Doc<"tenants">["donationPayee"] & string } | { error: string }> {
-  const tenant = await ctx.db
-    .query("tenants")
-    .withIndex("by_slug", (q) => q.eq("slug", tenantSlug))
-    .unique();
+  const tenant = await tenantBySlug(ctx, tenantSlug);
   // Fail closed on an unknown slug, exactly like assertTenantFlag.
   if (!tenant) return { error: "donations aren't enabled on this site" };
   if (!tenant.flags.donations) return { error: "donations aren't enabled on this site" };

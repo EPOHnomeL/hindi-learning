@@ -17,30 +17,16 @@ import { ConvexHttpClient } from "convex/browser";
 import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { convexUrl, publishSecret } from "./_env";
+import { flag, positionals } from "./_args";
 
 const PROD = process.argv.includes("--prod");
-
-// Read `--name value`, ignoring a missing value or one that's actually the next flag.
-function flag(name: string): string | undefined {
-  const i = process.argv.indexOf(name);
-  const v = i >= 0 ? process.argv[i + 1] : undefined;
-  return v && !v.startsWith("--") ? v : undefined;
-}
 
 const imagePath = flag("--image");
 const glyph = flag("--glyph");
 
 // The topic slug is the first positional — everything that isn't a flag or a
 // flag's value.
-const consumed = new Set<string>(["--prod"]);
-for (const f of ["--image", "--glyph"]) {
-  const i = process.argv.indexOf(f);
-  if (i >= 0) {
-    consumed.add(process.argv[i]!);
-    if (process.argv[i + 1]) consumed.add(process.argv[i + 1]!);
-  }
-}
-const [topicSlug] = process.argv.slice(2).filter((a) => !consumed.has(a));
+const [topicSlug] = positionals(["--image", "--glyph"]);
 
 if (!topicSlug) {
   console.error("Usage: pnpm run complete:prod <topicSlug> [--image <path>] [--glyph <glyph>]");

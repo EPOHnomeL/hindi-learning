@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
-import { isCallerAdmin } from "./whitelist";
+import { requireAdmin } from "./whitelist";
 
 // The Ledger admin seam (.scratch/payfast-payments): every sale lands in the
 // operator's single PayFast account, and the `ledger` table (written by the
@@ -54,7 +54,7 @@ export const owedPayouts = query({
     }),
   ),
   handler: async (ctx) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const rows = await ctx.db
       .query("ledger")
       .withIndex("by_status", (q) => q.eq("status", "owed"))
@@ -104,7 +104,7 @@ export const markPaid = mutation({
   args: { ids: v.array(v.id("ledger")), reference: v.string() },
   returns: v.null(),
   handler: async (ctx, { ids, reference }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const payoutRef = reference.trim();
     if (!payoutRef) throw new Error("a payout reference is required");
     for (const id of ids) {

@@ -1,8 +1,8 @@
 import { v } from "convex/values";
 import { mutation } from "../_generated/server";
 import type { Id } from "../_generated/dataModel";
-import { getOwnedTopic, topicBySlug } from "../topicAccess";
-import { normaliseEmail } from "../shareGrants";
+import { getOwnedTopic, requireTopic } from "../topicAccess";
+import { userByEmail } from "../shareGrants";
 import { assertAdmin } from "../adminSecret";
 import { assertEmblemImage, normaliseGlyph } from "../emblem";
 
@@ -30,10 +30,7 @@ export const ensureTopic = mutation({
   args: { secret: v.string(), ownerEmail: v.string(), slug: v.string(), title: v.string() },
   handler: async (ctx, { secret, ownerEmail, slug, title }): Promise<Id<"topics">> => {
     assertAdmin(secret);
-    const owner = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", normaliseEmail(ownerEmail)))
-      .unique();
+    const owner = await userByEmail(ctx, ownerEmail);
     if (!owner) throw new Error(`no registered user with email ${ownerEmail} — register first`);
 
     const existing = await ctx.db
@@ -55,10 +52,7 @@ export const publishMission = mutation({
   args: { secret: v.string(), ownerEmail: v.string(), topicSlug: v.string(), mission: v.string() },
   handler: async (ctx, { secret, ownerEmail, topicSlug, mission }) => {
     assertAdmin(secret);
-    const owner = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", normaliseEmail(ownerEmail)))
-      .unique();
+    const owner = await userByEmail(ctx, ownerEmail);
     if (!owner) throw new Error(`no registered user with email ${ownerEmail}`);
     const topic = await getOwnedTopic(ctx, owner._id, topicSlug);
     if (!topic) throw new Error("topic not found");
@@ -93,8 +87,7 @@ export const completeCourse = mutation({
   },
   handler: async (ctx, { secret, topicSlug, emblem }) => {
     assertAdmin(secret);
-    const topic = await topicBySlug(ctx, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const topic = await requireTopic(ctx, topicSlug);
     await ctx.db.patch(topic._id, { status: "completed" });
 
     // The AI default never overwrites an owner override. Validate the image the

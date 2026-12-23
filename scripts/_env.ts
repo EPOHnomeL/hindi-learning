@@ -2,6 +2,7 @@
 // .env.local (written by `npx convex dev`) and .env into process.env without a
 // dependency, then exposes the two values the CLI needs.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { flag } from "./_args";
 
 function load(file: string) {
   if (!existsSync(file)) return;
@@ -58,9 +59,7 @@ export function publishSecret(): string {
 // The Topic slug a teach-CLI step operates on. `--topic <slug>`, default "hindi"
 // (the only Topic until the multi-topic cut-over).
 export function topicArg(): string {
-  const i = process.argv.indexOf("--topic");
-  const slug = i >= 0 ? process.argv[i + 1] : undefined;
-  return slug && !slug.startsWith("--") ? slug : "hindi";
+  return flag("--topic") ?? "hindi";
 }
 
 // Upsert one KEY=value into .env.local so a *later* teach-CLI step (a fresh

@@ -13,7 +13,7 @@ import { scheduleInvite } from "./shares";
 import { offGateway, purchasableEdition, recordMoneyEvent } from "./moneyEvent";
 import { eftAllowed, regionForCountry } from "./regions";
 import { payoutDetailsValidator } from "./schema";
-import { isCallerAdmin } from "./whitelist";
+import { requireAdmin } from "./whitelist";
 
 // The **manual EFT rail** (ywampotch-launch PRD part 2): a second payment rail
 // where the buyer transfers the price into the operator's own account and the
@@ -39,7 +39,7 @@ export const operatorBank = query({
   args: {},
   returns: v.union(v.object({ ...payoutDetailsValidator.fields, enabled: v.boolean() }), v.null()),
   handler: async (ctx) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const row = await getRow(ctx);
     if (!row) return null;
     const { accountHolder, bank, accountNumber, branchCode, enabled } = row;
@@ -63,7 +63,7 @@ export const saveOperatorBank = mutation({
   args: { ...payoutDetailsValidator.fields, enabled: v.boolean() },
   returns: v.null(),
   handler: async (ctx, { accountHolder, bank, accountNumber, branchCode, enabled }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const details = {
       accountHolder: accountHolder.trim(),
       bank: bank.trim(),
@@ -326,7 +326,7 @@ export const pendingEftIntents = query({
     }),
   ),
   handler: async (ctx) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     // Bounded: the queue is what the operator has yet to confirm by hand, so it is
     // small by definition — but read it through the index and cap it anyway.
     const rows = await ctx.db
@@ -370,7 +370,7 @@ export const confirmEftPayment = mutation({
   args: { ref: v.string() },
   returns: v.null(),
   handler: async (ctx, { ref }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const intent = await intentByRef(ctx, ref);
     // Not pending → already confirmed, or dismissed. Either way a no-op: a second
     // click must never mean a second grant or a second Ledger row.
@@ -462,7 +462,7 @@ export const dismissEftIntent = mutation({
   args: { ref: v.string() },
   returns: v.null(),
   handler: async (ctx, { ref }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const intent = await intentByRef(ctx, ref);
     if (!intent || intent.status !== "pending") return null;
     await ctx.db.patch(intent._id, { status: "dismissed" });
