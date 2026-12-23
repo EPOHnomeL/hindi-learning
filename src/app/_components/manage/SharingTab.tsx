@@ -12,34 +12,11 @@ import { toMajor } from "~/lib/money";
 import { useMutationRun } from "../mutationRun";
 import { formatPrice } from "../Paygate";
 import { editionSharePath } from "../editionUrl";
-import { ConfirmDialog } from "../ui";
+import { ConfirmDialog, Switch } from "../ui";
 import { EmptyPanel, Sheet, type Edition, type Engine } from "./shared";
 import { VoucherCard } from "./VoucherCard";
 
-// ── WhatsApp Row & Switch Components ────────────────────────────────────────
-
-function WhatsAppToggle({
-  checked,
-  disabled,
-  onChange,
-}: {
-  checked: boolean;
-  disabled?: boolean;
-  onChange: (checked: boolean) => void;
-}) {
-  return (
-    <label className="relative inline-flex shrink-0 cursor-pointer items-center">
-      <input
-        type="checkbox"
-        checked={checked}
-        disabled={disabled}
-        onChange={(e) => onChange(e.target.checked)}
-        className="peer sr-only"
-      />
-      <span className="relative h-6 w-10.5 rounded-full bg-line transition-colors after:absolute after:start-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform after:content-[''] motion-reduce:after:transition-none peer-checked:bg-accent2 ltr:peer-checked:after:translate-x-4.5 rtl:peer-checked:after:-translate-x-4.5 peer-focus-visible:ring-2 peer-focus-visible:ring-accent" />
-    </label>
-  );
-}
+// ── WhatsApp Row Components ─────────────────────────────────────────────────
 
 function WhatsAppRow({
   icon,
@@ -348,7 +325,7 @@ export function SharingTab({
         title="Public link sharing"
         subtitle={on ? "Anyone with this link can view this course" : "Public link is disabled"}
         right={
-          <WhatsAppToggle
+          <Switch
             checked={on}
             disabled={publish.busy}
             onChange={(next) => {
@@ -368,7 +345,7 @@ export function SharingTab({
         title="Show in Site Catalog"
         subtitle={isPublished ? "Listed in site catalog" : "Hidden from site catalog"}
         right={
-          <WhatsAppToggle
+          <Switch
             checked={isPublished}
             disabled={catalogue.busy}
             onChange={(next) => {

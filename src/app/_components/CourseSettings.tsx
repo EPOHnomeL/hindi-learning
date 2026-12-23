@@ -4,13 +4,13 @@ import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import { EmblemSection } from "./Certificate";
-import { Icon } from "./icons";
+import { Icon, type IconName } from "./icons";
 import { useMutationRun } from "./mutationRun";
 import { lessonHeadTitle } from "./readerDerive";
-import { ConfirmDialog, IconButton } from "./ui";
+import { ConfirmDialog, IconButton, Switch } from "./ui";
 
 // "Course settings" (UI redesign): Details, the certificate emblem, and the
 // completion lifecycle. Details follows a target Edition (`lang`): on a
@@ -105,6 +105,48 @@ export function CourseSettingsBody({
   );
 }
 
+// One on/off setting: its heading, a line saying what the current state means, and
+// the switch. A refused change is said in place of nothing, under that line.
+function ToggleSetting({
+  heading,
+  icon,
+  on,
+  hint,
+  error,
+  disabled,
+  onChange,
+}: {
+  heading: string;
+  icon: IconName;
+  on: boolean;
+  hint: string;
+  error: string | null;
+  disabled: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <div>
+      <h4 className="text-[0.8125rem] font-bold text-ink">{heading}</h4>
+      <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-line bg-card px-3 py-2.5">
+        <div className="flex min-w-0 items-center gap-3">
+          <span
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] transition-colors ${
+              on ? "bg-accent2/15 text-accent2" : "bg-hi text-soft"
+            }`}
+          >
+            <Icon name={icon} className="h-4.5 w-4.5" />
+          </span>
+          <span className="text-[0.72rem] text-soft">
+            {hint}
+            {error && <span className="block text-danger">{error}</span>}
+          </span>
+        </div>
+        <Switch checked={on} disabled={disabled} onChange={onChange} />
+      </div>
+    </div>
+  );
+}
+
 // Teacher Q&A (teacher-qa): whether this COURSE offers a question channel at
 // all, as an on/off toggle. Per Topic and pedagogical, which is why ui-overhaul
 // 17 moved it here from the per-Edition sharing panel: in a course-scoped
@@ -125,34 +167,15 @@ function TeacherQaSection({ topicSlug }: { topicSlug: string }) {
   const on = header?.teacherQa ?? true;
 
   return (
-    <div>
-      <h4 className="text-[0.8125rem] font-bold text-ink">{t("teacherQa")}</h4>
-      <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-line bg-card px-3 py-2.5">
-        <div className="flex min-w-0 items-center gap-3">
-          <span
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] transition-colors ${
-              on ? "bg-accent2/15 text-accent2" : "bg-hi text-soft"
-            }`}
-          >
-            <Icon name="chat" className="h-4.5 w-4.5" />
-          </span>
-          <span className="text-[0.72rem] text-soft">
-            {on ? t("teacherQaOn") : t("teacherQaOff")}
-            {error && <span className="block text-danger">{error}</span>}
-          </span>
-        </div>
-        <label className="relative inline-flex shrink-0 cursor-pointer items-center">
-          <input
-            type="checkbox"
-            checked={on}
-            disabled={busy || header === undefined}
-            onChange={(e) => void run({ topicSlug, enabled: e.target.checked })}
-            className="peer sr-only"
-          />
-          <span className="relative h-6 w-10.5 rounded-full bg-line transition-colors after:absolute after:start-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform after:content-[''] motion-reduce:after:transition-none peer-checked:bg-accent2 ltr:peer-checked:after:translate-x-4.5 rtl:peer-checked:after:-translate-x-4.5 peer-focus-visible:ring-2 peer-focus-visible:ring-accent" />
-        </label>
-      </div>
-    </div>
+    <ToggleSetting
+      heading={t("teacherQa")}
+      icon="chat"
+      on={on}
+      hint={on ? t("teacherQaOn") : t("teacherQaOff")}
+      error={error}
+      disabled={busy || header === undefined}
+      onChange={(enabled) => void run({ topicSlug, enabled })}
+    />
   );
 }
 
@@ -167,34 +190,15 @@ function CertificatesSection({ topicSlug }: { topicSlug: string }) {
   const on = header?.certificates ?? true;
 
   return (
-    <div>
-      <h4 className="text-[0.8125rem] font-bold text-ink">{t("certificates")}</h4>
-      <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-line bg-card px-3 py-2.5">
-        <div className="flex min-w-0 items-center gap-3">
-          <span
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] transition-colors ${
-              on ? "bg-accent2/15 text-accent2" : "bg-hi text-soft"
-            }`}
-          >
-            <Icon name="certificate" className="h-4.5 w-4.5" />
-          </span>
-          <span className="text-[0.72rem] text-soft">
-            {on ? t("certificatesOn") : t("certificatesOff")}
-            {error && <span className="block text-danger">{error}</span>}
-          </span>
-        </div>
-        <label className="relative inline-flex shrink-0 cursor-pointer items-center">
-          <input
-            type="checkbox"
-            checked={on}
-            disabled={busy || header === undefined}
-            onChange={(e) => void run({ topicSlug, enabled: e.target.checked })}
-            className="peer sr-only"
-          />
-          <span className="relative h-6 w-10.5 rounded-full bg-line transition-colors after:absolute after:start-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform after:content-[''] motion-reduce:after:transition-none peer-checked:bg-accent2 ltr:peer-checked:after:translate-x-4.5 rtl:peer-checked:after:-translate-x-4.5 peer-focus-visible:ring-2 peer-focus-visible:ring-accent" />
-        </label>
-      </div>
-    </div>
+    <ToggleSetting
+      heading={t("certificates")}
+      icon="certificate"
+      on={on}
+      hint={on ? t("certificatesOn") : t("certificatesOff")}
+      error={error}
+      disabled={busy || header === undefined}
+      onChange={(enabled) => void run({ topicSlug, enabled })}
+    />
   );
 }
 
@@ -230,6 +234,98 @@ function FullCourseSection({ topicSlug }: { topicSlug: string }) {
   );
 }
 
+// The title and mission editor, for the source and for a translated Edition alike.
+// `served` is what the reader shows now: undefined while it loads, and a null
+// mission hides that field. The fields are seeded from it once, so a live query
+// answering again never overwrites what somebody is typing. `save` gets both
+// values trimmed and writes whichever changed.
+function TitleMissionForm({
+  heading,
+  body,
+  served,
+  titleRequired = false,
+  missionPlaceholder,
+  save,
+}: {
+  heading: string;
+  body: string;
+  served: { title: string; mission: string | null } | undefined;
+  titleRequired?: boolean;
+  missionPlaceholder?: string;
+  save: (next: { title: string; mission: string }) => Promise<void>;
+}) {
+  const t = useTranslations("CourseSettings");
+  const [draft, setDraft] = useState(served && { title: served.title, mission: served.mission ?? "" });
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(false);
+  useEffect(() => {
+    if (!draft && served) setDraft({ title: served.title, mission: served.mission ?? "" });
+  }, [draft, served]);
+
+  const loading = !draft;
+  const incomplete = loading || (titleRequired && !draft.title.trim());
+  const type = (change: Partial<{ title: string; mission: string }>) => {
+    setDraft((d) => d && { ...d, ...change });
+    setSaved(false);
+  };
+
+  return (
+    <div>
+      <h4 className="text-[0.8125rem] font-bold text-ink">{heading}</h4>
+      <p className="mt-1 text-[0.78rem] text-soft">{body}</p>
+      <form
+        className="mt-4 flex flex-col gap-4"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (incomplete || !served) return;
+          setBusy(true);
+          setSaved(false);
+          try {
+            await save({ title: draft.title.trim(), mission: draft.mission.trim() });
+            setSaved(true);
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <div className="flex flex-col gap-1.5">
+          <label className="text-[0.6875rem] font-bold uppercase tracking-label text-accent2">{t("titleLabel")}</label>
+          <input
+            value={draft?.title ?? ""}
+            disabled={loading}
+            onChange={(e) => type({ title: e.target.value })}
+            className="rounded-lg border border-line bg-card px-3 py-2 text-sm focus:border-gold focus:outline-none disabled:opacity-60"
+          />
+        </div>
+        {served?.mission !== null && (
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[0.6875rem] font-bold uppercase tracking-label text-accent2">{t("missionLabel")}</label>
+            <textarea
+              value={draft?.mission ?? ""}
+              disabled={loading}
+              onChange={(e) => type({ mission: e.target.value })}
+              rows={14}
+              spellCheck
+              placeholder={missionPlaceholder}
+              className="min-h-[16rem] resize-y rounded-lg border border-line bg-card px-3 py-2.5 font-mono text-[13px] leading-relaxed focus:border-gold focus:outline-none disabled:opacity-60 lg:min-h-[28rem]"
+            />
+          </div>
+        )}
+        <div className="flex items-center gap-3">
+          <button
+            type="submit"
+            disabled={busy || incomplete}
+            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent/90 disabled:opacity-60"
+          >
+            {busy ? t("saving") : t("save")}
+          </button>
+          {saved && <span className="text-xs font-medium text-accent2">{t("saved")}</span>}
+        </div>
+      </form>
+    </div>
+  );
+}
+
 // Details for a translated Edition (edition-title-edit 02): edit its title &
 // mission in place. Rendered as the Details section of Course settings when the
 // target is a translated Edition, gated by the server-computed per-Edition
@@ -245,76 +341,23 @@ function EditionDetailsSection({
 }) {
   const t = useTranslations("CourseSettings");
   const edit = useMutation(api.translate.editEditionText);
-  const [title, setTitle] = useState(servedTitle);
-  const [mission, setMission] = useState(servedMission ?? "");
-  const [busy, setBusy] = useState(false);
-  const [saved, setSaved] = useState(false);
 
   return (
-    <div>
-      <h4 className="text-[0.8125rem] font-bold text-ink">{t("editionDetailsHeading", { native })}</h4>
-      <p className="mt-1 text-[0.78rem] text-soft">{t("editionDetailsBody")}</p>
-      <form
-        className="mt-4 flex flex-col gap-4"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          setBusy(true);
-          setSaved(false);
-          try {
-            if (title.trim() !== servedTitle) await edit({ topicSlug, lang, kind: "title", text: title.trim() });
-            if (servedMission !== null && mission.trim() !== servedMission)
-              await edit({ topicSlug, lang, kind: "mission", text: mission.trim() });
-            setSaved(true);
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        <div className="flex flex-col gap-1.5">
-          <label className="text-[0.6875rem] font-bold uppercase tracking-label text-accent2">{t("titleLabel")}</label>
-          <input
-            value={title}
-            onChange={(e) => {
-              setTitle(e.target.value);
-              setSaved(false);
-            }}
-            className="rounded-lg border border-line bg-card px-3 py-2 text-sm focus:border-gold focus:outline-none"
-          />
-        </div>
-        {servedMission !== null && (
-          <div className="flex flex-col gap-1.5">
-            <label className="text-[0.6875rem] font-bold uppercase tracking-label text-accent2">{t("missionLabel")}</label>
-            <textarea
-              value={mission}
-              onChange={(e) => {
-                setMission(e.target.value);
-                setSaved(false);
-              }}
-              rows={14}
-              spellCheck
-              className="min-h-[16rem] resize-y rounded-lg border border-line bg-card px-3 py-2.5 font-mono text-[13px] leading-relaxed focus:border-gold focus:outline-none lg:min-h-[28rem]"
-            />
-          </div>
-        )}
-        <div className="flex items-center gap-3">
-          <button
-            type="submit"
-            disabled={busy}
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent/90 disabled:opacity-60"
-          >
-            {busy ? t("saving") : t("save")}
-          </button>
-          {saved && <span className="text-xs font-medium text-accent2">{t("saved")}</span>}
-        </div>
-      </form>
-    </div>
+    <TitleMissionForm
+      heading={t("editionDetailsHeading", { native })}
+      body={t("editionDetailsBody")}
+      served={{ title: servedTitle, mission: servedMission }}
+      save={async (next) => {
+        if (next.title !== servedTitle) await edit({ topicSlug, lang, kind: "title", text: next.title });
+        if (servedMission !== null && next.mission !== servedMission)
+          await edit({ topicSlug, lang, kind: "mission", text: next.mission });
+      }}
+    />
   );
 }
 
 // Rename + mission. Prefills from `listTopics` (owner-scoped, so it's available
-// from both entry points without threading the mission through props). Seeds
-// local state once, on first load, so typing isn't clobbered by the reactive
-// query.
+// from both entry points without threading the mission through props).
 function DetailsSection({ topicSlug }: { topicSlug: string }) {
   const t = useTranslations("CourseSettings");
   const topics = useQuery(api.content.reader.listTopics);
@@ -322,81 +365,19 @@ function DetailsSection({ topicSlug }: { topicSlug: string }) {
   const editMission = useMutation(api.content.authoring.editMission);
   const topic = topics?.find((t) => t.slug === topicSlug) ?? null;
 
-  const [title, setTitle] = useState<string | null>(null);
-  const [mission, setMission] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const seeded = useRef(false);
-  useEffect(() => {
-    if (!seeded.current && topic) {
-      setTitle(topic.title);
-      setMission(topic.mission ?? "");
-      seeded.current = true;
-    }
-  }, [topic]);
-
-  const loading = title === null;
-
   return (
-    <div>
-      <h4 className="text-[0.8125rem] font-bold text-ink">{t("detailsHeading")}</h4>
-      <p className="mt-1 text-[0.78rem] text-soft">{t("detailsBody")}</p>
-      <form
-        className="mt-4 flex flex-col gap-4"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const tt = (title ?? "").trim();
-          if (loading || !tt || !topic) return;
-          setBusy(true);
-          setSaved(false);
-          try {
-            if (tt !== topic.title) await renameTopic({ topicSlug, title: tt });
-            if (mission.trim() !== (topic.mission ?? "")) await editMission({ topicSlug, mission: mission.trim() });
-            setSaved(true);
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        <div className="flex flex-col gap-1.5">
-          <label className="text-[0.6875rem] font-bold uppercase tracking-label text-accent2">{t("titleLabel")}</label>
-          <input
-            value={title ?? ""}
-            disabled={loading}
-            onChange={(e) => {
-              setTitle(e.target.value);
-              setSaved(false);
-            }}
-            className="rounded-lg border border-line bg-card px-3 py-2 text-sm focus:border-gold focus:outline-none disabled:opacity-60"
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label className="text-[0.6875rem] font-bold uppercase tracking-label text-accent2">{t("missionLabel")}</label>
-          <textarea
-            value={mission}
-            disabled={loading}
-            onChange={(e) => {
-              setMission(e.target.value);
-              setSaved(false);
-            }}
-            rows={14}
-            spellCheck
-            placeholder={t("missionPlaceholder")}
-            className="min-h-[16rem] resize-y rounded-lg border border-line bg-card px-3 py-2.5 font-mono text-[13px] leading-relaxed focus:border-gold focus:outline-none disabled:opacity-60 lg:min-h-[28rem]"
-          />
-        </div>
-        <div className="flex items-center gap-3">
-          <button
-            type="submit"
-            disabled={busy || loading || !(title ?? "").trim()}
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent/90 disabled:opacity-60"
-          >
-            {busy ? t("saving") : t("save")}
-          </button>
-          {saved && <span className="text-xs font-medium text-accent2">{t("saved")}</span>}
-        </div>
-      </form>
-    </div>
+    <TitleMissionForm
+      heading={t("detailsHeading")}
+      body={t("detailsBody")}
+      served={topic ? { title: topic.title, mission: topic.mission ?? "" } : undefined}
+      titleRequired
+      missionPlaceholder={t("missionPlaceholder")}
+      save={async (next) => {
+        if (!topic) return;
+        if (next.title !== topic.title) await renameTopic({ topicSlug, title: next.title });
+        if (next.mission !== (topic.mission ?? "")) await editMission({ topicSlug, mission: next.mission });
+      }}
+    />
   );
 }
 
