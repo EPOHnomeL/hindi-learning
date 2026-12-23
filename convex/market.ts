@@ -7,7 +7,7 @@ import { editionPrice, heldLangs, translatedTitle } from "./edition";
 import { grantEdition, hasEntitlement, revokeEdition } from "./grants";
 import { getOwnedTopic, topicBySlug } from "./topicAccess";
 import { mintToken } from "./tokens";
-import { normaliseEmail } from "./shareGrants";
+import { normaliseEmail, userByEmail } from "./shareGrants";
 import { SOURCE_LANG } from "./sourceLang";
 import { isReadySeller } from "./sellerStatus";
 import { topicLessonCounts } from "./progressCounts";
@@ -228,10 +228,7 @@ export const grantEntitlement = mutation({
     await requireAdmin(ctx);
     const topic = await topicBySlug(ctx, topicSlug);
     if (!topic) throw new Error("topic not found");
-    const user = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", normaliseEmail(email)))
-      .unique();
+    const user = await userByEmail(ctx, email);
     if (!user) throw new Error(`no account for ${email} — the buyer must sign up first`);
     await grantEdition(ctx, { userId: user._id, topicId: topic._id, lang });
     return null;
@@ -249,10 +246,7 @@ export const revokeEntitlement = mutation({
     await requireAdmin(ctx);
     const topic = await topicBySlug(ctx, topicSlug);
     if (!topic) throw new Error("topic not found");
-    const user = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", normaliseEmail(email)))
-      .unique();
+    const user = await userByEmail(ctx, email);
     if (!user) return null;
     await revokeEdition(ctx, { userId: user._id, topicId: topic._id, lang });
     return null;
@@ -293,10 +287,7 @@ export const fulfillPurchase = internalMutation({
   handler: async (ctx, { pfPaymentId, topicId, lang, email: rawEmail, gross, fee, net }) => {
     if (await oncePerPayment(ctx, pfPaymentId)) return null;
     const email = normaliseEmail(rawEmail);
-    const user = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", email))
-      .unique();
+    const user = await userByEmail(ctx, email);
     if (!user) throw new Error(`no account for intent email — cannot fulfil ${pfPaymentId}`);
     await grantEdition(ctx, { userId: user._id, topicId, lang, pfPaymentId });
     // The Ledger row — what this sale means in money. A throw here rolls back
@@ -343,10 +334,7 @@ export const checkoutStatus = query({
       .withIndex("by_m_payment_id", (q) => q.eq("mPaymentId", mPaymentId))
       .unique();
     if (!intent) return null;
-    const user = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", intent.email))
-      .unique();
+    const user = await userByEmail(ctx, intent.email);
     if (user && (await hasEntitlement(ctx, intent.topicId, user._id, intent.lang))) {
       return { lang: intent.lang, state: "granted" as const };
     }

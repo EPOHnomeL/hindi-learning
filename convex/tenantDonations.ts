@@ -1,7 +1,7 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { isReadySeller } from "./sellerStatus";
-import { normaliseEmail } from "./shareGrants";
+import { userByEmail } from "./shareGrants";
 import { requireAdmin } from "./whitelist";
 import { requireTenant, tenantBySlug } from "./tenantRow";
 
@@ -52,10 +52,7 @@ export const setDonationPayee = mutation({
       return null;
     }
 
-    const user = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", normaliseEmail(email)))
-      .unique();
+    const user = await userByEmail(ctx, email);
     // ConvexError for the same reason the flag gate uses one: these two are
     // instructions to the operator, and prod redacts a plain Error's message.
     if (!user) throw new ConvexError(`No account for ${email.trim()} — the payee must have signed up.`);

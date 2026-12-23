@@ -9,7 +9,7 @@ import { fireRoutine } from "./routine";
 import { getEditableTopic, getOwnedTopic, topicBySlug } from "./topicAccess";
 import { assertAdmin } from "./adminSecret";
 import { hashString } from "./tokens";
-import { normaliseEmail, shareLang } from "./shareGrants";
+import { shareLang, userByEmail } from "./shareGrants";
 import { SOURCE_LANG } from "./sourceLang";
 import { assertTenantFlag, tenantFlagOn } from "./tenantFlags";
 import { topicLessonCounts } from "./progressCounts";
@@ -700,7 +700,7 @@ export const publishTranslation = internalMutation({
   returns: v.object({ status: v.union(v.literal("saved"), v.literal("skipped"), v.literal("unchanged")) }),
   handler: async (ctx, a): Promise<{ status: "saved" | "skipped" | "unchanged" }> => {
     assertAdmin(a.secret);
-    const owner = await ctx.db.query("users").withIndex("email", (q) => q.eq("email", normaliseEmail(a.ownerEmail))).unique();
+    const owner = await userByEmail(ctx, a.ownerEmail);
     if (!owner) throw new Error("owner not found");
     const topic = await getOwnedTopic(ctx, owner._id, a.topicSlug);
     if (!topic) throw new Error("topic not found");

@@ -3,7 +3,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query, type MutationCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { getOwnedTopic, getViewableTopic, requireOwnedTopic } from "./topicAccess";
-import { normaliseEmail } from "./shareGrants";
+import { userByEmail } from "./shareGrants";
 import { assertAdmin } from "./adminSecret";
 
 // Learner-uploaded Resources (PRD §Resources). Standard Convex 3-step upload:
@@ -119,10 +119,7 @@ export const addResourceAdmin = mutation({
   args: { secret: v.string(), ownerEmail: v.string(), topicSlug: v.string(), filename: v.string(), storageId: v.id("_storage") },
   handler: async (ctx, { secret, ownerEmail, topicSlug, filename, storageId }) => {
     assertAdmin(secret);
-    const owner = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", normaliseEmail(ownerEmail)))
-      .unique();
+    const owner = await userByEmail(ctx, ownerEmail);
     if (!owner) throw new Error("owner not found");
     const topic = await getOwnedTopic(ctx, owner._id, topicSlug);
     if (!topic) throw new Error("topic not found");
@@ -151,10 +148,7 @@ export const cacheProcessedResource = mutation({
   args: { secret: v.string(), ownerEmail: v.string(), topicSlug: v.string(), contentHash: v.string(), processed: v.any() },
   handler: async (ctx, { secret, ownerEmail, topicSlug, contentHash, processed }) => {
     assertAdmin(secret);
-    const owner = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", normaliseEmail(ownerEmail)))
-      .unique();
+    const owner = await userByEmail(ctx, ownerEmail);
     if (!owner) throw new Error("owner not found");
     const topic = await getOwnedTopic(ctx, owner._id, topicSlug);
     if (!topic) throw new Error("topic not found");
@@ -191,10 +185,7 @@ export const listResourcesAdmin = query({
   ),
   handler: async (ctx, { secret, ownerEmail }) => {
     assertAdmin(secret);
-    const owner = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", normaliseEmail(ownerEmail)))
-      .unique();
+    const owner = await userByEmail(ctx, ownerEmail);
     if (!owner) throw new Error("owner not found");
     const topics = await ctx.db
       .query("topics")

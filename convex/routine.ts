@@ -15,7 +15,7 @@ import {
 import type { Doc, Id } from "./_generated/dataModel";
 import { nextLessonKey } from "./authoring";
 import { getOwnedTopic, topicBySlug } from "./topicAccess";
-import { normaliseEmail } from "./shareGrants";
+import { userByEmail } from "./shareGrants";
 import { liveLesson } from "./edition";
 import { assertAdmin } from "./adminSecret";
 import { isCallerAdmin, isCallerUncapped, requireAdmin } from "./whitelist";
@@ -1201,10 +1201,7 @@ export const materialiseTopic = query({
   args: { secret: v.string(), ownerEmail: v.string(), topicSlug: v.string() },
   handler: async (ctx, { secret, ownerEmail, topicSlug }) => {
     assertAdmin(secret);
-    const owner = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", normaliseEmail(ownerEmail)))
-      .unique();
+    const owner = await userByEmail(ctx, ownerEmail);
     if (!owner) return null;
     const topic = await getOwnedTopic(ctx, owner._id, topicSlug);
     if (!topic) return null;

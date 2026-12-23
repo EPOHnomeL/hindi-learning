@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "./_generated/server";
-import { normaliseEmail } from "./shareGrants";
+import { userByEmail } from "./shareGrants";
 import { getSeller, sellerStatusOf, sellerStatusValidator, type SellerStatus } from "./sellerStatus";
 import { sellingEnabled } from "./payfast";
 import { payoutDetailsValidator } from "./schema";
@@ -28,10 +28,7 @@ export const grantCanSell = mutation({
   returns: v.null(),
   handler: async (ctx, { email }) => {
     await requireAdmin(ctx);
-    const user = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", normaliseEmail(email)))
-      .unique();
+    const user = await userByEmail(ctx, email);
     if (!user) throw new Error(`no account for ${email} — the user must sign up first`);
     const existing = await getSeller(ctx, user._id);
     if (!existing) {
@@ -50,10 +47,7 @@ export const revokeCanSell = mutation({
   returns: v.null(),
   handler: async (ctx, { email }) => {
     await requireAdmin(ctx);
-    const user = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", normaliseEmail(email)))
-      .unique();
+    const user = await userByEmail(ctx, email);
     if (!user) return null;
     const existing = await getSeller(ctx, user._id);
     if (existing) await ctx.db.delete(existing._id);

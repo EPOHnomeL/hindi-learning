@@ -3,7 +3,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "./_generated/server";
 import { loadEdition, readableLang } from "./edition";
 import { getOwnedTopic, getViewableTopic, requireOwnedTopic, requireViewableTopic, topicBySlug } from "./topicAccess";
-import { normaliseEmail } from "./shareGrants";
+import { userByEmail } from "./shareGrants";
 import { assertAdmin } from "./adminSecret";
 import { assertTenantFlag } from "./tenantFlags";
 
@@ -112,10 +112,7 @@ export const readProgressFor = query({
   ),
   handler: async (ctx, { secret, email, topicSlug }) => {
     assertAdmin(secret);
-    const user = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", normaliseEmail(email)))
-      .unique();
+    const user = await userByEmail(ctx, email);
     const topic = await topicBySlug(ctx, topicSlug);
     if (!user || !topic) return null;
     const rows = await ctx.db
@@ -157,10 +154,7 @@ export const setProgressFor = mutation({
   returns: v.object({ inserted: v.number(), updated: v.number(), kept: v.number() }),
   handler: async (ctx, { secret, email, topicSlug, entries }) => {
     assertAdmin(secret);
-    const user = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", normaliseEmail(email)))
-      .unique();
+    const user = await userByEmail(ctx, email);
     if (!user) throw new Error(`no registered user with email ${email}`);
     const topic = await topicBySlug(ctx, topicSlug);
     if (!topic) throw new Error(`no topic ${topicSlug}`);
@@ -302,10 +296,7 @@ export const reviewState = query({
   handler: async (ctx, { secret, ownerEmail, topicSlug }) => {
     assertAdmin(secret);
     const empty = { openQuestions: [], responses: [], progress: [] };
-    const owner = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", normaliseEmail(ownerEmail)))
-      .unique();
+    const owner = await userByEmail(ctx, ownerEmail);
     if (!owner) return empty;
     const topic = await getOwnedTopic(ctx, owner._id, topicSlug);
     if (!topic) return empty;

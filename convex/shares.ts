@@ -8,7 +8,7 @@ import { loadEdition } from "./edition";
 import { requireOwnedTopic, topicBySlug } from "./topicAccess";
 import { assertAdmin } from "./adminSecret";
 import { mintToken } from "./tokens";
-import { normaliseEmail, shareLang, shareRole } from "./shareGrants";
+import { normaliseEmail, shareLang, shareRole, userByEmail } from "./shareGrants";
 import { SOURCE_LANG } from "./sourceLang";
 import { assertTenantFlag } from "./tenantFlags";
 import { topicLessonCounts } from "./progressCounts";
@@ -113,10 +113,7 @@ export const shareTopic = mutation({
     const addr = normaliseEmail(email);
     const inviter = await ctx.db.get(userId);
     const inviterEmail = inviter?.email ?? "";
-    const viewer = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", addr))
-      .unique();
+    const viewer = await userByEmail(ctx, addr);
     if (viewer) {
       // Dedup per (Topic, Viewer, Edition) in-memory (a Viewer may hold several
       // Editions; legacy rows carry no `lang`, which an index eq can't match).
@@ -339,7 +336,7 @@ export const setShareRole = mutation({
     const { userId, topic } = await requireOwnedTopic(ctx, topicSlug);
     const addr = normaliseEmail(email);
 
-    const person = await ctx.db.query("users").withIndex("email", (q) => q.eq("email", addr)).unique();
+    const person = await userByEmail(ctx, addr);
     if (person) {
       const share = (
         await ctx.db.query("shares").withIndex("by_topic_viewer", (q) => q.eq("topicId", topic._id).eq("viewerId", person._id)).collect()
@@ -381,7 +378,7 @@ export const revokeShare = mutation({
     const { topic } = await requireOwnedTopic(ctx, topicSlug);
     const addr = normaliseEmail(email);
 
-    const person = await ctx.db.query("users").withIndex("email", (q) => q.eq("email", addr)).unique();
+    const person = await userByEmail(ctx, addr);
     if (person) {
       const share = (
         await ctx.db.query("shares").withIndex("by_topic_viewer", (q) => q.eq("topicId", topic._id).eq("viewerId", person._id)).collect()
