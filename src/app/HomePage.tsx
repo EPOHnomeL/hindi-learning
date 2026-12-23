@@ -22,6 +22,10 @@ const Dashboard = dynamic(() => loadDashboard().then((m) => m.Dashboard), {
   loading: () => <DashboardSkeleton />,
 });
 
+// The Landing stays a plain import (tried and measured, 2026-12-23): behind
+// next/dynamic React streams a boundary this large after its fallback, so a
+// stranger saw the skeleton first and first paint on `/` got 44% slower.
+
 // `/` — the public front door (landing-page/01). Lives OUTSIDE the (app) group
 // so it is ungated: signed out it markets the product (the Landing embeds the
 // SignIn flow), signed in it is the home dashboard — same URL, no redirect.
