@@ -10,6 +10,7 @@ import { CountryProvider } from "./_components/CountryContext";
 import { LocaleSync } from "~/i18n/locale-client";
 import type { TenantSlug } from "~/lib/tenant";
 import { api } from "../../convex/_generated/api";
+import { reviveSocketOnReturn } from "~/lib/liveSocket";
 import { AuthTokenRefreshFailed, retryingTokenFetcher, sleepUntilOnline } from "~/lib/authTokenRetry";
 import { isPostHogInitialized, onPostHogReady, posthog } from "./PostHogClient";
 
@@ -51,7 +52,11 @@ class RetryingAuthConvexClient extends ConvexReactClient {
 }
 
 // Next inlines NEXT_PUBLIC_* at build; `npx convex dev` writes it to .env.local.
-const convex = new RetryingAuthConvexClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
+const convex = new RetryingAuthConvexClient(
+  process.env.NEXT_PUBLIC_CONVEX_URL!,
+  // A phone back from sleep replaces its dead connection at once (liveSocket.ts).
+  typeof window === "undefined" ? {} : { webSocketConstructor: reviveSocketOnReturn(WebSocket, window) },
+);
 
 // Identifies after Convex has resolved a signed-in account, including on a page
 // refresh. `id` is the immutable Convex user document ID, and it is the ONLY
