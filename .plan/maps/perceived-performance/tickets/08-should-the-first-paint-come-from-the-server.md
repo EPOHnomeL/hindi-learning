@@ -47,6 +47,13 @@ If the answer is yes, it is almost certainly more than one session and wants its
 implementation tickets, sliced by surface (dashboard first, reader second) rather than by
 layer.
 
+(Updated 2026-12-23, on branch `perf/ui-performance`: the **signed-out** half is built there. A
+request with no Convex Auth cookie gets the sign-in screen, or the public course and lesson, in
+the HTML (`src/lib/session-server.ts`, `src/lib/guestPreload.ts`, `AppGate.tsx`). In a local
+throttled benchmark, largest paint went from 2,884 to 836 ms on `/settings` and from 4,232 to
+1,524 ms on a public lesson. **Signed-in surfaces are untouched**, so the question above, the `lang`
+matching included, is still open for them.)
+
 ## Done when
 
 The question is answered against the field numbers from [01](01-field-measurement-for-the-reader.md),
