@@ -1,9 +1,9 @@
 "use client";
 
-import { useConvexAuth } from "convex/react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { useRef } from "react";
+import type { Seeds } from "~/lib/seedKey";
+import { SeedProvider, useAuthGate } from "~/lib/useQuery";
 import type { GuestPreload } from "./guestSource";
 import { CourseSkeleton, DashboardSkeleton } from "./ui";
 
@@ -24,30 +24,29 @@ const SignIn = dynamic(() => import("./SignIn").then((m) => m.SignIn), { loading
 // `signedOut` is the server's read of the request, exactly as on `/` (HomePage):
 // no session cookie at all, so the signed-out screen is what the server renders
 // and what shows while the client confirms, instead of a skeleton (2026-12-23).
+// `seeds` is the signed-in half of the same idea: the data the server fetched with
+// the reader's session, so the content itself is in the HTML (seed-server.ts).
 export function AppGate({
   signedOut,
   guest,
+  seeds,
   children,
 }: {
   signedOut: boolean;
   guest?: GuestPreload;
+  seeds?: Seeds;
   children: React.ReactNode;
 }) {
   // Match the skeleton to the destination the deep link points at: a /courses/*
   // URL resolves into the course view, everything else into the dashboard.
   const pathname = usePathname();
   const onCourse = pathname?.startsWith("/courses/") ?? false;
-  const { isLoading, isAuthenticated } = useConvexAuth();
-  // The hint describes the request this layout was rendered for. Once someone has
-  // signed in it is out of date, so a later auth wait shows the skeleton again.
-  const wasSignedIn = useRef(false);
-  if (isAuthenticated) wasSignedIn.current = true;
-  const waiting = isLoading && (!signedOut || wasSignedIn.current);
+  const gate = useAuthGate({ signedOut, seeded: seeds !== undefined });
   return (
     <main className="min-h-screen bg-paper text-ink">
-      {isAuthenticated ? (
-        children
-      ) : waiting ? (
+      {gate === "in" ? (
+        <SeedProvider seeds={seeds}>{children}</SeedProvider>
+      ) : gate === "wait" ? (
         onCourse ? (
           <CourseSkeleton />
         ) : (

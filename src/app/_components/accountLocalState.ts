@@ -86,6 +86,12 @@ export function clearAccountLocalState(storage: Storage): void {
 export function clearAccountLocalStateOnSignOut(): void {
   try {
     clearAccountLocalState(window.localStorage);
+    // The service worker keeps the last "/" for offline use, and since 2026-12-23
+    // that page can hold the course list. The next visit to "/" replaces it.
+    void window.caches
+      ?.keys()
+      .then((names) => Promise.all(names.map(async (n) => (await window.caches.open(n)).delete("/"))))
+      .catch(() => undefined);
   } catch {
     /* storage unavailable — nothing to clear */
   }

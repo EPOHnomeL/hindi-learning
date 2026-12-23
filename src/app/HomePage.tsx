@@ -1,6 +1,5 @@
 "use client";
 
-import { useConvexAuth } from "convex/react";
 import dynamic from "next/dynamic";
 import { DonationHashRedirect } from "~/app/_components/DonationHashRedirect";
 import { InstallSheet } from "~/app/_components/InstallSheet";
@@ -10,6 +9,8 @@ import { DashboardSkeleton } from "~/app/_components/ui";
 import { useTenantSlug } from "~/app/_components/TenantContext";
 import { useCourseGridCount } from "~/app/_components/useCourseGridCount";
 import { useEffect, useRef } from "react";
+import type { Seeds } from "~/lib/seedKey";
+import { SeedProvider, useAuthGate } from "~/lib/useQuery";
 import { landingFor } from "~/app/_landing/registry";
 
 // The signed-in app is its own chunk (lighthouse ticket 02, 2026-12-07): a
@@ -35,10 +36,11 @@ const Dashboard = dynamic(() => loadDashboard().then((m) => m.Dashboard), {
 // while the client confirms, instead of the Dashboard skeleton. Before this a
 // stranger got skeleton HTML and the Landing only after hydration plus the auth
 // round trip, which made its h1 the slowest paint on the site (LCP 4.5 s on the
-// mobile baseline of 2026-12-07). With a cookie present nothing changes: the
-// skeleton shows until Convex Auth resolves, exactly as before.
-export default function HomePage({ signedOut }: { signedOut: boolean }) {
-  const { isLoading, isAuthenticated } = useConvexAuth();
+// mobile baseline of 2026-12-07). With a cookie present, `seeds` holds the
+// dashboard's data and the dashboard itself is in the HTML (2026-12-23); if the
+// server could not fetch it, the skeleton shows until Convex Auth resolves.
+export default function HomePage({ signedOut, seeds }: { signedOut: boolean; seeds?: Seeds }) {
+  const gate = useAuthGate({ signedOut, seeded: seeds !== undefined });
   // Signed out, a tenant may ship a bespoke landing page (issue 16); otherwise
   // fall back to the default <Landing/>, which still re-skins via the SSR palette.
   const slug = useTenantSlug();
@@ -88,16 +90,16 @@ export default function HomePage({ signedOut }: { signedOut: boolean }) {
         <OfflineHome />
       ) : (
         <>
-          {isAuthenticated ? (
-            <>
+          {gate === "in" ? (
+            <SeedProvider seeds={seeds}>
               {/* A shared `#donations` link has no target here, since the
                   Dashboard has no donation section, so hand it to /donate, which
                   works in both auth states (marketplace/11). Renders nothing when
                   there's no hash. */}
               <DonationHashRedirect />
               <Dashboard />
-            </>
-          ) : isLoading && !signedOut ? (
+            </SeedProvider>
+          ) : gate === "wait" ? (
             /* Sized from the last-known-good list, exactly as Dashboard's own
                in-flight grid is, so the auth wait and the query wait draw the
                same shape and the load no longer jumps between them

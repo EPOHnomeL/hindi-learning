@@ -1,6 +1,7 @@
 import { AppGate } from "~/app/_components/AppGate";
 import { guestRoute } from "~/app/_components/guestSource";
 import { InstallSheet } from "~/app/_components/InstallSheet";
+import { seedAppRoute } from "~/lib/seed-server";
 import { preloadGuest, requestUrl } from "~/lib/guestPreload";
 import { isSignedOutRequest } from "~/lib/session-server";
 
@@ -19,7 +20,11 @@ import { isSignedOutRequest } from "~/lib/session-server";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const signedOut = await isSignedOutRequest();
   return (
-    <AppGate signedOut={signedOut} guest={signedOut ? await guestCourse() : undefined}>
+    <AppGate
+      signedOut={signedOut}
+      guest={signedOut ? await guestCourse() : undefined}
+      seeds={signedOut ? undefined : await seedAppRoute()}
+    >
       {children}
       <InstallSheet armed />
     </AppGate>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useConvexAuth, useMutation } from "convex/react";
-import { useQuery } from "convex-helpers/react/cache";
+import { useQuery } from "~/lib/useQuery";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef } from "react";
 import { api } from "../../convex/_generated/api";

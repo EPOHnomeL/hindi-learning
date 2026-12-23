@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "convex-helpers/react/cache";
+import { useQuery } from "~/lib/useQuery";
 import { useConvexAuth } from "convex/react";
 import { type FunctionReturnType } from "convex/server";
 import { useTranslations } from "next-intl";

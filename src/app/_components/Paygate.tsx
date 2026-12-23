@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "convex-helpers/react/cache";
+import { useQuery } from "~/lib/useQuery";
 import { useTranslations } from "next-intl";
 import { formatMoney } from "~/lib/money";
 import Link from "next/link";
