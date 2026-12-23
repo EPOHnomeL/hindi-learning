@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { CourseLink } from "./CourseLink";
 
 // The end-of-lesson Next card, at every breakpoint. It was mobile only from the
 // mobile bottom nav of 2026-08-23 until 2026-09-01, when the separate desktop
@@ -66,7 +66,7 @@ export function LessonFootCard({
 
   return (
     <div className="px-3 pb-1 pt-4 md:mx-auto md:w-full md:max-w-2xl">
-      <Link
+      <CourseLink
         href={next.href}
         onClick={() => {
           if (!completed) onAdvance();
@@ -101,7 +101,7 @@ export function LessonFootCard({
             <polyline points="12 5 19 12 12 19" />
           </svg>
         </span>
-      </Link>
+      </CourseLink>
     </div>
   );
 }

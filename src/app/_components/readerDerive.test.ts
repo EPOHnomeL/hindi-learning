@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  inCourseTarget,
+  openingLang,
   activeNavItem,
   applyProgress,
   cardIdFromHash,
@@ -20,6 +22,44 @@ import {
   resumeLessonKey,
   welcomeStartLesson,
 } from "./readerDerive";
+
+describe("inCourseTarget", () => {
+  const at = "https://x.app/courses/hindi/lessons/0001?lang=en";
+  it.each([
+    [at, "/courses/hindi/lessons/0002?lang=en", "/courses/hindi/lessons/0002?lang=en"],
+    [at, "/courses/hindi/references/glossary#ram", "/courses/hindi/references/glossary#ram"],
+    ["https://x.app/courses/hindi", "/courses/hindi/lessons/0001", "/courses/hindi/lessons/0001"],
+  ])("from %s to %s stays in the course", (from, href, to) => expect(inCourseTarget(from, href)).toBe(to));
+
+  it.each([
+    ["another course", at, "/courses/dutch/lessons/0001"],
+    ["the course index", at, "/courses/hindi"],
+    ["the manage page", at, "/courses/hindi/manage"],
+    ["leaving the manage page", "https://x.app/courses/hindi/manage", "/courses/hindi/lessons/0001"],
+    ["home", at, "/"],
+    ["another site", at, "https://y.app/courses/hindi/lessons/0002"],
+    ["another Edition of the same lesson", at, "/courses/hindi/lessons/0001?lang=hi"],
+    ["a card on the same page", at, "/courses/hindi/lessons/0001?lang=en#card"],
+  ])("leaves %s to the router", (_, from, href) => expect(inCourseTarget(from, href)).toBeNull());
+});
+
+describe("openingLang", () => {
+  const header = { editions: [{ lang: "en" }, { lang: "hi" }, { lang: "ur" }] };
+  it("keeps the URL's own language, explicit English included", () =>
+    expect(openingLang("en", "hi", header, () => "ur")).toBe("en"));
+  it("prefers the UI language when the course has it", () => expect(openingLang(null, "hi", header, () => "ur")).toBe("hi"));
+  it("then the last-used one, if still held", () => {
+    expect(openingLang(null, "en", header, () => "ur")).toBe("ur");
+    expect(openingLang(null, "fr", header, () => "af")).toBeNull();
+    expect(openingLang(null, "en", header, () => "en")).toBeNull();
+  });
+  it("survives blocked storage", () =>
+    expect(
+      openingLang(null, "en", header, () => {
+        throw new Error("denied");
+      }),
+    ).toBeNull());
+});
 
 describe("courseIndexRedirect", () => {
   it("carries purchase/mp through to the lesson URL — the payment-return banner depends on it", () => {

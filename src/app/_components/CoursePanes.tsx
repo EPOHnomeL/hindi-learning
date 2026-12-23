@@ -3,15 +3,31 @@
 import { useAction } from "convex/react";
 import { useQuery } from "~/lib/useQuery";
 import { useLocale, useTranslations } from "next-intl";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import { ArtifactView } from "./ArtifactView";
 import { useCourse } from "./CourseShell";
 import { ReaderSkeleton } from "./ui";
-import { LANG_KEY, useEditionLang } from "./editionUrl";
-import { courseIndexRedirect, resumeLessonKey } from "./readerDerive";
+import { moveInCourse, takeToTop } from "./CourseLink";
+import { useEditionLang } from "./editionUrl";
+import { activeNavItem, courseIndexRedirect, openingLang, resumeLessonKey } from "./readerDerive";
 import { SETUP_STAGES, formatElapsed, setupView } from "./setupProgress";
+
+// What the course's index, Lesson and Reference URLs all show, chosen from the URL
+// itself rather than from which of those pages the server rendered: moves inside a
+// course change only the URL (CourseLink.tsx, 2026-12-23). Keyed, so each Lesson
+// and Reference starts fresh, as it did when each was its own page.
+export function CoursePane({ slug }: { slug: string }) {
+  const pathname = usePathname();
+  useLayoutEffect(() => {
+    if (takeToTop()) window.scrollTo(0, 0);
+  }, [pathname]);
+  const { onReference, key } = activeNavItem(pathname);
+  if (onReference) return <ReferencePane key={pathname} slug={slug} refKey={key} />;
+  if (pathname.includes("/lessons/")) return <LessonPane key={pathname} slug={slug} lessonKey={key} />;
+  return <CourseIndex slug={slug} />;
+}
 
 // The course index (`/courses/[slug]`): redirect to a Lesson so the URL always
 // names what's shown (ADR 0012). Everyone — owner or Viewer — resumes at the
@@ -19,14 +35,13 @@ import { SETUP_STAGES, formatElapsed, setupView } from "./setupProgress";
 // to lesson 1 when nothing is completed yet, and back to lesson 1 once the
 // course is finished. `replace`, not `push`, so "back"
 // from the lesson goes to the dashboard rather than bouncing through here again.
-export function CourseIndex({ slug }: { slug: string }) {
+function CourseIndex({ slug }: { slug: string }) {
   const lang = useEditionLang();
   const locale = useLocale();
   const search = useSearchParams();
   const lessons = useQuery(api.content.reader.listLessons, { topicSlug: slug, lang: lang ?? undefined });
   const header = useQuery(api.content.reader.courseHeader, { topicSlug: slug, lang: lang ?? undefined });
   const progress = useQuery(api.capture.myProgress, { topicSlug: slug });
-  const router = useRouter();
 
   // Wait for lessons, the header (for Edition resolution below), and progress
   // before choosing a target, so the caller lands on their resume point in one
@@ -38,27 +53,12 @@ export function CourseIndex({ slug }: { slug: string }) {
 
   useEffect(() => {
     if (!target) return;
-    // Preserve the URL's Edition; failing that, open in the active UI language
-    // when the course has that Edition; failing that, reopen in the last-used one
-    // (per-device, an explicit prior switch) when the caller still holds it —
-    // otherwise plain English.
-    let effLang = lang;
-    if (!effLang && header) {
-      if (locale !== "en" && header.editions.some((e) => e.lang === locale)) {
-        effLang = locale;
-      } else {
-        let stored: string | null = null;
-        try {
-          stored = localStorage.getItem(LANG_KEY);
-        } catch {
-          /* storage unavailable — fall through to English */
-        }
-        if (stored && stored !== "en" && header.editions.some((e) => e.lang === stored)) effLang = stored;
-      }
-    }
-    // Carry the query string through (purchase/mp — the payment-return banner).
-    router.replace(courseIndexRedirect(`/courses/${slug}/lessons/${target}`, search.toString(), effLang));
-  }, [target, slug, router, lang, locale, header, search]);
+    // Carry the query string through (purchase/mp, the payment-return banner).
+    moveInCourse(
+      courseIndexRedirect(`/courses/${slug}/lessons/${target}`, search.toString(), openingLang(lang, locale, header ?? null)),
+      "replace",
+    );
+  }, [target, slug, lang, locale, header, search]);
 
   if (lessons === undefined) return <CourseStatus variant="loading" />;
   if (lessons.length === 0)
@@ -269,7 +269,7 @@ function RestartButton({ onClick, busy, label }: { onClick: () => Promise<void>;
 
 // A single Lesson. Reads `frontierKey` from the course context for the
 // "generate next lesson" affordance.
-export function LessonPane({ slug, lessonKey }: { slug: string; lessonKey: string }) {
+function LessonPane({ slug, lessonKey }: { slug: string; lessonKey: string }) {
   const { frontierKey, canWrite, canEdit, completed, nextKey, dir, contentLang } = useCourse();
   return (
     <ArtifactView
@@ -288,7 +288,7 @@ export function LessonPane({ slug, lessonKey }: { slug: string; lessonKey: strin
 }
 
 // A single Reference. Never the Frontier, nothing to mark seen.
-export function ReferencePane({ slug, refKey }: { slug: string; refKey: string }) {
+function ReferencePane({ slug, refKey }: { slug: string; refKey: string }) {
   const { canWrite, canEdit, dir, contentLang } = useCourse();
   return (
     <ArtifactView

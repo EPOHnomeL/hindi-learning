@@ -16,7 +16,7 @@ import { canonicalRedirect, type TenantSlug } from "~/lib/tenant";
 
 // localStorage key for the reader's last-used Edition — mirrors ThemeContext's
 // "hindi:theme". Written on switch, read to reopen a course in that language.
-export const LANG_KEY = "hindi:lang";
+export { LANG_KEY } from "./langKey";
 
 // The current Edition language from the URL — "en" included — or null when the
 // URL carries no preference.

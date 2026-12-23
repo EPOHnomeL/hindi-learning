@@ -1,7 +1,7 @@
-import { ReferencePane } from "~/app/_components/CoursePanes";
+import { CoursePane } from "~/app/_components/CoursePanes";
 
-// `/courses/[slug]/references/[key]` — one Reference, identified by its `key`.
-export default async function ReferencePage({ params }: { params: Promise<{ slug: string; key: string }> }) {
-  const { slug, key } = await params;
-  return <ReferencePane slug={slug} refKey={key} />;
+// `/courses/[slug]/references/[key]`: one Reference, identified by its `key`, which
+// `CoursePane` reads from the URL.
+export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+  return <CoursePane slug={(await params).slug} />;
 }

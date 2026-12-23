@@ -3,6 +3,8 @@
 // and the `/courses/[slug]` redirect can share one tested source of truth
 // (ADR 0012). No React, no DOM — runs in the edge-runtime test environment.
 
+import { LANG_KEY } from "./langKey";
+
 type LessonLite = { key: string; seq: number; title: string };
 type ProgressLite = { lessonKey: string; status: "opened" | "completed" };
 type QuestionLite = { id: string; lessonKey: string; reply: string | null };
@@ -26,6 +28,41 @@ export function courseIndexRedirect(path: string, search: string, lang: string |
   if (lang) params.set("lang", lang);
   const qs = params.toString();
   return qs ? `${path}?${qs}` : path;
+}
+
+// Which Edition the course index opens in, null for no preference. The URL's own
+// language wins; failing that, the active UI language when the course has that
+// Edition; failing that, the last-used one on this device when the caller still
+// holds it; otherwise plain English.
+export function openingLang(
+  lang: string | null,
+  locale: string,
+  header: { editions: readonly { lang: string }[] } | null,
+  readStored: () => string | null = () => localStorage.getItem(LANG_KEY),
+): string | null {
+  if (lang || !header) return lang;
+  const has = (l: string) => header.editions.some((e) => e.lang === l);
+  if (locale !== "en" && has(locale)) return locale;
+  let stored: string | null = null;
+  try {
+    stored = readStored();
+  } catch {
+    /* storage unavailable: fall through to English */
+  }
+  return stored && stored !== "en" && has(stored) ? stored : null;
+}
+
+// Where a link leads if it only swaps the pane of the course already open: to one
+// of its Lessons or References, from its index, a Lesson or a Reference. Null for
+// anything else, the manage page included (a different page on the server), and
+// for a move within the page already showing, which is a scroll or a new language.
+export function inCourseTarget(from: string, href: string): string | null {
+  const at = new URL(from);
+  const to = new URL(href, from);
+  if (to.origin !== at.origin || to.pathname === at.pathname) return null;
+  const open = /^\/courses\/([^/]+)(?:\/(?:lessons|references)\/[^/]+)?$/.exec(at.pathname)?.[1];
+  const wanted = /^\/courses\/([^/]+)\/(?:lessons|references)\/[^/]+$/.exec(to.pathname)?.[1];
+  return open && open === wanted ? to.pathname + to.search + to.hash : null;
 }
 
 // The Frontier: the highest-seq (last) lesson — the learner's leading edge.

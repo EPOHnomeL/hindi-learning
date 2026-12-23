@@ -20,6 +20,8 @@ import { GuestCarryLanding } from "./GuestCarryLanding";
 import { Markdown } from "./MarkdownView";
 import { NarrationDock, useLessonNarration } from "./LessonNarration";
 import { MarkdownResourceDialog } from "./ResourceItem";
+import { useContentHtml, warmContent } from "./contentCache";
+import { CourseLink, moveInCourse } from "./CourseLink";
 import { applyProgress, cardIdFromHash, composeCardShare, editionToEdit, lessonEnds, lessonHeadTitle, resolveArtifactClick, resourceTarget } from "./readerDerive";
 import { Dialog, Menu, MenuItem, Modal, ReaderSkeleton, useExit } from "./ui";
 import { useTheme } from "./ThemeContext";
@@ -95,107 +97,6 @@ export function ArtifactView({
 // initial theme is baked into srcDoc and later changes are pushed live via
 // postMessage so a toggle re-skins without reloading (ADR 0011). `themeCss`
 // injects the dark palette too — set for references, which don't ship their own.
-// Resolve a read seam's content body to the HTML string to render. An inline
-// `html` body (transition rows) is returned as-is; a `contentUrl` (content blob,
-// .scratch/html-blob-storage) is fetched — `fetch` honours the HTTP cache, so a
-// re-open/refresh of an already-read body is served from disk with no network.
-// Returns `undefined` while the query is loading OR a blob fetch is in flight
-// (caller shows a loading state), `null` when the query found nothing or the
-// fetch failed, and the HTML string once ready.
-// **Bodies already fetched this session, keyed by their `/content` URL**
-// (perceived-performance ticket 05).
-//
-// The HTTP cache alone was not enough. A blob is served `immutable` with a
-// one-year max-age (`convex/http.ts`), so the bytes came off disk with no
-// network, but the fetched value lived in component-local `useState`, which dies
-// with the unmount. So going BACK to a lesson read a minute ago re-entered the
-// `undefined` branch and painted the reader skeleton again for content the device
-// already held. The cache is read synchronously during render below, which is
-// what removes the skeleton entirely rather than merely shortening it.
-//
-// No invalidation rule, and none is needed: a body is addressed by its
-// `storageId` and a superseding body gets a new id, hence a new URL. The key IS
-// the version.
-//
-// **This is not offline reading.** It persists nothing and dies with the tab, so
-// the revocation question that `technical-foundation/05` turns on (a copy on a
-// device an Entitlement revocation cannot reach) does not arise here.
-const bodyCache = new Map<string, string>();
-// One concurrent fetch per URL, so the reader and a prefetch racing for the same
-// body do not open two requests for it.
-const bodyInFlight = new Map<string, Promise<string | null>>();
-// A ceiling, because a long session across a large course would otherwise hold
-// every lesson it touched. Lesson bodies run tens of KB, so 24 is a couple of MB
-// at worst, and back-navigation depth in a reader is realistically far shorter
-// than that. `Map` iterates in insertion order, so the oldest entry evicts.
-const BODY_CACHE_MAX = 24;
-
-function loadContent(url: string): Promise<string | null> {
-  const hit = bodyCache.get(url);
-  if (hit !== undefined) return Promise.resolve(hit);
-  const existing = bodyInFlight.get(url);
-  if (existing) return existing;
-  const load = fetch(url)
-    .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
-    .then((html) => {
-      bodyCache.set(url, html);
-      if (bodyCache.size > BODY_CACHE_MAX) {
-        const oldest = bodyCache.keys().next().value;
-        if (oldest !== undefined) bodyCache.delete(oldest);
-      }
-      return html;
-    })
-    // A failed fetch is NOT cached: the next attempt should be a real attempt,
-    // since the usual cause is a dropped connection rather than a bad URL.
-    .catch(() => null)
-    .finally(() => bodyInFlight.delete(url));
-  bodyInFlight.set(url, load);
-  return load;
-}
-
-// Pull a body into the cache before anything asks to render it. Fire-and-forget
-// by design: a failed warm costs nothing, because the reader will fetch it for
-// real when it gets there. A falsy `url` is a deliberate no-op, which is what a
-// locked Lesson resolves to (the server returns `html: ""` and no `contentUrl`
-// past the free Preview), so a `preview` caller cannot prefetch paid content
-// even by accident.
-export function warmContent(url: string | null | undefined): void {
-  if (url) void loadContent(url);
-}
-
-export function useContentHtml(
-  body: { html?: string; contentUrl?: string } | null | undefined,
-): string | null | undefined {
-  const url = body?.contentUrl;
-  // Key the fetched value to the URL it belongs to. On navigation `url` changes
-  // and this render happens BEFORE the effect re-runs, so a bare `fetched` would
-  // briefly return the previous item's body. Gating on `fetched.url === url`
-  // makes a mismatch read as "loading" until the new fetch lands.
-  const [fetched, setFetched] = useState<{ url: string; html: string | null }>();
-  useEffect(() => {
-    if (!url) return;
-    let live = true;
-    void loadContent(url).then((html) => {
-      if (live) setFetched({ url, html });
-    });
-    return () => {
-      live = false;
-    };
-  }, [url]);
-  if (body == null) return body; // undefined: query loading · null: not found
-  if (url) {
-    // The cache read happens HERE, during render, and that placement is the
-    // ticket. Waiting for the effect to run and set state would still cost one
-    // render in the `undefined` branch, which is one frame of skeleton over
-    // content the device already has. Reading it synchronously means a revisited
-    // or pre-warmed lesson never shows a placeholder at all.
-    const cached = bodyCache.get(url);
-    if (cached !== undefined) return cached;
-    return fetched?.url === url ? fetched.html : undefined; // undefined: fetching/stale · string: ready · null: error
-  }
-  return body.html ?? ""; // translation still stored inline
-}
-
 // The Topic's Resources, in the shape both reader shells already hold (authed
 // `listResources`, Guest `publicEdition`). Threaded in so a Resource link inside a
 // lesson resolves to a fresh signed `url` at click time (rich-media/11).
@@ -215,6 +116,7 @@ export function Frame({
   teacherQa,
   narrate,
   onResponse,
+  inCourse = false,
 }: {
   html: string;
   withBridge: boolean;
@@ -257,6 +159,9 @@ export function Frame({
   // answer against the reader's Progress. Absent means nothing is recorded, which
   // is the Guest reader and a read-only Viewer.
   onResponse?: (r: { quizId: string; answer: string; correct: boolean }) => void;
+  // The signed-in reader: a link to another page of this course swaps the pane in
+  // place (CourseLink.tsx) instead of asking the Next server for it.
+  inCourse?: boolean;
 }) {
   const t = useTranslations("Artifact");
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -452,14 +357,14 @@ export function Frame({
         }
         const path = action.path + url.search + url.hash;
         if (m.newTab) window.open(path, "_blank", "noopener,noreferrer");
-        else router.push(path);
+        else if (!inCourse || !moveInCourse(path)) router.push(path);
       } else {
         window.open(m.href, "_blank", "noopener,noreferrer");
       }
     }
     window.addEventListener("message", onNav);
     return () => window.removeEventListener("message", onNav);
-  }, [router, resources]);
+  }, [router, resources, inCourse]);
 
   // Full-bleed on mobile (edge-to-edge, no side border/rounding); a bordered card
   // on desktop. Content-height at both, scrolling with the pane around it.
@@ -775,7 +680,7 @@ function LessonView({
                 since 2026-09-18: on a phone LessonFootCard sits at the foot of
                 the very lesson they just read and does the same two things. */}
             {readOnly && nextLessonKey && (
-              <Link
+              <CourseLink
                 href={withLang(`/courses/${topicSlug}/lessons/${nextLessonKey}`, lang)}
                 onClick={() => {
                   if (!preview && !completed) completeLesson("advance");
@@ -783,7 +688,7 @@ function LessonView({
                 className="hidden rounded-lg bg-accent px-3 py-1.5 text-sm text-white transition-colors hover:bg-accent/90 md:block"
               >
                 {t("nextLesson")}
-              </Link>
+              </CourseLink>
             )}
           </div>
         </div>
@@ -835,6 +740,7 @@ function LessonView({
             // Absent for a read-only Viewer, whose quiz attempts are not
             // recorded against the owner. The absence is the switch.
             onResponse={readOnly ? undefined : onResponse}
+            inCourse
           />
         </div>
         {showEdit && editing && (
@@ -1440,7 +1346,7 @@ function ReferenceView({
           The Edit button rides over the body, always visible for whoever may edit
           the Edition being read, source or translated (unit 1, as on Lessons). */}
       <div className="relative shrink-0">
-        <Frame html={html} withBridge={false} theme={theme} themeCss dir={dir} lang={contentLang} resources={resources} reference cardTarget={cardTarget} share={share} />
+        <Frame html={html} withBridge={false} theme={theme} themeCss dir={dir} lang={contentLang} resources={resources} reference cardTarget={cardTarget} share={share} inCourse />
         {canEdit && (
           <button
             type="button"

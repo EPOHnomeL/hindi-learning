@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CourseLink } from "./CourseLink";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
@@ -244,14 +245,14 @@ export function Welcome({
                 </button>
               ) : (
                 start && (
-                  <Link
+                  <CourseLink
                     href={start.href}
                     onClick={onDismiss}
                     className="flex w-full items-center justify-center gap-2 rounded-2xl bg-accent px-4 py-3.5 text-[15px] font-semibold text-paper transition-opacity hover:opacity-90"
                   >
                     {t("start", { seq: start.seq })}
                     <Icon name="chevron" className="h-4 w-4 -rotate-90" />
-                  </Link>
+                  </CourseLink>
                 )
               )}
               <div className="mt-2 flex items-center justify-between gap-3">
@@ -319,14 +320,14 @@ export function Welcome({
 
       <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
         {start && (
-          <Link
+          <CourseLink
             href={start.href}
             onClick={onDismiss}
             className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-paper transition-opacity hover:opacity-90"
           >
             {t("start", { seq: start.seq })}
             <Icon name="chevron" className="h-4 w-4 -rotate-90" />
-          </Link>
+          </CourseLink>
         )}
         <Link href={homeHref} className="text-sm text-soft underline-offset-2 hover:text-accent hover:underline">
           {t("home", { brand })}

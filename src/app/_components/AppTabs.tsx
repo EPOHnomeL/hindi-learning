@@ -1,11 +1,13 @@
 "use client";
 
-import { Authenticated } from "convex/react";
+import { Authenticated, useConvex } from "convex/react";
 import { useQuery } from "~/lib/useQuery";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import { api } from "../../../convex/_generated/api";
+import { warmLesson } from "./courseWarm";
 import { Icon } from "./icons";
 import { lessonHeadTitle } from "./readerDerive";
 import { useHideOnScroll } from "./useHideOnScroll";
@@ -59,6 +61,15 @@ function Tabs() {
   // only thing telling them apart).
   const continueHref = last ? `/courses/${last.topicSlug}/lessons/${last.lessonKey}` : undefined;
 
+  // The likeliest next tap from Home is the lesson last read, so have it ready
+  // (2026-12-23). One lesson, usually still in the browser's own cache.
+  const convex = useConvex();
+  const lastSlug = last?.topicSlug;
+  const lastKey = last?.lessonKey;
+  useEffect(() => {
+    if (onHome && lastSlug && lastKey) warmLesson(convex, lastSlug, lastKey);
+  }, [convex, onHome, lastSlug, lastKey]);
+
   return (
     <>
       {/* Mounted after {children} in the root layout, so this spacer sits at the
@@ -72,6 +83,7 @@ function Tabs() {
       {onHome && last && (
         <Link
           href={`/courses/${last.topicSlug}/lessons/${last.lessonKey}`}
+          prefetch
           className="chrome chrome--card chrome--solid fixed inset-x-3 bottom-[4.75rem] z-40 flex items-center gap-3 rounded-2xl px-3 py-2.5 shadow-lg md:hidden"
         >
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-hi text-sm font-bold text-accent">

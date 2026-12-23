@@ -1,11 +1,11 @@
 "use client";
 
-import { useMutation } from "convex/react";
+import { useConvex, useMutation } from "convex/react";
 import { useQuery } from "~/lib/useQuery";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import { Brand } from "./Brand";
 import dynamic from "next/dynamic";
@@ -13,6 +13,8 @@ import { Icon } from "./icons";
 import { NavItem } from "./NavItem";
 import { ReadingLanguage } from "./ReadingLanguage";
 import { useEditionLang, withLang } from "./editionUrl";
+import { type CourseMoves, CourseMovesContext } from "./CourseLink";
+import { warmLesson, warmReference } from "./courseWarm";
 import { ResourceItem } from "./ResourceItem";
 import { useTheme } from "./ThemeContext";
 import { useHideOnScroll } from "./useHideOnScroll";
@@ -91,6 +93,7 @@ export function CourseShell({ slug, children }: { slug: string; children: React.
   const canEdit = header?.canEdit ?? false;
   const courseCompleted = header?.status === "completed";
   const pathname = usePathname();
+  const isManage = pathname.endsWith("/manage");
   const searchParams = useSearchParams();
   // The card buyer's return marker: PayFast sends them back with
   // `?purchase=return&mp=<intent token>`, carried through the CourseIndex redirect.
@@ -140,7 +143,23 @@ export function CourseShell({ slug, children }: { slug: string; children: React.
   const frontier = frontierKey(lessons ?? []);
   const nextKey = useCallback((lessonKey: string) => nextLessonKey(lessons ?? [], lessonKey), [lessons]);
 
-
+  const convex = useConvex();
+  const moves = useMemo<CourseMoves>(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    return {
+      viaServer: isManage,
+      warm: (href) => {
+        clearTimeout(timer);
+        // A short wait, so a pointer passing over the list does not load all of it.
+        timer = setTimeout(() => {
+          const to = new URL(href, window.location.href);
+          const { onReference, key } = activeNavItem(to.pathname);
+          const load = onReference ? warmReference : warmLesson;
+          load(convex, slug, key, to.searchParams.get("lang") ?? undefined);
+        }, 50);
+      },
+    };
+  }, [convex, slug, isManage]);
 
   // The welcome panel's "start here" lesson: the caller's resume point, or — on a
   // paid Edition, where everything past the free Preview is locked — the first
@@ -149,7 +168,6 @@ export function CourseShell({ slug, children }: { slug: string; children: React.
 
   // Which nav item is active, read from the URL.
   const { onReference: isRef, key: activeKey } = activeNavItem(pathname);
-  const isManage = pathname.endsWith("/manage");
 
   // The payment-return landing (ywampotch-launch 17): `checkoutStatus` is reactive
   // off the intent token, so an in-flight ITN resolves itself in place — no refresh.
@@ -175,6 +193,7 @@ export function CourseShell({ slug, children }: { slug: string; children: React.
         contentLang: header?.lang ?? "en",
       }}
     >
+      <CourseMovesContext.Provider value={moves}>
       <div className="flex min-h-dvh flex-col md:h-screen md:flex-row md:overflow-hidden">
         {/* Mobile top bar: a back arrow out to the library, then the hamburger
             that opens the lesson selector. Slides away on scroll-down for a
@@ -399,6 +418,7 @@ export function CourseShell({ slug, children }: { slug: string; children: React.
           <div className="flex min-h-0 flex-1 flex-col md:overflow-y-auto">{children}</div>
         </section>
       </div>
+      </CourseMovesContext.Provider>
       {/* Completion celebration (ADR 0015): fires once per device when the caller
           is newly eligible or just-earned on a completed course — owner or Viewer.
           Mounted once per course here (not per lesson), so it never re-triggers on

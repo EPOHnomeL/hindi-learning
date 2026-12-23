@@ -1,9 +1,11 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useConvex } from "convex/react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { CertificateChip } from "./Certificate";
+import { warmCourse } from "./courseWarm";
 import { Icon } from "./icons";
 import { IconButton } from "./ui";
 
@@ -50,10 +52,26 @@ export function CardTitleLink({
   // Extra classes for the heading (the owned card tracks its own tracking).
   className?: string;
 }) {
+  // Reaching for a card starts loading its course: the page itself (`prefetch`
+  // turns full, once) and what it will ask for (courseWarm.ts), side by side
+  // rather than one after the other once the click lands (2026-12-23).
+  const convex = useConvex();
+  const locale = useLocale();
+  const [reached, setReached] = useState(false);
+  const reach = () => {
+    if (reached) return;
+    setReached(true);
+    const to = new URL(href, window.location.href);
+    warmCourse(convex, decodeURIComponent(to.pathname.split("/")[2] ?? ""), to.searchParams.get("lang") ?? undefined, locale);
+  };
   return (
     <h2 className={`min-w-0 text-lg font-semibold leading-snug text-ink ${className ?? ""}`}>
       <Link
         href={href}
+        prefetch={reached ? true : null}
+        onMouseEnter={reach}
+        onTouchStart={reach}
+        onFocus={reach}
         className="after:absolute after:inset-0 after:z-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent"
       >
         {children}

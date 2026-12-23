@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import type React from "react";
+import { CourseLink } from "./CourseLink";
 import { Icon } from "./icons";
 
 // A sidebar navigation item, shared by the authed reader (CourseShell) and the
@@ -29,7 +29,7 @@ export function NavItem({
 }) {
   const t = useTranslations("Reader");
   return (
-    <Link
+    <CourseLink
       href={href}
       // `press`: the base press rule in globals.css (fluid-interface 02).
       className={`press flex items-center justify-between gap-2 rounded-lg px-2.5 py-2.5 text-start text-sm transition duration-100 md:py-1.5 ${
@@ -58,6 +58,6 @@ export function NavItem({
         )}
         {locked && <Icon name="lock" className={`h-3.5 w-3.5 ${active ? "text-white" : "text-soft"}`} />}
       </span>
-    </Link>
+    </CourseLink>
   );
 }

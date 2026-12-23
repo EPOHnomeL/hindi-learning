@@ -1,7 +1,6 @@
-import { CourseIndex } from "~/app/_components/CoursePanes";
+import { CoursePane } from "~/app/_components/CoursePanes";
 
-// `/courses/[slug]` — redirects to the course's first Lesson.
-export default async function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  return <CourseIndex slug={slug} />;
+// `/courses/[slug]`: forwards to the Lesson the learner is up to.
+export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+  return <CoursePane slug={(await params).slug} />;
 }
