@@ -1,8 +1,9 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { isReadySeller } from "./sellerStatus";
-import { normaliseEmail } from "./shareGrants";
-import { isCallerAdmin } from "./whitelist";
+import { userByEmail } from "./shareGrants";
+import { requireAdmin } from "./whitelist";
+import { requireTenant, tenantBySlug } from "./tenantRow";
 
 // Who a tenant's donation income is owed to (ADR 0027): the sys admin's read
 // and write of `tenants.donationPayee`. Split out of `tenants.ts` by
@@ -16,11 +17,8 @@ export const donationPayeeEmail = query({
   args: { tenantSlug: v.string() },
   returns: v.union(v.string(), v.null()),
   handler: async (ctx, { tenantSlug }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
-    const tenant = await ctx.db
-      .query("tenants")
-      .withIndex("by_slug", (q) => q.eq("slug", tenantSlug))
-      .unique();
+    await requireAdmin(ctx);
+    const tenant = await tenantBySlug(ctx, tenantSlug);
     if (!tenant?.donationPayee) return null;
     return (await ctx.db.get(tenant.donationPayee))?.email ?? null;
   },
@@ -43,12 +41,8 @@ export const setDonationPayee = mutation({
   args: { tenantSlug: v.string(), email: v.optional(v.string()) },
   returns: v.null(),
   handler: async (ctx, { tenantSlug, email }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
-    const tenant = await ctx.db
-      .query("tenants")
-      .withIndex("by_slug", (q) => q.eq("slug", tenantSlug))
-      .unique();
-    if (!tenant) throw new Error("tenant not found");
+    await requireAdmin(ctx);
+    const tenant = await requireTenant(ctx, tenantSlug);
 
     if (!email?.trim()) {
       await ctx.db.patch(tenant._id, {
@@ -58,10 +52,7 @@ export const setDonationPayee = mutation({
       return null;
     }
 
-    const user = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", normaliseEmail(email)))
-      .unique();
+    const user = await userByEmail(ctx, email);
     // ConvexError for the same reason the flag gate uses one: these two are
     // instructions to the operator, and prod redacts a plain Error's message.
     if (!user) throw new ConvexError(`No account for ${email.trim()} — the payee must have signed up.`);

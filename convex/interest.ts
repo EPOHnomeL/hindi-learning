@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { normaliseEmail } from "./shareGrants";
-import { isCallerAdmin } from "./whitelist";
+import { requireAdmin } from "./whitelist";
 
 // The **interest list** (ADR 0028) — the landing pages' second conversion, for a
 // visitor who won't sign in yet. Modelled on spoorpet.com's interest page, which
@@ -111,7 +111,7 @@ export const listLeads = query({
     }),
   ),
   handler: async (ctx, args) => {
-    if (!(await isCallerAdmin(ctx, args.tenantSlug))) throw new Error("forbidden");
+    await requireAdmin(ctx, args.tenantSlug);
     const rows = await ctx.db
       .query("interestLeads")
       .withIndex("by_tenant", (q) => q.eq("tenantSlug", args.tenantSlug))

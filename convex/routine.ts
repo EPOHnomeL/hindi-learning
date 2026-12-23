@@ -14,11 +14,11 @@ import {
 } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { nextLessonKey } from "./authoring";
-import { getOwnedTopic, topicBySlug } from "./topicAccess";
-import { normaliseEmail } from "./shareGrants";
+import { getOwnedTopic, requireTopic, topicBySlug } from "./topicAccess";
+import { userByEmail } from "./shareGrants";
 import { liveLesson } from "./edition";
 import { assertAdmin } from "./adminSecret";
-import { isCallerAdmin, isCallerUncapped } from "./whitelist";
+import { isCallerAdmin, isCallerUncapped, requireAdmin } from "./whitelist";
 
 // The next-lesson Routine (ADR 0008). One cloud Claude Code routine, fired two
 // ways through one gate: a daily Convex cron (`dailyFire`) and the reader button
@@ -216,7 +216,7 @@ export const generatingNow = query({
     }),
   ),
   handler: async (ctx) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const now = Date.now();
     const locks = (await ctx.db.query("generation").collect()).filter((g) => g.status === "generating");
     const rows = await Promise.all(
@@ -254,7 +254,7 @@ export const runHistory = query({
     }),
   ),
   handler: async (ctx) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const runs = await ctx.db.query("generationRuns").order("desc").take(HISTORY_LIMIT);
     return await Promise.all(
       runs.map(async (r) => {
@@ -307,7 +307,7 @@ export const tokenUsageByTopic = query({
     }),
   ),
   handler: async (ctx) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const runs = await ctx.db.query("generationRuns").order("desc").take(TOKEN_RUN_SCAN);
 
     type Row = {
@@ -376,7 +376,7 @@ export const usageByDay = query({
     }),
   ),
   handler: async (ctx, { from, to }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const DAY = 86_400_000;
     const startDay = Math.floor(from / DAY);
     const endDay = Math.floor((to - 1) / DAY);
@@ -604,8 +604,7 @@ export const reportGeneration = mutation({
   },
   handler: async (ctx, { secret, topicSlug, outcome, error, estimatedLessons, producedLesson, usage }) => {
     assertAdmin(secret);
-    const topic = await topicBySlug(ctx, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const topic = await requireTopic(ctx, topicSlug);
     // Patch the estimate when supplied; leave it untouched otherwise, so a later
     // `nothing`/`failed` run never wipes a prior estimate. Topic-level, so it's
     // independent of whether a generation lock row exists.
@@ -1201,10 +1200,7 @@ export const materialiseTopic = query({
   args: { secret: v.string(), ownerEmail: v.string(), topicSlug: v.string() },
   handler: async (ctx, { secret, ownerEmail, topicSlug }) => {
     assertAdmin(secret);
-    const owner = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", normaliseEmail(ownerEmail)))
-      .unique();
+    const owner = await userByEmail(ctx, ownerEmail);
     if (!owner) return null;
     const topic = await getOwnedTopic(ctx, owner._id, topicSlug);
     if (!topic) return null;

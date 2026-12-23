@@ -5,18 +5,17 @@ import type { MutationCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { editionPrice, heldLangs, translatedTitle } from "./edition";
 import { grantEdition, hasEntitlement, revokeEdition } from "./grants";
-import { getOwnedTopic, topicBySlug } from "./topicAccess";
+import { getOwnedTopic, requireTopic, topicBySlug } from "./topicAccess";
 import { mintToken } from "./tokens";
-import { normaliseEmail } from "./shareGrants";
+import { normaliseEmail, userByEmail } from "./shareGrants";
 import { SOURCE_LANG } from "./sourceLang";
 import { isReadySeller } from "./sellerStatus";
-import { topicLessonCounts } from "./progressCounts";
-import { editionChip, editionLabel } from "./languages";
-import { preferEdition } from "./editionPreference";
+import { editionLabel } from "./languages";
 import { appUrl, buildCheckoutFields, platformFeeBps, processUrl, sellingEnabled } from "./payfast";
 import { oncePerPayment, purchasableEdition, recordMoneyEvent } from "./moneyEvent";
-import { isCallerAdmin } from "./whitelist";
+import { requireAdmin } from "./whitelist";
 import { chargeCents, regionForCountry } from "./regions";
+import { heldCourseCard, heldCourseCards } from "./heldCourses";
 
 // Paid marketplace (ADR 0016, PayFast rail — .scratch/payfast-payments) — the
 // Edition **listing** (price) and **Entitlement** grants. A listing's PRESENCE
@@ -170,18 +169,7 @@ export const editionPricing = query({
 // title shows in an Edition they hold (English if bought, else their first).
 export const myPurchases = query({
   args: {},
-  returns: v.array(
-    v.object({
-      slug: v.string(),
-      title: v.string(),
-      mission: v.union(v.string(), v.null()),
-      lessonCount: v.number(),
-      completedCount: v.number(),
-      langs: v.array(
-        v.object({ lang: v.string(), name: v.string(), native: v.string(), rtl: v.boolean() }),
-      ),
-    }),
-  ),
+  returns: v.array(v.object(heldCourseCard)),
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return [];
@@ -189,31 +177,7 @@ export const myPurchases = query({
       .query("entitlements")
       .withIndex("by_user", (q) => q.eq("userId", userId))
       .collect();
-    // A buyer may hold several Editions of one Topic (one per language) — one card.
-    const byTopic = new Map<Id<"topics">, Set<string>>();
-    for (const e of ents) {
-      const set = byTopic.get(e.topicId) ?? new Set<string>();
-      set.add(e.lang);
-      byTopic.set(e.topicId, set);
-    }
-    const cards = await Promise.all(
-      [...byTopic.entries()].map(async ([topicId, langSet]) => {
-        const topic = await ctx.db.get(topicId);
-        if (!topic) return null;
-        const counts = await topicLessonCounts(ctx, topic._id, userId);
-        const langList = [...langSet].sort();
-        const preferred = preferEdition(langList)!;
-        const title = await translatedTitle(ctx, topic._id, preferred, topic.title);
-        return {
-          slug: topic.slug,
-          title,
-          mission: topic.mission ?? null,
-          ...counts,
-          langs: langList.map(editionChip),
-        };
-      }),
-    );
-    return cards.filter((c): c is NonNullable<typeof c> => c !== null);
+    return (await heldCourseCards(ctx, userId, ents)).map(({ card }) => card);
   },
 });
 
@@ -225,13 +189,9 @@ export const grantEntitlement = mutation({
   args: { email: v.string(), topicSlug: v.string(), lang: v.string() },
   returns: v.null(),
   handler: async (ctx, { email, topicSlug, lang }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
-    const topic = await topicBySlug(ctx, topicSlug);
-    if (!topic) throw new Error("topic not found");
-    const user = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", normaliseEmail(email)))
-      .unique();
+    await requireAdmin(ctx);
+    const topic = await requireTopic(ctx, topicSlug);
+    const user = await userByEmail(ctx, email);
     if (!user) throw new Error(`no account for ${email} — the buyer must sign up first`);
     await grantEdition(ctx, { userId: user._id, topicId: topic._id, lang });
     return null;
@@ -246,13 +206,9 @@ export const revokeEntitlement = mutation({
   args: { email: v.string(), topicSlug: v.string(), lang: v.string() },
   returns: v.null(),
   handler: async (ctx, { email, topicSlug, lang }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
-    const topic = await topicBySlug(ctx, topicSlug);
-    if (!topic) throw new Error("topic not found");
-    const user = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", normaliseEmail(email)))
-      .unique();
+    await requireAdmin(ctx);
+    const topic = await requireTopic(ctx, topicSlug);
+    const user = await userByEmail(ctx, email);
     if (!user) return null;
     await revokeEdition(ctx, { userId: user._id, topicId: topic._id, lang });
     return null;
@@ -293,10 +249,7 @@ export const fulfillPurchase = internalMutation({
   handler: async (ctx, { pfPaymentId, topicId, lang, email: rawEmail, gross, fee, net }) => {
     if (await oncePerPayment(ctx, pfPaymentId)) return null;
     const email = normaliseEmail(rawEmail);
-    const user = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", email))
-      .unique();
+    const user = await userByEmail(ctx, email);
     if (!user) throw new Error(`no account for intent email — cannot fulfil ${pfPaymentId}`);
     await grantEdition(ctx, { userId: user._id, topicId, lang, pfPaymentId });
     // The Ledger row — what this sale means in money. A throw here rolls back
@@ -343,10 +296,7 @@ export const checkoutStatus = query({
       .withIndex("by_m_payment_id", (q) => q.eq("mPaymentId", mPaymentId))
       .unique();
     if (!intent) return null;
-    const user = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", intent.email))
-      .unique();
+    const user = await userByEmail(ctx, intent.email);
     if (user && (await hasEntitlement(ctx, intent.topicId, user._id, intent.lang))) {
       return { lang: intent.lang, state: "granted" as const };
     }

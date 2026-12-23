@@ -16,19 +16,14 @@
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../convex/_generated/api";
 import { convexUrl, publishSecret, topicArg } from "./_env";
-
-function flag(name: string): string | undefined {
-  const i = process.argv.indexOf(`--${name}`);
-  const value = i >= 0 ? process.argv[i + 1] : undefined;
-  return value && !value.startsWith("--") ? value : undefined;
-}
+import { flag } from "./_args";
 
 const PROD = process.argv.includes("--prod");
 const APPLY = process.argv.includes("--apply");
 const slug = topicArg();
-const from = flag("from");
+const from = flag("--from");
 // `--to ""` is a legitimate deletion, so an absent flag is the only error.
-const to = flag("to") ?? "";
+const to = flag("--to") ?? "";
 if (!from) {
   console.error('Missing --from. Usage: --topic <slug> --from "Vehicle:" --to "Scripture:" [--apply]');
   process.exit(1);

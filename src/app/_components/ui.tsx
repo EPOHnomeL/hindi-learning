@@ -82,6 +82,32 @@ export function IconButton({
   );
 }
 
+// The on/off switch of the course's settings and sharing rows. It carries no name of
+// its own: the row beside it says what it does. (The admin panel keeps its own, which
+// sits inside a `<label>` and names itself.)
+export function Switch({
+  checked,
+  disabled,
+  onChange,
+}: {
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <label className="relative inline-flex shrink-0 cursor-pointer items-center">
+      <input
+        type="checkbox"
+        checked={checked}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.checked)}
+        className="peer sr-only"
+      />
+      <span className="relative h-6 w-10.5 rounded-full bg-line transition-colors after:absolute after:start-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform after:content-[''] motion-reduce:after:transition-none peer-checked:bg-accent2 ltr:peer-checked:after:translate-x-4.5 rtl:peer-checked:after:-translate-x-4.5 peer-focus-visible:ring-2 peer-focus-visible:ring-accent" />
+    </label>
+  );
+}
+
 // **The one native-<dialog>.** Eight call sites opened a modal and each repeated
 // the same mechanics by hand: the ref, the `showModal()` on mount, the `onClose`,
 // and the `e.target === ref.current` backdrop close. The backdrop had already

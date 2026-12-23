@@ -17,16 +17,11 @@
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../convex/_generated/api";
 import { convexUrl, publishSecret, topicArg } from "./_env";
+import { flag } from "./_args";
 
 const PROD = process.argv.includes("--prod");
 const GO = process.argv.includes("--go");
 const slug = topicArg();
-
-function flag(name: string): string | undefined {
-  const i = process.argv.indexOf(name);
-  const v = i >= 0 ? process.argv[i + 1] : undefined;
-  return v && !v.startsWith("--") ? v : undefined;
-}
 
 const email = flag("--email");
 if (!email) {

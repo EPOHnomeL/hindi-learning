@@ -6,16 +6,16 @@
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../convex/_generated/api";
 import { convexUrl, publishSecret, topicArg } from "./_env";
+import { flag } from "./_args";
 
 const PROD = process.argv.includes("--prod");
 const secret = publishSecret();
 const slug = topicArg();
 
-function argAfter(flag: string): string {
-  const i = process.argv.indexOf(flag);
-  const v = i >= 0 ? process.argv[i + 1] : undefined;
-  if (!v || v.startsWith("--")) {
-    console.error(`Missing ${flag} <value>`);
+function argAfter(name: string): string {
+  const v = flag(name);
+  if (!v) {
+    console.error(`Missing ${name} <value>`);
     process.exit(1);
   }
   return v;

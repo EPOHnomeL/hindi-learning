@@ -8,7 +8,7 @@ import { CONSENT_VERSION } from "./joinConsent";
 import { grantEdition } from "./grants";
 import { assertOrganisation, billDeal, freshDealCode, logDealPayment, ownDeal, unsettledDeals } from "./bulkDeal";
 import { sellableTopic } from "./vouchers";
-import { isCallerAdmin } from "./whitelist";
+import { requireAdmin } from "./whitelist";
 
 // The **shared capped Access Code rail** (ADR 0031, the shared-access-codes map's
 // spec.md). The second bulk-access rail: one code a Seller mints for one Edition,
@@ -535,7 +535,7 @@ export const pendingAccessCodes = query({
     }),
   ),
   handler: async (ctx) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     // An ABSENT `paymentRef` is the queue, indexed rather than filtered. That
     // discipline and the cap are `unsettledDeals`', shared with the voucher rail
     // (ticket 30). The STOPPED filter below is this rail's own: a live code has no
@@ -598,7 +598,7 @@ export const logAccessCodePayment = mutation({
     // Gated here as well as inside the writer, deliberately: authorising before the
     // lookup is what stops a non-admin distinguishing an id that exists from one
     // that does not. See the same note on `vouchers.logBatchPayment`.
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const code = await ctx.db.get(accessCodeId);
     if (!code) throw new Error("that access code does not exist");
     if (code.stoppedAt === undefined) throw new Error("that access code has not been stopped, so nothing is due yet");

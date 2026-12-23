@@ -63,8 +63,8 @@ export function fileFor(kind: Kind, key: string): string {
 
 /**
  * The per-item title lives in the document's own <title>, so editing the heading edits
- * the title too and there is no second file to keep in sync. Mirrors publish.ts and
- * publish-translation.ts, including stripping a "Brand · " prefix.
+ * the title too and there is no second file to keep in sync. publish.ts and
+ * publish-translation.ts read it through here too, including stripping a "Brand · " prefix.
  */
 export function titleFrom(html: string): string {
   const raw = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1]?.trim() ?? "";

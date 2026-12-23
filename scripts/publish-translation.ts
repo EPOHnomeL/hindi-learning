@@ -14,6 +14,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../convex/_generated/api";
 import { convexUrl, ownerEmail, publishSecret, topicArg } from "./_env";
+import { titleFrom } from "./edition-workspace";
 
 const PROD = process.argv.includes("--prod");
 const secret = publishSecret();
@@ -44,13 +45,6 @@ async function publish(kind: "title" | "mission" | "lesson" | "reference", key: 
 const readText = (f: string) => readFileSync(`${base}/${f}`, "utf8").trim();
 const filesIn = (dir: string) =>
   existsSync(`${base}/${dir}`) ? readdirSync(`${base}/${dir}`).filter((f) => f.endsWith(".html") && !f.startsWith("_")).sort() : [];
-// The per-item title lives in the translated HTML's <title> (mirrors publish.ts):
-// strip any "Brand · " prefix so the stored title is the human title alone.
-const titleFrom = (html: string): string => {
-  const raw = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1]?.trim() ?? "";
-  const parts = raw.split(" · ");
-  return (parts.length > 1 ? parts.slice(1).join(" · ") : raw).trim();
-};
 
 if (existsSync(`${base}/title.txt`)) await publish("title", "", { text: readText("title.txt") });
 if (existsSync(`${base}/mission.txt`)) await publish("mission", "", { text: readText("mission.txt") });

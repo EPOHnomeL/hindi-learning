@@ -1,11 +1,11 @@
 import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "./_generated/server";
-import { normaliseEmail } from "./shareGrants";
+import { userByEmail } from "./shareGrants";
 import { getSeller, sellerStatusOf, sellerStatusValidator, type SellerStatus } from "./sellerStatus";
 import { sellingEnabled } from "./payfast";
 import { payoutDetailsValidator } from "./schema";
-import { isCallerAdmin } from "./whitelist";
+import { requireAdmin } from "./whitelist";
 
 // Paid marketplace (ADR 0016, PayFast rail — .scratch/payfast-payments): the
 // **Seller** side.
@@ -27,11 +27,8 @@ export const grantCanSell = mutation({
   args: { email: v.string() },
   returns: v.null(),
   handler: async (ctx, { email }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
-    const user = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", normaliseEmail(email)))
-      .unique();
+    await requireAdmin(ctx);
+    const user = await userByEmail(ctx, email);
     if (!user) throw new Error(`no account for ${email} — the user must sign up first`);
     const existing = await getSeller(ctx, user._id);
     if (!existing) {
@@ -49,11 +46,8 @@ export const revokeCanSell = mutation({
   args: { email: v.string() },
   returns: v.null(),
   handler: async (ctx, { email }) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
-    const user = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", normaliseEmail(email)))
-      .unique();
+    await requireAdmin(ctx);
+    const user = await userByEmail(ctx, email);
     if (!user) return null;
     const existing = await getSeller(ctx, user._id);
     if (existing) await ctx.db.delete(existing._id);
@@ -70,7 +64,7 @@ export const listSellers = query({
     v.object({ email: v.string(), status: sellerStatusValidator, payout: v.union(payoutDetailsValidator, v.null()) }),
   ),
   handler: async (ctx) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     // Bounded scan: Sellers are hand-vetted (Admin-granted), so the table stays
     // small, but cap it rather than load an unbounded table for the portal list.
     const rows = await ctx.db.query("sellers").take(1000);
@@ -97,7 +91,7 @@ export const readySellerEmails = query({
   args: {},
   returns: v.array(v.string()),
   handler: async (ctx) => {
-    if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+    await requireAdmin(ctx);
     const rows = await ctx.db.query("sellers").take(1000);
     const emails = await Promise.all(
       rows.map(async (r) => (sellerStatusOf(r) === "ready" ? (await ctx.db.get(r.userId))?.email : undefined)),

@@ -8,15 +8,9 @@ import { ConvexHttpClient } from "convex/browser";
 import type { Id } from "../convex/_generated/dataModel";
 import { api } from "../convex/_generated/api";
 import { convexUrl, publishSecret } from "./_env";
+import { flag } from "./_args";
 
 const PROD = process.argv.includes("--prod");
-
-// Read `--name value`, ignoring a missing value or one that's actually the next flag.
-function flag(name: string): string | undefined {
-  const i = process.argv.indexOf(name);
-  const v = i >= 0 ? process.argv[i + 1] : undefined;
-  return v && !v.startsWith("--") ? v : undefined;
-}
 
 const owner = flag("--owner");
 const remove = flag("--remove");

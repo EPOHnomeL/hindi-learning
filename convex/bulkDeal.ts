@@ -18,7 +18,7 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
-import { isCallerAdmin } from "./whitelist";
+import { requireAdmin } from "./whitelist";
 import { platformFeeBps } from "./payfast";
 import { offGateway, recordMoneyEvent } from "./moneyEvent";
 
@@ -107,7 +107,7 @@ export async function logDealPayment(
   deal: { id: Id<"voucherBatches"> | Id<"accessCodes">; paymentRef?: string; ledgerId?: Id<"ledger"> },
   reference: string,
 ): Promise<void> {
-  if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
+  await requireAdmin(ctx);
   const ref = reference.trim();
   // The whole point is being able to point at the bank statement line later.
   if (!ref) throw new Error("the bank reference or transaction id is required");

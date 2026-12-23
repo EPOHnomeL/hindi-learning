@@ -17,6 +17,7 @@ import { shuffleQuizOptions } from "../convex/quizShuffle";
 import { unresolvableAnswerKeys } from "../convex/quizGate";
 import { readingMinutes } from "../convex/readingMinutes";
 import { convexUrl, ownerEmail, publishSecret, topicArg } from "./_env";
+import { titleFrom } from "./edition-workspace";
 
 const PROD = process.argv.includes("--prod");
 const secret = publishSecret();
@@ -31,11 +32,6 @@ if (!existsSync(base)) {
 }
 console.log(`Publishing "${slug}" from ${base}/ to ${PROD ? "PROD (live site)" : "dev"}…`);
 
-const titleFrom = (html: string): string => {
-  const raw = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1]?.trim() ?? "";
-  const parts = raw.split(" · ");
-  return (parts.length > 1 ? parts.slice(1).join(" · ") : raw).trim();
-};
 const supersedesFrom = (html: string): string | undefined =>
   html.match(/<meta\s+name=["']supersedes["']\s+content=["']([^"']+)["']/i)?.[1];
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");

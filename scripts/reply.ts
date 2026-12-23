@@ -5,9 +5,10 @@ import { ConvexHttpClient } from "convex/browser";
 import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { convexUrl, publishSecret } from "./_env";
+import { positionals } from "./_args";
 
 const PROD = process.argv.includes("--prod");
-const [questionId, reply] = process.argv.slice(2).filter((a) => a !== "--prod");
+const [questionId, reply] = positionals();
 if (!questionId || !reply) {
   console.error('Usage: pnpm run reply <question-id> "<your answer>"');
   process.exit(1);

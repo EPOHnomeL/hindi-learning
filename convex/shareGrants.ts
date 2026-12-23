@@ -1,4 +1,4 @@
-import type { MutationCtx } from "./_generated/server";
+import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { SOURCE_LANG } from "./sourceLang";
 
@@ -26,6 +26,17 @@ export function shareRole(s: { role?: "viewer" | "editor" }): "viewer" | "editor
 // miss on casing/whitespace alone.
 export function normaliseEmail(email: string): string {
   return email.trim().toLowerCase();
+}
+
+// The account registered under this email, or null. Normalises first, so a caller
+// passes the address as a person typed it: that is what ten operator lookups got
+// wrong until 2026-12-02, each missing an account that exists. The only place outside
+// the sign-in callback (auth.ts) that reads the `email` index.
+export async function userByEmail(ctx: QueryCtx, email: string): Promise<Doc<"users"> | null> {
+  return await ctx.db
+    .query("users")
+    .withIndex("email", (q) => q.eq("email", normaliseEmail(email)))
+    .unique();
 }
 
 // Turn any pending Shares (invites) for a freshly-created account into real
