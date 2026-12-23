@@ -85,6 +85,10 @@ there (see Out of scope).
   Convex query cache (convex-helpers) holds subscriptions five minutes past unmount, and
   the Next router keeps dynamic pages for five minutes, so going back no longer flashes a
   skeleton. [10](tickets/10-a-revisited-page-paints-from-what-the-client-holds.md)
+- **11** (2026-12-23): moves inside a course stay in the browser and start loading on
+  hover or touch, taking 63 to 91% less time on a simulated network. A dead connection
+  is replaced when a phone returns. Opening a page from scratch waits on the move to
+  Dublin, unmeasured until deployed. [11](tickets/11-the-signed-in-app-at-half-the-wait.md)
 
 ## Not yet specified
 
