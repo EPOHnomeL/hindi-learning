@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Brand } from "~/app/_components/Brand";
 import { JoinPanel } from "~/app/_components/JoinPanel";
 import { SiteFooter } from "~/app/_components/SiteFooter";
+import { RouteMessages } from "~/i18n/RouteMessages";
 import { normaliseAccessCode } from "../../../convex/accessCodeFormat";
 
 // `/join` - where a member of an organisation turns one shared Organisation Voucher
@@ -55,7 +56,9 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
       </header>
 
       <div className="flex-1">
-        <JoinPanel linkedCode={code} />
+        <RouteMessages ns={["Join"]}>
+          <JoinPanel linkedCode={code} />
+        </RouteMessages>
       </div>
 
       <SiteFooter />

@@ -7,7 +7,17 @@ import { withPostHogConfig } from "@posthog/nextjs-config";
 // next-intl "without i18n routing" (ticket 04): the plugin wires the request
 // config at ./src/i18n/request.ts (auto-detected) — no locale routing, no
 // middleware. The locale comes from a cookie, resolved server-side.
-const withNextIntl = createNextIntlPlugin();
+//
+// `precompile` parses the ICU messages at build (2026-12-23), so the browser gets
+// a small formatter instead of the whole intl-messageformat parser, whose first
+// use alone blocked a throttled phone for about 290 ms. The plugin refuses it
+// under Turbopack before Next 16, so `pnpm dev` still parses at runtime;
+// messages/precompile.test.ts holds the two to the same output.
+const withNextIntl = createNextIntlPlugin(
+  process.env.TURBOPACK
+    ? {}
+    : { experimental: { messages: { path: "./messages", format: "json", locales: "infer", precompile: true } } },
+);
 
 /** @type {import("next").NextConfig} */
 const config = {
