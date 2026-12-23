@@ -2,7 +2,7 @@ import { v } from "convex/values";
 import { internalMutation, mutation, query } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
-import { requireOwnedTopic, topicBySlug } from "./topicAccess";
+import { requireOwnedTopic, requireTopic } from "./topicAccess";
 import { scheduleInvite } from "./shares";
 import { shareRole } from "./shareGrants";
 import { grantsFor } from "./grants";
@@ -222,8 +222,7 @@ export const remindNotStartedRun = internalMutation({
     sent: v.number(),
   }),
   handler: async (ctx, { topicSlug, apply, testTo, testLang }) => {
-    const topic = await topicBySlug(ctx, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const topic = await requireTopic(ctx, topicSlug);
     const { truncated } = await learnerCompletion(ctx, topic);
     if (truncated) throw new Error("too much progress data to resolve the audience");
     const owner = topic.ownerId ? await ctx.db.get(topic.ownerId) : null;
@@ -293,8 +292,7 @@ export const announceAudio = internalMutation({
   args: { topicSlug: v.string(), apply: v.optional(v.boolean()) },
   returns: v.object({ holders: v.number(), invited: v.number(), sent: v.boolean() }),
   handler: async (ctx, { topicSlug, apply }) => {
-    const topic = await topicBySlug(ctx, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const topic = await requireTopic(ctx, topicSlug);
     const { completed, truncated } = await learnerCompletion(ctx, topic);
     // Same refusal as the reminder: an audience from a partial scan is a guess.
     if (truncated) throw new Error("too much progress data to resolve the audience");
@@ -362,8 +360,7 @@ export const announceVideos = internalMutation({
     sent: v.number(),
   }),
   handler: async (ctx, { topicSlug, apply, testTo, testLang }) => {
-    const topic = await topicBySlug(ctx, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const topic = await requireTopic(ctx, topicSlug);
     const { completed, truncated } = await learnerCompletion(ctx, topic);
     if (truncated) throw new Error("too much progress data to resolve the audience");
     const published = await livePublishedLangs(ctx, topic._id);

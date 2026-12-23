@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { mutation } from "../_generated/server";
 import type { Id } from "../_generated/dataModel";
-import { getOwnedTopic, topicBySlug } from "../topicAccess";
+import { getOwnedTopic, requireTopic } from "../topicAccess";
 import { userByEmail } from "../shareGrants";
 import { assertAdmin } from "../adminSecret";
 import { assertEmblemImage, normaliseGlyph } from "../emblem";
@@ -87,8 +87,7 @@ export const completeCourse = mutation({
   },
   handler: async (ctx, { secret, topicSlug, emblem }) => {
     assertAdmin(secret);
-    const topic = await topicBySlug(ctx, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const topic = await requireTopic(ctx, topicSlug);
     await ctx.db.patch(topic._id, { status: "completed" });
 
     // The AI default never overwrites an owner override. Validate the image the

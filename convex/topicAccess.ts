@@ -2,7 +2,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import type { QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { SOURCE_LANG } from "./sourceLang";
-import { shareLang, shareRole } from "./shareGrants";
+import { shareLang, shareRole, userByEmail } from "./shareGrants";
 import { grantsFor } from "./grants";
 import { resolveEdition, type EditionAccess } from "./edition";
 
@@ -20,6 +20,15 @@ export async function topicBySlug(ctx: QueryCtx, slug: string): Promise<Doc<"top
     .query("topics")
     .withIndex("by_slug", (q) => q.eq("slug", slug))
     .unique();
+}
+
+// The Topic with this slug, or a refusal. For an operator or Admin path that has
+// already authorised itself some other way and only needs the row to exist; a
+// signed-in caller's own guards are further down.
+export async function requireTopic(ctx: QueryCtx, slug: string): Promise<Doc<"topics">> {
+  const topic = await topicBySlug(ctx, slug);
+  if (!topic) throw new Error("topic not found");
+  return topic;
 }
 
 // A Topic owned by `userId` with this slug, or null. The owner-scoped resolver
@@ -72,6 +81,21 @@ export async function getEditableTopic(
     .collect();
   const canEdit = shares.some((s) => shareLang(s) === editionLang && shareRole(s) === "editor");
   return canEdit ? topic : null;
+}
+
+// The Topic an operator script names by its owner's email and its slug, for the
+// PUBLISH_SECRET paths, which carry no session to read a caller from. The
+// counterpart of `requireOwnedTopic` below, with the owner taken from an argument.
+export async function requireOperatorTopic(
+  ctx: QueryCtx,
+  ownerEmail: string,
+  slug: string,
+): Promise<{ owner: Doc<"users">; topic: Doc<"topics"> }> {
+  const owner = await userByEmail(ctx, ownerEmail);
+  if (!owner) throw new Error("owner not found");
+  const topic = await getOwnedTopic(ctx, owner._id, slug);
+  if (!topic) throw new Error("topic not found");
+  return { owner, topic };
 }
 
 // ---- Caller-scoped guards ------------------------------------------------------

@@ -6,10 +6,10 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { publishedLangs } from "./publishedEditions";
 import { liveLesson } from "./edition";
 import { fireRoutine } from "./routine";
-import { getEditableTopic, getOwnedTopic, topicBySlug } from "./topicAccess";
+import { getEditableTopic, getOwnedTopic, requireOperatorTopic, requireTopic, topicBySlug } from "./topicAccess";
 import { assertAdmin } from "./adminSecret";
 import { hashString } from "./tokens";
-import { shareLang, userByEmail } from "./shareGrants";
+import { shareLang } from "./shareGrants";
 import { SOURCE_LANG } from "./sourceLang";
 import { assertTenantFlag, tenantFlagOn } from "./tenantFlags";
 import { topicLessonCounts } from "./progressCounts";
@@ -428,8 +428,7 @@ export const cloneEdition = mutation({
   handler: async (ctx, { secret, topicSlug, fromLang, toLang }) => {
     assertAdmin(secret);
     if (!isKnownLang(toLang)) throw new Error("unsupported target language");
-    const topic = await topicBySlug(ctx, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const topic = await requireTopic(ctx, topicSlug);
 
     const fromJob = await ctx.db
       .query("translationJobs")
@@ -700,10 +699,7 @@ export const publishTranslation = internalMutation({
   returns: v.object({ status: v.union(v.literal("saved"), v.literal("skipped"), v.literal("unchanged")) }),
   handler: async (ctx, a): Promise<{ status: "saved" | "skipped" | "unchanged" }> => {
     assertAdmin(a.secret);
-    const owner = await userByEmail(ctx, a.ownerEmail);
-    if (!owner) throw new Error("owner not found");
-    const topic = await getOwnedTopic(ctx, owner._id, a.topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const { owner, topic } = await requireOperatorTopic(ctx, a.ownerEmail, a.topicSlug);
 
     const job = await ctx.db
       .query("translationJobs")
@@ -786,8 +782,7 @@ export const reportTranslation = mutation({
   returns: v.null(),
   handler: async (ctx, { secret, topicSlug, lang, outcome, error }): Promise<null> => {
     assertAdmin(secret);
-    const topic = await topicBySlug(ctx, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const topic = await requireTopic(ctx, topicSlug);
     const job = await ctx.db
       .query("translationJobs")
       .withIndex("by_topic_lang", (q) => q.eq("topicId", topic._id).eq("lang", lang))

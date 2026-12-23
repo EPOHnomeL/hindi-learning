@@ -5,7 +5,7 @@ import type { MutationCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { editionPrice, heldLangs, translatedTitle } from "./edition";
 import { grantEdition, hasEntitlement, revokeEdition } from "./grants";
-import { getOwnedTopic, topicBySlug } from "./topicAccess";
+import { getOwnedTopic, requireTopic, topicBySlug } from "./topicAccess";
 import { mintToken } from "./tokens";
 import { normaliseEmail, userByEmail } from "./shareGrants";
 import { SOURCE_LANG } from "./sourceLang";
@@ -226,8 +226,7 @@ export const grantEntitlement = mutation({
   returns: v.null(),
   handler: async (ctx, { email, topicSlug, lang }) => {
     await requireAdmin(ctx);
-    const topic = await topicBySlug(ctx, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const topic = await requireTopic(ctx, topicSlug);
     const user = await userByEmail(ctx, email);
     if (!user) throw new Error(`no account for ${email} — the buyer must sign up first`);
     await grantEdition(ctx, { userId: user._id, topicId: topic._id, lang });
@@ -244,8 +243,7 @@ export const revokeEntitlement = mutation({
   returns: v.null(),
   handler: async (ctx, { email, topicSlug, lang }) => {
     await requireAdmin(ctx);
-    const topic = await topicBySlug(ctx, topicSlug);
-    if (!topic) throw new Error("topic not found");
+    const topic = await requireTopic(ctx, topicSlug);
     const user = await userByEmail(ctx, email);
     if (!user) return null;
     await revokeEdition(ctx, { userId: user._id, topicId: topic._id, lang });
