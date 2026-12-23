@@ -1,7 +1,6 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
-import { normaliseEmail } from "./shareGrants";
-import { isCallerAdmin, requireAdmin } from "./whitelist";
+import { allowlistRow, isCallerAdmin, requireAdmin } from "./whitelist";
 
 // Allocating courses and members to a tenant: the tenant panel's Courses and
 // Members sections, and the tenant-admin grant. Split out of `tenants.ts` by
@@ -155,10 +154,7 @@ export const assignMember = mutation({
   returns: v.null(),
   handler: async (ctx, { tenantSlug, email }) => {
     await requireAdmin(ctx);
-    const row = await ctx.db
-      .query("whitelist")
-      .withIndex("by_email", (q) => q.eq("email", normaliseEmail(email)))
-      .unique();
+    const row = await allowlistRow(ctx, email);
     if (!row) throw new Error("That email isn't on the Allowlist — admit it first.");
     if (row.isAdmin && !row.tenantSlug) throw new Error("That's a sys admin — they can't be scoped to a tenant.");
     if (row.tenantSlug && row.tenantSlug !== tenantSlug) throw new Error("That member belongs to another tenant.");
@@ -177,10 +173,7 @@ export const unassignMember = mutation({
   returns: v.null(),
   handler: async (ctx, { tenantSlug, email }) => {
     await requireAdmin(ctx);
-    const row = await ctx.db
-      .query("whitelist")
-      .withIndex("by_email", (q) => q.eq("email", normaliseEmail(email)))
-      .unique();
+    const row = await allowlistRow(ctx, email);
     if (!row || row.tenantSlug !== tenantSlug) throw new Error("That member isn't assigned to this tenant.");
     if (row.isAdmin) throw new Error("That's a tenant admin — remove them from the Allowlist instead.");
     await ctx.db.patch(row._id, { tenantSlug: undefined });
@@ -205,10 +198,7 @@ export const setTenantAdmin = mutation({
   returns: v.null(),
   handler: async (ctx, { tenantSlug, email, makeAdmin }) => {
     await requireAdmin(ctx);
-    const row = await ctx.db
-      .query("whitelist")
-      .withIndex("by_email", (q) => q.eq("email", normaliseEmail(email)))
-      .unique();
+    const row = await allowlistRow(ctx, email);
     if (!row) throw new Error("That email isn't on the Allowlist — admit it first.");
     if (row.isAdmin && !row.tenantSlug) throw new Error("That's a sys admin — they can't be scoped to a tenant.");
 

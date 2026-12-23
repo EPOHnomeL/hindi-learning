@@ -2,6 +2,8 @@ import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { internalMutation, internalQuery, mutation, query } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
+import type { Doc } from "./_generated/dataModel";
+import { normaliseEmail } from "./shareGrants";
 
 // The Allowlist backend (ADR 0011, semantics revised by ADR 0021). Sign-up is
 // open; the Allowlist answers "who may create courses" — the Admin edits it at
@@ -9,9 +11,25 @@ import type { MutationCtx, QueryCtx } from "./_generated/server";
 // way in and stored normalised, so every comparison is a plain equality on the
 // `by_email` index.
 
-// Trim + lower-case — the one normalisation used on both store and lookup.
-function normaliseEmail(email: string): string {
-  return email.trim().toLowerCase();
+// The Allowlist row for an email, or null. Normalises first, so a caller passes an
+// address as it was typed.
+export async function allowlistRow(ctx: QueryCtx, email: string): Promise<Doc<"whitelist"> | null> {
+  return await ctx.db
+    .query("whitelist")
+    .withIndex("by_email", (q) => q.eq("email", normaliseEmail(email)))
+    .unique();
+}
+
+// The signed-in caller's own Allowlist row, or null when signed out, when the
+// account has no email (a nickname seat, ADR 0031), or when it isn't listed. Every
+// "what may this caller do" question below starts here, so identity always comes
+// from the session and never from an argument.
+async function callerAllowlistRow(ctx: QueryCtx): Promise<Doc<"whitelist"> | null> {
+  const userId = await getAuthUserId(ctx);
+  if (!userId) return null;
+  const user = await ctx.db.get(userId);
+  if (!user?.email) return null;
+  return await allowlistRow(ctx, user.email);
 }
 
 // The single membership decision, shared by the course-creation gate
@@ -19,11 +37,7 @@ function normaliseEmail(email: string): string {
 // returns false (closed by design). Case- and whitespace-insensitive: the input
 // is normalised the same way the stored row was.
 export async function isEmailAdmitted(ctx: QueryCtx, email: string): Promise<boolean> {
-  const row = await ctx.db
-    .query("whitelist")
-    .withIndex("by_email", (q) => q.eq("email", normaliseEmail(email)))
-    .unique();
-  return row !== null;
+  return (await allowlistRow(ctx, email)) !== null;
 }
 
 export const isAdmitted = internalQuery({
@@ -50,10 +64,7 @@ async function admitEmail(
   unlimited?: boolean,
 ): Promise<void> {
   const normalised = normaliseEmail(email);
-  const existing = await ctx.db
-    .query("whitelist")
-    .withIndex("by_email", (q) => q.eq("email", normalised))
-    .unique();
+  const existing = await allowlistRow(ctx, normalised);
   if (existing) {
     const patch = {
       ...(isAdmin && !existing.isAdmin ? { isAdmin: true } : {}),
@@ -92,14 +103,7 @@ export async function isCallerAdmin(
   ctx: MutationCtx | QueryCtx,
   tenantSlug?: string,
 ): Promise<boolean> {
-  const userId = await getAuthUserId(ctx);
-  if (!userId) return false;
-  const user = await ctx.db.get(userId);
-  if (!user?.email) return false;
-  const row = await ctx.db
-    .query("whitelist")
-    .withIndex("by_email", (q) => q.eq("email", normaliseEmail(user.email!)))
-    .unique();
+  const row = await callerAllowlistRow(ctx);
   if (!row?.isAdmin) return false;
   // Sys admin (no tenantSlug on the row) passes every check, scoped or not.
   if (!row.tenantSlug) return true;
@@ -121,14 +125,7 @@ export async function isCallerAdmin(
 //
 // Identity is derived server-side (never a client arg), same as `isCallerAdmin`.
 export async function isCallerUncapped(ctx: MutationCtx | QueryCtx): Promise<boolean> {
-  const userId = await getAuthUserId(ctx);
-  if (!userId) return false;
-  const user = await ctx.db.get(userId);
-  if (!user?.email) return false;
-  const row = await ctx.db
-    .query("whitelist")
-    .withIndex("by_email", (q) => q.eq("email", normaliseEmail(user.email!)))
-    .unique();
+  const row = await callerAllowlistRow(ctx);
   return !!row && (!!row.isAdmin || !!row.unlimited);
 }
 
@@ -184,14 +181,7 @@ export const myAdminScope = query({
     tenantSlug: v.union(v.string(), v.null()),
   }),
   handler: async (ctx) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) return { role: "none" as const, tenantSlug: null };
-    const user = await ctx.db.get(userId);
-    if (!user?.email) return { role: "none" as const, tenantSlug: null };
-    const row = await ctx.db
-      .query("whitelist")
-      .withIndex("by_email", (q) => q.eq("email", normaliseEmail(user.email!)))
-      .unique();
+    const row = await callerAllowlistRow(ctx);
     if (!row?.isAdmin) return { role: "none" as const, tenantSlug: null };
     if (!row.tenantSlug) return { role: "sys" as const, tenantSlug: null };
     return { role: "tenant" as const, tenantSlug: row.tenantSlug };
@@ -204,13 +194,7 @@ export const myAdminScope = query({
 export const amIAllowlisted = query({
   args: {},
   returns: v.boolean(),
-  handler: async (ctx) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) return false;
-    const user = await ctx.db.get(userId);
-    if (!user?.email) return false;
-    return isEmailAdmitted(ctx, user.email);
-  },
+  handler: async (ctx) => (await callerAllowlistRow(ctx)) !== null,
 });
 
 // Admit an email (Admin-only). Normalises, validates a basic shape, inserts if
@@ -237,10 +221,7 @@ export const removeEmail = mutation({
   returns: v.null(),
   handler: async (ctx, { email }) => {
     await requireAdmin(ctx);
-    const row = await ctx.db
-      .query("whitelist")
-      .withIndex("by_email", (q) => q.eq("email", normaliseEmail(email)))
-      .unique();
+    const row = await allowlistRow(ctx, email);
     if (!row) return null;
     // A sys admin is `isAdmin` with no `tenantSlug`; refuse to drop the last one.
     if (row.isAdmin && !row.tenantSlug) {
@@ -300,10 +281,7 @@ export const scopeToTenant = internalMutation({
     const results: { email: string; action: "patched" | "inserted" }[] = [];
     for (const email of emails) {
       const normalised = normaliseEmail(email);
-      const existing = await ctx.db
-        .query("whitelist")
-        .withIndex("by_email", (q) => q.eq("email", normalised))
-        .unique();
+      const existing = await allowlistRow(ctx, normalised);
       if (existing) {
         await ctx.db.patch(existing._id, { isAdmin: true, tenantSlug });
         results.push({ email: normalised, action: "patched" });
