@@ -8,26 +8,13 @@
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../convex/_generated/api";
 import { convexUrl, publishSecret } from "./_env";
+import { flag, positionals } from "./_args";
 
 const PROD = process.argv.includes("--prod");
 
-// Read `--name value`, ignoring a missing value or one that's actually the next flag.
-function flag(name: string): string | undefined {
-  const i = process.argv.indexOf(name);
-  const v = i >= 0 ? process.argv[i + 1] : undefined;
-  return v && !v.startsWith("--") ? v : undefined;
-}
-
 const estimateArg = flag("--estimate");
 
-// The positionals are everything that isn't a flag or a flag's value.
-const consumed = new Set<string>(["--prod"]);
-const ei = process.argv.indexOf("--estimate");
-if (ei >= 0) {
-  consumed.add(process.argv[ei]!);
-  if (process.argv[ei + 1]) consumed.add(process.argv[ei + 1]!);
-}
-const [outcome, topicSlug, error] = process.argv.slice(2).filter((a) => !consumed.has(a));
+const [outcome, topicSlug, error] = positionals(["--estimate"]);
 
 // topicSlug is required: the Routine is multi-topic now, so a default would
 // silently release the wrong Topic's lock.

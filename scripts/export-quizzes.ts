@@ -27,17 +27,12 @@ import { langInfo } from "../convex/languages";
 import { SOURCE_LANG } from "../convex/sourceLang";
 import { extractQuizzes } from "./quiz-extract";
 import { titleFrom } from "./edition-workspace";
-
-function flag(name: string): string | undefined {
-  const i = process.argv.indexOf(`--${name}`);
-  const v = i >= 0 ? process.argv[i + 1] : undefined;
-  return v && !v.startsWith("--") ? v : undefined;
-}
+import { flag } from "./_args";
 
 const slug = topicArg();
 const prod = process.argv.includes("--prod");
-const langs = (flag("lang") ?? "en,es").split(",").map((l) => l.trim()).filter(Boolean);
-const out = resolve(flag("out") ?? `exports/${slug}-quizzes.xlsx`);
+const langs = (flag("--lang") ?? "en,es").split(",").map((l) => l.trim()).filter(Boolean);
+const out = resolve(flag("--out") ?? `exports/${slug}-quizzes.xlsx`);
 
 const client = new ConvexHttpClient(convexUrl(prod));
 const secret = publishSecret();

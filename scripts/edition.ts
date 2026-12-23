@@ -36,18 +36,13 @@ import { ConvexHttpClient } from "convex/browser";
 import { api } from "../convex/_generated/api";
 import { convexUrl, publishSecret, topicArg } from "./_env";
 import { fileFor, planPush, type Item, type Kind, type Manifest } from "./edition-workspace";
+import { flag } from "./_args";
 
 const cmd = process.argv[2];
 const PROD = process.argv.includes("--prod");
 const GO = process.argv.includes("--go");
 const ALL = process.argv.includes("--all");
 const slug = topicArg();
-
-function flag(name: string): string | undefined {
-  const i = process.argv.indexOf(name);
-  const v = i >= 0 ? process.argv[i + 1] : undefined;
-  return v && !v.startsWith("--") ? v : undefined;
-}
 
 const USAGE =
   "Usage:\n" +

@@ -7,9 +7,10 @@
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../convex/_generated/api";
 import { convexUrl, publishSecret } from "./_env";
+import { positionals } from "./_args";
 
 const PROD = process.argv.includes("--prod");
-const [outcome, topicSlug, langArg, error] = process.argv.slice(2).filter((a) => a !== "--prod");
+const [outcome, topicSlug, langArg, error] = positionals();
 const lang = langArg ?? process.env.TRANSLATE_LANG;
 
 if ((outcome !== "ready" && outcome !== "failed") || !topicSlug || !lang) {
