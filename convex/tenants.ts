@@ -6,6 +6,7 @@ import { isCallerAdmin } from "./whitelist";
 import { tenantFlagsValidator, tenantThemeValidator } from "./schema";
 import { DEFAULT_TENANT_FLAGS } from "./tenantFlags";
 import { DEFAULT_TENANT_THEME, assertThemeTokens } from "./tenantTheme";
+import { requireTenant, tenantBySlug } from "./tenantRow";
 
 // The tenant row's own lifecycle: list, create, seed, and remove. What a tenant
 // *is*, not what it looks like or what it holds. The rest of the old `tenants.ts`
@@ -49,10 +50,7 @@ export const createTenant = mutation({
     const name = displayName.trim();
     if (!name) throw new Error("A display name is required.");
 
-    const existing = await ctx.db
-      .query("tenants")
-      .withIndex("by_slug", (q) => q.eq("slug", normalisedSlug))
-      .unique();
+    const existing = await tenantBySlug(ctx, normalisedSlug);
     if (existing) throw new Error("A tenant with that slug already exists.");
 
     await ctx.db.insert("tenants", {
@@ -84,10 +82,7 @@ export const seedTenant = mutation({
     assertAdmin(secret);
     assertThemeTokens(theme);
 
-    const existing = await ctx.db
-      .query("tenants")
-      .withIndex("by_slug", (q) => q.eq("slug", slug))
-      .unique();
+    const existing = await tenantBySlug(ctx, slug);
     if (existing) return { created: false };
 
     await ctx.db.insert("tenants", { slug, displayName, theme, flags });
@@ -138,11 +133,7 @@ export const removeTenant = mutation({
     if (courses + members + users > 0) {
       throw new Error("This tenant still has courses or members assigned — clear them first.");
     }
-    const tenant = await ctx.db
-      .query("tenants")
-      .withIndex("by_slug", (q) => q.eq("slug", tenantSlug))
-      .unique();
-    if (!tenant) throw new Error("tenant not found");
+    const tenant = await requireTenant(ctx, tenantSlug);
     await ctx.db.delete(tenant._id);
     return null;
   },

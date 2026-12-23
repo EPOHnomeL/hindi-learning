@@ -16,6 +16,7 @@ import { editionChip, editionLabel } from "./languages";
 import { preferEdition } from "./editionPreference";
 import { appUrl } from "./payfast";
 import type { InviteKind } from "./inviteEmail";
+import { tenantBySlug } from "./tenantRow";
 
 // Schedule a best-effort invite email (see .scratch/invite-emails) after the
 // mutation commits, so a slow/failing send never blocks the invite. `granted` /
@@ -75,10 +76,7 @@ async function tenantBrand(
   slug: string | undefined,
 ): Promise<{ name: string; light: Record<string, string>; logoUrl: string | null } | undefined> {
   if (!slug) return undefined;
-  const tenant = await ctx.db
-    .query("tenants")
-    .withIndex("by_slug", (q) => q.eq("slug", slug))
-    .unique();
+  const tenant = await tenantBySlug(ctx, slug);
   if (!tenant) return undefined;
   return {
     name: tenant.displayName,

@@ -5,6 +5,7 @@ import type { QueryCtx } from "./_generated/server";
 import { tenantFlagsValidator } from "./schema";
 import { isReadySeller } from "./sellerStatus";
 import { isCallerAdmin } from "./whitelist";
+import { requireTenant, tenantBySlug } from "./tenantRow";
 
 // Whitelabel feature flags (issue 04 / 17). Split out of `edition.ts` (then `lib.ts`) by
 // architecture-deepening/02: flag gating is unrelated to the Edition access
@@ -41,10 +42,7 @@ export async function tenantFlagOn(
   flag: TenantFlag,
 ): Promise<boolean> {
   if (tenantSlug === undefined) return true;
-  const tenant = await ctx.db
-    .query("tenants")
-    .withIndex("by_slug", (q) => q.eq("slug", tenantSlug))
-    .unique();
+  const tenant = await tenantBySlug(ctx, tenantSlug);
   return !!tenant?.flags[flag];
 }
 
@@ -79,11 +77,7 @@ export const setTenantFlags = mutation({
   returns: v.null(),
   handler: async (ctx, { tenantSlug, flags }) => {
     if (!(await isCallerAdmin(ctx))) throw new Error("forbidden");
-    const tenant = await ctx.db
-      .query("tenants")
-      .withIndex("by_slug", (q) => q.eq("slug", tenantSlug))
-      .unique();
-    if (!tenant) throw new Error("tenant not found");
+    const tenant = await requireTenant(ctx, tenantSlug);
     // `donations` is the one flag with a precondition (ADR 0027): it may not be
     // switched ON unless a `donationPayee` is set AND that payee is a ready
     // Seller (can-sell grant + SA bank details on file). This makes it

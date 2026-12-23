@@ -78,6 +78,7 @@ import type * as tenantAssignment from "../tenantAssignment.js";
 import type * as tenantBackfill from "../tenantBackfill.js";
 import type * as tenantDonations from "../tenantDonations.js";
 import type * as tenantFlags from "../tenantFlags.js";
+import type * as tenantRow from "../tenantRow.js";
 import type * as tenantTheme from "../tenantTheme.js";
 import type * as tenants from "../tenants.js";
 import type * as tokens from "../tokens.js";
@@ -167,6 +168,7 @@ declare const fullApi: ApiFromModules<{
   tenantBackfill: typeof tenantBackfill;
   tenantDonations: typeof tenantDonations;
   tenantFlags: typeof tenantFlags;
+  tenantRow: typeof tenantRow;
   tenantTheme: typeof tenantTheme;
   tenants: typeof tenants;
   tokens: typeof tokens;

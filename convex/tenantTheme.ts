@@ -1,10 +1,12 @@
-import { v } from "convex/values";
+import { v, type Infer } from "convex/values";
 import { mutation, query } from "./_generated/server";
-import type { Doc } from "./_generated/dataModel";
+import type { MutationCtx } from "./_generated/server";
+import type { Doc, Id } from "./_generated/dataModel";
 import { assertAdmin } from "./adminSecret";
 import { assertEmblemImage } from "./emblem";
 import { isCallerAdmin } from "./whitelist";
 import { tenantFlagsValidator, tenantThemeValidator } from "./schema";
+import { requireTenant, tenantBySlug } from "./tenantRow";
 
 // A tenant's skin: the 14-token palette contract, the house default palette, the
 // read every frontend surface resolves it through (`getTheme`), and the writes
@@ -43,6 +45,10 @@ export const DEFAULT_TENANT_THEME = {
   },
 };
 
+// The three brand assets a tenant's `theme` holds.
+const brandAssetValidator = v.union(v.literal("logo"), v.literal("favicon"), v.literal("banner"));
+type BrandAsset = Infer<typeof brandAssetValidator>;
+
 // A home-page banner is a full-bleed hero raster, not a 48px mark, so the emblem's
 // 256 KB cap would refuse every usable one. 1 MB is the banner's own ceiling: wide
 // enough for a 1600px WebP or a decent JPEG, still small enough that the dashboard
@@ -52,7 +58,7 @@ export const TENANT_BANNER_MAX_BYTES = 1024 * 1024;
 
 // The byte cap an asset slot is held to: the banner gets its own, the logo and
 // favicon keep the shared emblem cap (assertEmblemImage's default).
-export function assetMaxBytes(asset: "logo" | "favicon" | "banner"): number | undefined {
+export function assetMaxBytes(asset: BrandAsset): number | undefined {
   return asset === "banner" ? TENANT_BANNER_MAX_BYTES : undefined;
 }
 
@@ -74,9 +80,7 @@ export function assertThemeTokens(theme: { light: Record<string, string>; dark?:
 // Fold a validated palette onto an existing tenant's stored theme: replace
 // `light`, take `dark` only when supplied (a missing `dark` clears any stale one
 // so it falls back to the default dark), and carry the brand assets across
-// untouched (a repaint never disturbs the logo/favicon). Shared by both write
-// paths — the secret-guarded `setTenantTheme` (operator scripts) and the
-// identity-guarded `updateTenantTheme` (dashboard) — so the two never drift.
+// untouched (a repaint never disturbs the logo/favicon).
 function themeWithAssetsPreserved(
   existing: Doc<"tenants">["theme"],
   theme: { light: Record<string, string>; dark?: Record<string, string> },
@@ -87,6 +91,33 @@ function themeWithAssetsPreserved(
   if (existing.favicon) next.favicon = existing.favicon;
   if (existing.banner) next.banner = existing.banner;
   return next;
+}
+
+// Repaint a tenant: validate the palette, then write it over the old one. Behind
+// both write paths, the secret-guarded `setTenantTheme` (operator scripts) and the
+// identity-guarded `updateTenantTheme` (dashboard), so they differ only in who
+// they let through. The caller authorises BEFORE calling.
+async function repaintTenant(
+  ctx: MutationCtx,
+  slug: string,
+  theme: { light: Record<string, string>; dark?: Record<string, string> },
+): Promise<void> {
+  assertThemeTokens(theme);
+  const tenant = await requireTenant(ctx, slug);
+  await ctx.db.patch(tenant._id, { theme: themeWithAssetsPreserved(tenant.theme, theme) });
+}
+
+// Point one brand asset at a freshly uploaded raster, leaving the palette and the
+// other two alone. The same split as `repaintTenant`: `setTenantAsset` and
+// `seedTenantAsset` authorise, this validates and writes.
+async function setBrandAsset(
+  ctx: MutationCtx,
+  slug: string,
+  upload: { asset: BrandAsset; storageId: Id<"_storage">; contentType: string },
+): Promise<void> {
+  const tenant = await requireTenant(ctx, slug);
+  await assertEmblemImage(ctx, upload.storageId, upload.contentType, assetMaxBytes(upload.asset));
+  await ctx.db.patch(tenant._id, { theme: { ...tenant.theme, [upload.asset]: upload.storageId } });
 }
 
 // Overwrite an existing tenant's palette (the update path seedTenant deliberately
@@ -105,15 +136,7 @@ export const setTenantTheme = mutation({
   returns: v.null(),
   handler: async (ctx, { secret, slug, theme }) => {
     assertAdmin(secret);
-    assertThemeTokens(theme);
-
-    const tenant = await ctx.db
-      .query("tenants")
-      .withIndex("by_slug", (q) => q.eq("slug", slug))
-      .unique();
-    if (!tenant) throw new Error("tenant not found");
-
-    await ctx.db.patch(tenant._id, { theme: themeWithAssetsPreserved(tenant.theme, theme) });
+    await repaintTenant(ctx, slug, theme);
     return null;
   },
 });
@@ -135,15 +158,7 @@ export const updateTenantTheme = mutation({
   returns: v.null(),
   handler: async (ctx, { tenantSlug, theme }) => {
     if (!(await isCallerAdmin(ctx, tenantSlug))) throw new Error("forbidden");
-    assertThemeTokens(theme);
-
-    const tenant = await ctx.db
-      .query("tenants")
-      .withIndex("by_slug", (q) => q.eq("slug", tenantSlug))
-      .unique();
-    if (!tenant) throw new Error("tenant not found");
-
-    await ctx.db.patch(tenant._id, { theme: themeWithAssetsPreserved(tenant.theme, theme) });
+    await repaintTenant(ctx, tenantSlug, theme);
     return null;
   },
 });
@@ -176,10 +191,7 @@ export const getTheme = query({
     }),
   ),
   handler: async (ctx, { slug }) => {
-    const tenant = await ctx.db
-      .query("tenants")
-      .withIndex("by_slug", (q) => q.eq("slug", slug))
-      .unique();
+    const tenant = await tenantBySlug(ctx, slug);
     if (!tenant) return null;
 
     const { light, dark, logo, favicon, banner } = tenant.theme;
@@ -207,11 +219,7 @@ export const updateTenantMotto = mutation({
   returns: v.null(),
   handler: async (ctx, { tenantSlug, motto }) => {
     if (!(await isCallerAdmin(ctx, tenantSlug))) throw new Error("forbidden");
-    const tenant = await ctx.db
-      .query("tenants")
-      .withIndex("by_slug", (q) => q.eq("slug", tenantSlug))
-      .unique();
-    if (!tenant) throw new Error("tenant not found");
+    const tenant = await requireTenant(ctx, tenantSlug);
 
     const trimmed = motto.trim();
     await ctx.db.patch(tenant._id, { motto: trimmed || undefined });
@@ -236,20 +244,14 @@ export const updateTenantMotto = mutation({
 export const setTenantAsset = mutation({
   args: {
     tenantSlug: v.string(),
-    asset: v.union(v.literal("logo"), v.literal("favicon"), v.literal("banner")),
+    asset: brandAssetValidator,
     storageId: v.id("_storage"),
     contentType: v.string(),
   },
   returns: v.null(),
   handler: async (ctx, { tenantSlug, asset, storageId, contentType }) => {
     if (!(await isCallerAdmin(ctx, tenantSlug))) throw new Error("forbidden");
-    const tenant = await ctx.db
-      .query("tenants")
-      .withIndex("by_slug", (q) => q.eq("slug", tenantSlug))
-      .unique();
-    if (!tenant) throw new Error("tenant not found");
-    await assertEmblemImage(ctx, storageId, contentType, assetMaxBytes(asset));
-    await ctx.db.patch(tenant._id, { theme: { ...tenant.theme, [asset]: storageId } });
+    await setBrandAsset(ctx, tenantSlug, { asset, storageId, contentType });
     return null;
   },
 });
@@ -262,20 +264,14 @@ export const seedTenantAsset = mutation({
   args: {
     secret: v.string(),
     tenantSlug: v.string(),
-    asset: v.union(v.literal("logo"), v.literal("favicon"), v.literal("banner")),
+    asset: brandAssetValidator,
     storageId: v.id("_storage"),
     contentType: v.string(),
   },
   returns: v.null(),
   handler: async (ctx, { secret, tenantSlug, asset, storageId, contentType }) => {
     assertAdmin(secret);
-    const tenant = await ctx.db
-      .query("tenants")
-      .withIndex("by_slug", (q) => q.eq("slug", tenantSlug))
-      .unique();
-    if (!tenant) throw new Error("tenant not found");
-    await assertEmblemImage(ctx, storageId, contentType, assetMaxBytes(asset));
-    await ctx.db.patch(tenant._id, { theme: { ...tenant.theme, [asset]: storageId } });
+    await setBrandAsset(ctx, tenantSlug, { asset, storageId, contentType });
     return null;
   },
 });
