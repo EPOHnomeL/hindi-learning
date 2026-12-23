@@ -2,21 +2,19 @@ import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "./_generated/server";
 import { internal } from "./_generated/api";
-import type { Doc, Id } from "./_generated/dataModel";
+import type { Doc } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
-import { loadEdition } from "./edition";
 import { requireOwnedTopic, topicBySlug } from "./topicAccess";
 import { assertAdmin } from "./adminSecret";
 import { mintToken } from "./tokens";
 import { normaliseEmail, shareLang, shareRole, userByEmail } from "./shareGrants";
 import { SOURCE_LANG } from "./sourceLang";
 import { assertTenantFlag } from "./tenantFlags";
-import { topicLessonCounts } from "./progressCounts";
-import { editionChip, editionLabel } from "./languages";
-import { preferEdition } from "./editionPreference";
+import { editionLabel } from "./languages";
 import { appUrl } from "./payfast";
 import type { InviteKind } from "./inviteEmail";
 import { tenantBySlug } from "./tenantRow";
+import { heldCourseCard, heldCourseCards } from "./heldCourses";
 
 // Schedule a best-effort invite email (see .scratch/invite-emails) after the
 // mutation commits, so a slow/failing send never blocks the invite. `granted` /
@@ -398,21 +396,7 @@ export const revokeShare = mutation({
 // owner's dashboard, so it renders like a CourseCard. Read-only; no writes.
 export const listSharedTopics = query({
   args: {},
-  returns: v.array(
-    v.object({
-      slug: v.string(),
-      title: v.string(),
-      ownerEmail: v.union(v.string(), v.null()),
-      mission: v.union(v.string(), v.null()),
-      lessonCount: v.number(),
-      completedCount: v.number(),
-      // The Edition languages this Viewer holds on the Topic (course-translation).
-      // A Viewer may hold several; the card shows chips + opens the reader in one.
-      langs: v.array(
-        v.object({ lang: v.string(), name: v.string(), native: v.string(), rtl: v.boolean() }),
-      ),
-    }),
-  ),
+  returns: v.array(v.object({ ...heldCourseCard, ownerEmail: v.union(v.string(), v.null()) })),
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return [];
@@ -420,40 +404,12 @@ export const listSharedTopics = query({
       .query("shares")
       .withIndex("by_viewer", (q) => q.eq("viewerId", userId))
       .collect();
-    // A Viewer can now hold several Editions of one Topic — group to one card.
-    const byTopic = new Map<Id<"topics">, Set<string>>();
-    for (const s of shares) {
-      const set = byTopic.get(s.topicId) ?? new Set<string>();
-      set.add(shareLang(s));
-      byTopic.set(s.topicId, set);
-    }
-    const cards = await Promise.all(
-      [...byTopic.entries()].map(async ([topicId, langSet]) => {
-        const topic = await ctx.db.get(topicId);
-        if (!topic) return null;
+    const held = shares.map((s) => ({ topicId: s.topicId, lang: shareLang(s) }));
+    return await Promise.all(
+      (await heldCourseCards(ctx, userId, held)).map(async ({ topic, card }) => {
         const owner = topic.ownerId ? await ctx.db.get(topic.ownerId) : null;
-        // Counts are the Viewer's own progress on the shared Topic (fresh until
-        // they mark lessons), not the owner's.
-        const counts = await topicLessonCounts(ctx, topic._id, userId);
-        const langList = [...langSet].sort();
-        // Title the card in a language the Viewer actually holds: an English-only
-        // Viewer of a Spanish-only share should not see an English title they
-        // cannot read. Same ladder the card's Open link uses, minus the locale
-        // rung, which a server query cannot know.
-        const preferred = preferEdition(langList)!;
-        // The card title in the Viewer's preferred Edition (translated else source),
-        // via the shared Edition reader — decoded, unlike the old inline lookup.
-        const title = await loadEdition(ctx, topic, preferred).title();
-        return {
-          slug: topic.slug,
-          title,
-          ownerEmail: owner?.email ?? null,
-          mission: topic.mission ?? null,
-          ...counts,
-          langs: langList.map(editionChip),
-        };
+        return { ...card, ownerEmail: owner?.email ?? null };
       }),
     );
-    return cards.filter((c): c is NonNullable<typeof c> => c !== null);
   },
 });

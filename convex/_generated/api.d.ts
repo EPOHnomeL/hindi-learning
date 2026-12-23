@@ -38,6 +38,7 @@ import type * as fullCourse from "../fullCourse.js";
 import type * as geminiClient from "../geminiClient.js";
 import type * as grants from "../grants.js";
 import type * as guestEntrance from "../guestEntrance.js";
+import type * as heldCourses from "../heldCourses.js";
 import type * as http from "../http.js";
 import type * as interest from "../interest.js";
 import type * as inviteEmail from "../inviteEmail.js";
@@ -128,6 +129,7 @@ declare const fullApi: ApiFromModules<{
   geminiClient: typeof geminiClient;
   grants: typeof grants;
   guestEntrance: typeof guestEntrance;
+  heldCourses: typeof heldCourses;
   http: typeof http;
   interest: typeof interest;
   inviteEmail: typeof inviteEmail;
