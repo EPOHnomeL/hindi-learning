@@ -1,4 +1,5 @@
 import { ManageShell } from "~/app/_components/manage/ManageShell";
+import { RouteMessages } from "~/i18n/RouteMessages";
 
 // `/courses/[slug]/manage` (ui-overhaul 16): the owner's course-management
 // route, replacing the Editions & sharing dialog. Owner-only server-side: every
@@ -6,5 +7,9 @@ import { ManageShell } from "~/app/_components/manage/ManageShell";
 // (app) auth gate.
 export default async function ManageCoursePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  return <ManageShell slug={slug} />;
+  return (
+    <RouteMessages ns={["CourseSettings", "ManageDashboard", "ManageTranslators", "Publish"]}>
+      <ManageShell slug={slug} />
+    </RouteMessages>
+  );
 }

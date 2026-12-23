@@ -1,7 +1,7 @@
 "use client";
 
-import { useAction, useMutation } from "convex/react";
-import { useQuery } from "convex-helpers/react/cache";
+import { useAction, useConvexAuth, useMutation } from "convex/react";
+import { useQuery } from "~/lib/useQuery";
 import { refusalMessage, useMutationRun } from "./mutationRun";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -598,6 +598,7 @@ function LessonView({
   // redemption or an invite should show a busy control and a real refusal, which
   // is what `useMutationRun` already gives them; only a write whose result is
   // read instantly, elsewhere, earns this.
+  const { isAuthenticated } = useConvexAuth();
   const setProgress = useMutation(api.capture.setProgress).withOptimisticUpdate(
     (localStore, { topicSlug: slug, lessonKey: key, status }) => {
       const current = localStore.getQuery(api.capture.myProgress, { topicSlug: slug });
@@ -682,9 +683,10 @@ function LessonView({
     // Owner or Viewer: opening a lesson marks it opened in the caller's own
     // Progress. A `preview` caller holds no Progress (the write would be refused),
     // so skip it — gated once the header resolves the role.
-    if (lesson && header && header.role !== "preview") void setProgress({ topicSlug, lessonKey, status: "opened" });
+    // Waits for the session too: a server-seeded lesson draws before it (2026-12-23).
+    if (isAuthenticated && lesson && header && header.role !== "preview") void setProgress({ topicSlug, lessonKey, status: "opened" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lesson?.key, header?.role]);
+  }, [isAuthenticated, lesson?.key, header?.role]);
 
   // The last answer the learner sent, held so the refusal toast can re-send exactly
   // that one on retry rather than whatever is on screen when the button is pressed.

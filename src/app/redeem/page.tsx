@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Brand } from "~/app/_components/Brand";
 import { RedeemPanel } from "~/app/_components/RedeemPanel";
 import { SiteFooter } from "~/app/_components/SiteFooter";
+import { RouteMessages } from "~/i18n/RouteMessages";
 
 // `/redeem` - where a member of a buying organisation turns a voucher code into
 // permanent access (vouchers ticket 06, ADR 0029).
@@ -31,7 +32,9 @@ export default function RedeemPage() {
       </header>
 
       <div className="flex-1">
-        <RedeemPanel />
+        <RouteMessages ns={["Redeem"]}>
+          <RedeemPanel />
+        </RouteMessages>
       </div>
 
       <SiteFooter />

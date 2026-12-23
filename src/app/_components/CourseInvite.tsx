@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { checkoutLink, withLang } from "./editionUrl";
 import { writeCarry } from "./guestCarry";
 import { useDisplayPrice, type Paywall } from "./Paygate";
-import { SignIn } from "./SignIn";
+import dynamic from "next/dynamic";
 
 // The sign-up invitations and the Full course offer at the foot of an intro
 // course's first and last Lesson (guest-signup, 2026-12-01; prototype approved by
@@ -41,6 +41,8 @@ const Book = ({ className = "" }: { className?: string }) => (
     <path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z" />
   </svg>
 );
+// Only opened by a press, so the reader does not carry the sign-in form with it.
+const SignIn = dynamic(() => import("./SignIn").then((m) => m.SignIn));
 const kicker = "block text-[0.625rem] font-bold uppercase tracking-widest";
 const wrap = "px-3 pb-1 pt-3 md:mx-auto md:w-full md:max-w-2xl";
 const primary =

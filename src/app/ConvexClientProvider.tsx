@@ -97,7 +97,7 @@ export function ConvexClientProvider({
           instant the last subscriber leaves, so returning to a lesson or the
           dashboard re-asked the server and painted a skeleton over data the
           client held a moment ago. Every `useQuery` in src/ imports from
-          convex-helpers/react/cache so it reads through this. The idle ceiling
+          ~/lib/useQuery, which reads through this. The idle ceiling
           bounds what a long session keeps live on a metered connection: a
           course open holds about six queries, so 64 is roughly ten screens. */}
       <ConvexQueryCacheProvider expiration={300_000} maxIdleEntries={64}>

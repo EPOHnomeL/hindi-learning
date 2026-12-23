@@ -1,7 +1,7 @@
 "use client";
 
 import { Authenticated } from "convex/react";
-import { useQuery } from "convex-helpers/react/cache";
+import { useQuery } from "~/lib/useQuery";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";

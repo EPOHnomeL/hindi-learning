@@ -5,6 +5,7 @@ import { api } from "../../../convex/_generated/api";
 import { Brand } from "~/app/_components/Brand";
 import { DonateSection } from "~/app/_components/DonateSection";
 import { SiteFooter } from "~/app/_components/SiteFooter";
+import { RouteMessages } from "~/i18n/RouteMessages";
 import { getTenantSlug } from "~/lib/tenant-server";
 
 // `/donate` — the donation rail's own page (marketplace/10, spec-donate-route.md).
@@ -57,7 +58,9 @@ export default async function DonatePage() {
       </header>
 
       <div className="flex-1">
-        <DonateSection />
+        <RouteMessages ns={["Donate"]}>
+          <DonateSection />
+        </RouteMessages>
       </div>
 
       <SiteFooter />

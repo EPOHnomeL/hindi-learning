@@ -3,7 +3,8 @@ import "~/styles/globals.css";
 import { type Metadata, type Viewport } from "next";
 import { Spectral, Noto_Serif_Devanagari, Noto_Naskh_Arabic } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale } from "next-intl/server";
+import { getLocale, getMessages } from "next-intl/server";
+import { sharedMessages } from "~/i18n/routeNamespaces";
 import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server";
 import { ConvexClientProvider } from "./ConvexClientProvider";
 import { PostHogClient } from "./PostHogClient";
@@ -217,9 +218,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <PwaSplash displayName={tenant?.displayName ?? "My Course"} faviconUrl={tenant?.faviconUrl ?? null} />
           <PostHogClient />
           {/* Messages + locale flow to every Client Component from the request
-              config (getRequestConfig) — no props needed; the provider inherits
-              them server-side. Server Components use getTranslations directly. */}
-          <NextIntlClientProvider>
+              config (getRequestConfig). Only the shared namespaces: these are
+              serialised into every page's HTML, so what a single route renders is
+              added by that route (i18n/routeNamespaces.ts). */}
+          <NextIntlClientProvider messages={sharedMessages(await getMessages())}>
             <ConvexClientProvider tenantSlug={slug} country={country}>
               {children}
               {/* The app-level bottom tab bar (mobile, signed in only). This is

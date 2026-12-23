@@ -48,6 +48,16 @@ Grill it properly and answer three things:
 - Whether there is a cheaper shape that gets most of the win, for instance splitting only
   the two or three largest namespaces out rather than curating every route.
 
+(Measured 2026-12-23, on branch `perf/ui-performance`, by `curl` with gzip against two local
+production builds. The whole `/terms` document, which uses almost none of the catalogue: English
+30,285 to 20,533 bytes, Hindi 34,957 to 22,501, Urdu 33,550 to 22,024. The branch narrows by
+exception: the root layout sends everything except ten namespaces that only some routes use
+(`src/i18n/routeNamespaces.ts`), and those routes add theirs with `RouteMessages`. The
+maintenance objection is answered by a test, not by a type: `src/i18n/routeNamespaces.test.ts`
+walks each route's imports and fails when a route can reach a namespace it does not provide.
+A namespace nobody lists is still sent everywhere, so forgetting costs bytes, not a visible key.
+The ticket stays open: the decision is the operator's, and merging that PR is what makes it.)
+
 ## Done when
 
 The question is answered with a number, not an intuition, and either:

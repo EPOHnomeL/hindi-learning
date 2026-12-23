@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState, type CSSProperties } from "react";
-import { env } from "../../../env.js";
 import { DonateSection } from "./DonateSection";
 import { Icon, type IconName } from "./icons";
 import { Brand } from "./Brand";
@@ -135,7 +134,8 @@ export function Landing() {
 
   // Where "Preview a sample lesson" goes: a public share link when the operator
   // has set one, otherwise the tappable phone mocks just under the hero.
-  const sampleLessonHref = env.NEXT_PUBLIC_SAMPLE_LESSON_URL ?? "#see-it";
+  // process.env, not env.js: that import ships zod to the browser (PostHogClient).
+  const sampleLessonHref = process.env.NEXT_PUBLIC_SAMPLE_LESSON_URL || "#see-it";
 
   const interestCopy: InterestFormCopy = {
     heading: t("interest.heading"),
@@ -157,7 +157,7 @@ export function Landing() {
   const founderQuote = t("founder.quote");
 
   return (
-    <div className="min-h-screen">
+    <div className="land-page min-h-screen">
       {/* ── Hero — the certificate stage's aurora + gold flecks as atmosphere ── */}
       <header className="cert-stage cert-stage-still">
         <nav className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between px-6 py-5">
@@ -185,7 +185,7 @@ export function Landing() {
               {t("hero.eyebrow")}
             </p>
             <h1
-              className="land-rise mt-4 text-4xl font-semibold leading-display tracking-display text-ink sm:text-5xl lg:text-6xl"
+              className="land-rise land-rise-solid mt-4 text-4xl font-semibold leading-display tracking-display text-ink sm:text-5xl lg:text-6xl"
               style={{ "--d": "80ms" } as CSSProperties}
             >
               {t.rich("hero.headline", { em: (chunks) => <em className="text-accent">{chunks}</em> })}

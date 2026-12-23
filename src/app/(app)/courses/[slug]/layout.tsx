@@ -4,6 +4,7 @@ import { api } from "../../../../../convex/_generated/api";
 import { canonicalRedirect, type TenantSlug } from "~/lib/tenant";
 import { CourseShell } from "~/app/_components/CourseShell";
 import { CrossHostRedirect } from "~/app/_components/CrossHostRedirect";
+import { RouteMessages } from "~/i18n/RouteMessages";
 
 // `/courses/[slug]` and everything under it share this persistent sidebar.
 // CourseShell stays mounted across lesson navigation; only the page swaps.
@@ -40,5 +41,9 @@ export default async function CourseLayout({
     if (target) return <CrossHostRedirect to={target} />;
   }
 
-  return <CourseShell slug={slug}>{children}</CourseShell>;
+  return (
+    <RouteMessages ns={["Editions"]}>
+      <CourseShell slug={slug}>{children}</CourseShell>
+    </RouteMessages>
+  );
 }

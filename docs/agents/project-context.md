@@ -229,6 +229,10 @@ this section is the current state.
     exist in Vercel *before* the build, on Production and Preview, and an env-var
     change only takes effect on a **fresh deploy**: the old bundle keeps the old
     baked-in value.
+- **Analytics starts after the page has loaded** (2026-12-23), on the first idle
+  moment (2 s at most) or the first tap or key press, so it does not compete with
+  the first paint. `/`, `/terms`, `/privacy` and `/refunds` still wait 5 s. A
+  visit that ends sooner without an interaction is not counted.
 - **Identity is the Convex user document ID** (immutable), read via `users.me` in
   `convex/users.ts` and passed to `posthog.identify` in
   `src/app/ConvexClientProvider.tsx`, **and it is the only thing sent**. No person

@@ -1,3 +1,6 @@
+import type { FunctionReturnType } from "convex/server";
+import type { api } from "../../../convex/_generated/api";
+
 // Where a Guest reader read is coming from. Two public entrances render the same
 // reader (PublicReader.tsx):
 //
@@ -17,6 +20,16 @@ export type GuestSource =
 
 // The Convex args for `api.public.public*`. `lang` is only ever sent on the slug
 // entrance; a share token already fixes exactly one Edition.
+// What the server fetched for this Guest ahead of the client (lib/guestPreload.ts).
+// Tagged with what it is for, because the layout that holds it outlives a
+// navigation to another lesson, Edition or course. `null` data is a real answer
+// (not public); an absent field means "not fetched, wait for the subscription".
+export type GuestPreload = {
+  scope: string;
+  course: FunctionReturnType<typeof api.public.publicCourse>;
+  lesson?: { key: string; data: FunctionReturnType<typeof api.public.publicLesson> };
+};
+
 export function guestArgs(src: GuestSource): { token?: string; slug?: string; lang?: string } {
   return src.token ? { token: src.token } : { slug: src.slug, ...(src.lang ? { lang: src.lang } : {}) };
 }

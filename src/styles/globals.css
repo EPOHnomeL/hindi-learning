@@ -1158,6 +1158,20 @@ html[data-theme="dark"] .cert-card--showcase {
   animation: land-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
   animation-delay: var(--d, 0ms);
 }
+/* The headline rises without fading, so it is readable on the first paint rather
+   than after the entrance (2026-12-23). It is the page's largest paint, and
+   starting it at opacity 0 made the browser count it as arriving with hydration. */
+.land-rise-solid {
+  animation-name: land-reveal;
+}
+/* Sections below the first one skip layout and paint until they come near the
+   viewport (2026-12-23): laying the whole page out up front was the longest single
+   task of a cold load on a throttled phone. `auto` remembers a section's real
+   height once it has been drawn; 600px only sizes the ones not yet seen. */
+.land-page > section ~ section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
 /* The scroll reveal rises without fading (lighthouse/04, 2026-12-07). A view()
    timeline holds anything just below the fold at its starting frame for as long
    as nobody scrolls, so a fade left that text at near-zero opacity: Lighthouse

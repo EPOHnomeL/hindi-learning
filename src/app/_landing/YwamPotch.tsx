@@ -144,7 +144,7 @@ function ThemeToggle() {
 
 export function YwamPotch() {
   return (
-    <div className="min-h-screen">
+    <div className="land-page min-h-screen">
       {/* ── Hero ── */}
       <header className="cert-stage cert-stage-still">
         <nav className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between px-6 py-5">
@@ -165,7 +165,7 @@ export function YwamPotch() {
             Youth With A Mission — Potchefstroom
           </p>
           <h1
-            className="land-rise mt-4 text-4xl font-semibold leading-display tracking-display text-ink sm:text-6xl"
+            className="land-rise land-rise-solid mt-4 text-4xl font-semibold leading-display tracking-display text-ink sm:text-6xl"
             style={{ "--d": "80ms" } as CSSProperties}
           >
             Discover your <em className="text-accent">calling</em>, walk in your creation design.

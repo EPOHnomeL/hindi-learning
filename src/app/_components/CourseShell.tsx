@@ -1,14 +1,14 @@
 "use client";
 
 import { useMutation } from "convex/react";
-import { useQuery } from "convex-helpers/react/cache";
+import { useQuery } from "~/lib/useQuery";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import { Brand } from "./Brand";
-import { CompletionCelebration } from "./Certificate";
+import dynamic from "next/dynamic";
 import { Icon } from "./icons";
 import { NavItem } from "./NavItem";
 import { ReadingLanguage } from "./ReadingLanguage";
@@ -22,6 +22,12 @@ import { useSheetDrag } from "./useSheetDrag";
 import { activeNavItem, completedKeys, frontierKey, lessonHeadTitle, nextLessonKey, welcomeStartLesson } from "./readerDerive";
 import { Welcome, useWelcomeDismissed } from "./Welcome";
 import { latchFirstOpen, welcomeVariant } from "./welcomeDerive";
+
+// Renders on a completed course only, so an unfinished one never loads the
+// certificate code.
+const CompletionCelebration = dynamic(() => import("./Certificate").then((m) => m.CompletionCelebration), {
+  ssr: false,
+});
 
 // Course-scoped state shared from the course layout down to the Lesson page
 // (ADR 0012, narrowed by ADR 0036). The sidebar (rendered here) reads the

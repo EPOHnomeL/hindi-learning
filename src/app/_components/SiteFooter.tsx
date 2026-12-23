@@ -19,7 +19,10 @@ export function SiteFooter({ localePicker = true }: { localePicker?: boolean }) 
           <Logo className="h-6 w-6" />
           <span className="font-semibold">My Course</span>
         </span>
-        <p>{t.rich("origin", { deva: (c) => <span className="font-deva">{c}</span> })}</p>
+        {/* `deva` is one word, and it takes the device's own Devanagari face:
+            `font-deva` here made every page with this footer download the whole
+            127 KB web font to draw it. In Hindi chrome it inherits that font. */}
+        <p>{t.rich("origin", { deva: (c) => <span lang="hi">{c}</span> })}</p>
         {/* PayFast compliance: terms, privacy, and the refund policy linked site-wide. */}
         <nav className="mt-1 flex gap-4">
           <Link href="/terms" className="hover:text-accent">{t("termsAndConditions")}</Link>
