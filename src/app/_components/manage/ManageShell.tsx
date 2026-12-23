@@ -6,17 +6,22 @@ import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../../../../convex/_generated/api";
-import { CourseSettingsBody } from "../CourseSettings";
-import { DashboardTab } from "./DashboardTab";
-import { TranslatorsTab } from "./TranslatorsTab";
-import { UsersTab } from "./UsersTab";
+import dynamic from "next/dynamic";
 import { Icon, type IconName } from "../icons";
 import { useMutationRun } from "../mutationRun";
 import { useExit } from "../ui";
 import { headerState } from "./publishDerive";
-import { PublishSheet } from "./PublishSheet";
 import { EditionBadges, EmptyPanel, Sheet, type Edition } from "./shared";
 import { AddLanguagePanel, SharingTab } from "./SharingTab";
+
+// Sharing is the tab this route opens on; each of the others arrives when it is
+// first opened, under the shell's own skeleton.
+const loading = () => <ManageSkeleton />;
+const CourseSettingsBody = dynamic(() => import("../CourseSettings").then((m) => m.CourseSettingsBody), { loading });
+const DashboardTab = dynamic(() => import("./DashboardTab").then((m) => m.DashboardTab), { loading });
+const TranslatorsTab = dynamic(() => import("./TranslatorsTab").then((m) => m.TranslatorsTab), { loading });
+const UsersTab = dynamic(() => import("./UsersTab").then((m) => m.UsersTab), { loading });
+const PublishSheet = dynamic(() => import("./PublishSheet").then((m) => m.PublishSheet));
 
 const TABS = ["sharing", "users", "settings", "dashboard", "translators"] as const;
 type Tab = (typeof TABS)[number];
